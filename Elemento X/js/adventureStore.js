@@ -7,13 +7,15 @@
   const BASE_MAX_HP = 120;
 
   const FORGE_COSMETICS = [
-    // WEAPONS
+    // ===== 🔨 FORJA (Armas metálicas, cascos blindados, escudos/auras) =====
     {
       id: 'pick_lava',
+      workshop: 'forja',
+      reqLevel: 1,
       slot: 'weapon',
       name: 'Pico de Obsidiana',
       icon: '⛏️',
-      desc: 'Visible en todos los modos · +1 suerte d20 y desbloquea golpe ±25.',
+      desc: 'Forjado en el Volcán (−) · +1 suerte d20 y golpe ±25.',
       costGold: 55,
       costGems: { '-': 3 },
       d20Bonus: 1,
@@ -21,159 +23,203 @@
     },
     {
       id: 'hammer_titan',
+      workshop: 'forja',
+      reqLevel: 2,
       slot: 'weapon',
       name: 'Martillo Prisma',
       icon: '🔨',
-      desc: 'Martillo elemental pesado · +1 suerte d20 y golpe ±25.',
+      desc: 'Requiere Suma (+) y Resta (−) · +1 suerte d20 y golpe ±25.',
       costGold: 85,
       costGems: { '+': 3, '-': 2 },
       d20Bonus: 1,
       unlocksHeavy25: true
     },
     {
+      id: 'hat_viking',
+      workshop: 'forja',
+      reqLevel: 2,
+      slot: 'hat',
+      name: 'Casco Elemental',
+      icon: '🪖',
+      desc: 'Yelmo blindado de Resta (−) y Multiplicación (×) · +1 suerte d20.',
+      costGold: 105,
+      costGems: { '-': 3, '×': 2 },
+      d20Bonus: 1
+    },
+    {
       id: 'sword_gold',
+      workshop: 'forja',
+      reqLevel: 3,
       slot: 'weapon',
       name: 'Espada Rayo X',
       icon: '🗡️',
-      desc: 'Hoja dorada elemental · +2 suerte d20 y golpe ±25.',
+      desc: 'Hoja dorada de la Torre (×) · +2 suerte d20 y golpe ±25.',
       costGold: 110,
       costGems: { '×': 4 },
       d20Bonus: 2,
       unlocksHeavy25: true
     },
     {
+      id: 'aura_spark',
+      workshop: 'forja',
+      reqLevel: 3,
+      slot: 'aura',
+      name: 'Aura Eléctrica',
+      icon: '⚡',
+      desc: 'Chispas metálicas de la Torre (×).',
+      costGold: 75,
+      costGems: { '×': 3 },
+      d20Bonus: 0
+    },
+    {
+      id: 'aura_crown',
+      workshop: 'forja',
+      reqLevel: 5,
+      slot: 'aura',
+      name: 'Corona de Maestro',
+      icon: '🏆',
+      desc: 'Pieza suprema de Multiplicación (×) y División (÷) · +2 suerte d20.',
+      costGold: 180,
+      costGems: { '×': 4, '÷': 4 },
+      d20Bonus: 2
+    },
+
+    // ===== 🪵 CARPINTERÍA (Báculos, tallados, auras cristalinas/místicas) =====
+    {
+      id: 'staff_oak',
+      workshop: 'carpinteria',
+      reqLevel: 1,
+      slot: 'weapon',
+      name: 'Vara de Roble (+)',
+      icon: '🪵',
+      desc: 'Tallada con gemas de la Pradera (+) · +1 suerte d20.',
+      costGold: 45,
+      costGems: { '+': 2 },
+      d20Bonus: 1,
+      unlocksHeavy25: false
+    },
+    {
+      id: 'aura_frost',
+      workshop: 'carpinteria',
+      reqLevel: 2,
+      slot: 'aura',
+      name: 'Aura Glacial',
+      icon: '❄️',
+      desc: 'Tótem celeste de Suma (+) y División (÷) · +1 suerte d20.',
+      costGold: 95,
+      costGems: { '+': 2, '÷': 2 },
+      d20Bonus: 1
+    },
+    {
       id: 'staff_arcane',
+      workshop: 'carpinteria',
+      reqLevel: 3,
       slot: 'weapon',
       name: 'Báculo Arcano',
       icon: '🔮',
-      desc: 'Poder supremo · +3 suerte d20 y golpe ±25.',
+      desc: 'Madera rúnica de la Mazmorra (÷) · +3 suerte d20 y golpe ±25.',
       costGold: 150,
       costGems: { '÷': 4 },
       d20Bonus: 3,
       unlocksHeavy25: true
     },
-    // HATS / HELMS (NEW SLOT)
+    {
+      id: 'aura_arcane',
+      workshop: 'carpinteria',
+      reqLevel: 4,
+      slot: 'aura',
+      name: 'Aura Estelar',
+      icon: '✨',
+      desc: 'Anillo arcano tallado en División (÷) · +1 suerte d20.',
+      costGold: 120,
+      costGems: { '÷': 4 },
+      d20Bonus: 1
+    },
+    {
+      id: 'hat_halo',
+      workshop: 'carpinteria',
+      reqLevel: 4,
+      slot: 'hat',
+      name: 'Diadema Solar',
+      icon: '💫',
+      desc: 'Halo luminoso de Suma (+) y División (÷) · +2 suerte d20.',
+      costGold: 145,
+      costGems: { '+': 2, '÷': 3 },
+      d20Bonus: 2
+    },
+
+    // ===== 🧵 SASTRERÍA (Capas, sombreros, bandanas) =====
     {
       id: 'hat_bandana',
+      workshop: 'sastreria',
+      reqLevel: 1,
       slot: 'hat',
       name: 'Bandana Veloz',
       icon: '🎀',
-      desc: 'Cinta roja de corredor visible en los 3 modos.',
+      desc: 'Cinta tejida en la Pradera (+), visible en los 3 modos.',
       costGold: 45,
       costGems: { '+': 2 },
       d20Bonus: 0
     },
     {
-      id: 'hat_wizard',
-      slot: 'hat',
-      name: 'Sombrero Estelar',
-      icon: '🎩',
-      desc: 'Sombrero puntiagudo con estrella dorada · +1 suerte d20.',
-      costGold: 80,
-      costGems: { '×': 2, '÷': 2 },
-      d20Bonus: 1
-    },
-    {
-      id: 'hat_viking',
-      slot: 'hat',
-      name: 'Casco Elemental',
-      icon: '🪖',
-      desc: 'Yelmo blindado con cuernos brillantes · +1 suerte d20.',
-      costGold: 105,
-      costGems: { '-': 3, '×': 2 },
-      d20Bonus: 1
-    },
-    {
-      id: 'hat_halo',
-      slot: 'hat',
-      name: 'Diadema Solar',
-      icon: '💫',
-      desc: 'Anillo luminoso flotante sobre tu cabeza · +2 suerte d20.',
-      costGold: 145,
-      costGems: { '+': 2, '÷': 3 },
-      d20Bonus: 2
-    },
-    // CAPES
-    {
       id: 'cape_cyan',
+      workshop: 'sastreria',
+      reqLevel: 1,
       slot: 'cape',
       name: 'Capa del Viento (+)',
       icon: '🧣',
-      desc: 'Capa cian ondeante equipada en Carrera, Práctica y Aventura.',
+      desc: 'Tela ligera de la Pradera (+) equipada en los 3 modos.',
       costGold: 60,
       costGems: { '+': 3 },
       d20Bonus: 0
     },
     {
       id: 'cape_emerald',
+      workshop: 'sastreria',
+      reqLevel: 2,
       slot: 'cape',
       name: 'Capa Bosque',
       icon: '🍃',
-      desc: 'Capa verde esmeralda ligera con ribete dorado.',
+      desc: 'Tejido esmeralda de Suma (+) y Multiplicación (×) · +1 suerte d20.',
       costGold: 75,
       costGems: { '+': 2, '×': 2 },
       d20Bonus: 1
     },
     {
+      id: 'hat_wizard',
+      workshop: 'sastreria',
+      reqLevel: 2,
+      slot: 'hat',
+      name: 'Sombrero Estelar',
+      icon: '🎩',
+      desc: 'Confeccionado con (×) y (÷) · +1 suerte d20.',
+      costGold: 80,
+      costGems: { '×': 2, '÷': 2 },
+      d20Bonus: 1
+    },
+    {
       id: 'cape_flame',
+      workshop: 'sastreria',
+      reqLevel: 3,
       slot: 'cape',
       name: 'Capa Fénix (−)',
       icon: '🔥',
-      desc: 'Capa ígnea del Volcán de la Resta.',
+      desc: 'Manto ígneo del Volcán (−) · +1 suerte d20.',
       costGold: 95,
       costGems: { '-': 4 },
       d20Bonus: 1
     },
     {
       id: 'cape_royal',
+      workshop: 'sastreria',
+      reqLevel: 4,
       slot: 'cape',
       name: 'Capa Real X',
       icon: '👑',
-      desc: 'Capa dorada y púrpura de campeón elemental.',
+      desc: 'Manto de las 4 operaciones (+, −, ×, ÷) · +1 suerte d20.',
       costGold: 150,
       costGems: { '+': 2, '-': 2, '×': 2, '÷': 2 },
       d20Bonus: 1
-    },
-    // AURAS
-    {
-      id: 'aura_spark',
-      slot: 'aura',
-      name: 'Aura Eléctrica',
-      icon: '⚡',
-      desc: 'Chispas doradas girando alrededor de tu personaje.',
-      costGold: 75,
-      costGems: { '×': 3 },
-      d20Bonus: 0
-    },
-    {
-      id: 'aura_frost',
-      slot: 'aura',
-      name: 'Aura Glacial',
-      icon: '❄️',
-      desc: 'Anillo celeste cristalino con destellos orbitales.',
-      costGold: 95,
-      costGems: { '+': 2, '÷': 2 },
-      d20Bonus: 1
-    },
-    {
-      id: 'aura_arcane',
-      slot: 'aura',
-      name: 'Aura Estelar',
-      icon: '✨',
-      desc: 'Anillo arcano orbital visible en las 3 modalidades.',
-      costGold: 120,
-      costGems: { '÷': 4 },
-      d20Bonus: 1
-    },
-    {
-      id: 'aura_crown',
-      slot: 'aura',
-      name: 'Corona de Maestro',
-      icon: '🏆',
-      desc: 'Corona dorada flotante permanente sobre tu personaje.',
-      costGold: 180,
-      costGems: { '×': 4, '÷': 4 },
-      d20Bonus: 2
     }
   ];
 
@@ -461,6 +507,7 @@
         return { ok: true, action: alreadyEquipped ? 'unequipped' : 'equipped', item, completedMissions: [] };
       }
 
+      if (this.data.level < (item.reqLevel || 1)) return { ok: false, reason: 'level' };
       if (!this.canAfford(item.costGold, item.costGems)) return { ok: false };
 
       this.data.gold -= item.costGold;

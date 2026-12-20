@@ -94,8 +94,6 @@
     const advToast = document.getElementById('adv-toast');
     const advHotbarWrap = document.getElementById('adv-hotbar-wrap');
     const advHotbar = document.getElementById('adv-hotbar');
-    const btnAdvPotion = document.getElementById('btn-adv-potion');
-    const advPotionQty = document.getElementById('adv-potion-qty');
 
     const btnAdvForge = document.getElementById('btn-adv-forge');
     const btnAdvMissions = document.getElementById('btn-adv-missions');
@@ -106,8 +104,9 @@
     const btnAdvForgeClose = document.getElementById('btn-adv-forge-close');
     const forgePreviewCanvas = document.getElementById('forge-preview-canvas');
     const forgeHeroSummary = document.getElementById('forge-hero-summary');
-    const btnForgeBuyPotion = document.getElementById('btn-forge-buy-potion');
     const advForgeGrid = document.getElementById('adv-forge-grid');
+    const workshopTabsWrap = document.getElementById('workshop-tabs');
+    let activeWorkshop = 'all';
 
     const overlayAdvMissions = document.getElementById('overlay-adv-missions');
     const btnAdvMissionsClose = document.getElementById('btn-adv-missions-close');
@@ -459,11 +458,6 @@
           e.preventDefault();
           audio.unlock();
           adventureWorld.selectTool(idx, true);
-          return;
-        }
-        if (e.code === 'KeyQ') {
-          e.preventDefault();
-          useAdventurePotion();
           return;
         }
       }
@@ -1051,9 +1045,6 @@
       advGemMul.textContent = String(d.gems['×']);
       advGemDiv.textContent = String(d.gems['÷']);
       advLuckStatus.textContent = `🎲 Suerte d20: +${adventureStore.getD20LuckBonus()} · 🎯 Misiones: ${d.completedMissionsCount}`;
-
-      advPotionQty.textContent = `x${d.potionsHp}`;
-      btnAdvPotion.disabled = d.potionsHp <= 0 || d.hp >= maxHp;
     }
 
     function renderAdventureHotbar() {
@@ -1079,16 +1070,6 @@
       });
     }
 
-    function useAdventurePotion() {
-      const healed = adventureStore.usePotionHp();
-      if (healed > 0) {
-        audio.unlock();
-        audio.playCorrect();
-        syncAdventureHUD();
-        showAdvToast(`🧪 Poción de Vida: +${healed} HP`, '#4ade80', 1800);
-      }
-    }
-
     function renderForgePreview() {
       if (!forgePreviewCanvas) return;
       const pctx = forgePreviewCanvas.getContext('2d');
@@ -1109,15 +1090,14 @@
 
       const eq = adventureStore.getEquippedCosmetics();
       const parts = [];
-      ['weapon', 'cape', 'aura'].forEach((slot) => {
+      ['weapon', 'hat', 'cape', 'aura'].forEach((slot) => {
         if (eq[slot]) {
           const item = EX.FORGE_COSMETICS.find((c) => c.id === eq[slot]);
           if (item) parts.push(`${item.icon} ${item.name}`);
         }
       });
       forgeHeroSummary.textContent =
-        parts.length > 0 ? parts.join(' · ') : 'Sin accesorios forjados equipados';
-      btnForgeBuyPotion.disabled = adventureStore.data.gold < 25;
+        parts.length > 0 ? parts.join(' · ') : 'Sin accesorios equipados';
     }
 
     function openAdvForge() {
@@ -1136,15 +1116,30 @@
       renderForgePreview();
       advForgeGrid.innerHTML = '';
 
-      EX.FORGE_COSMETICS.forEach((item) => {
+      const items = EX.FORGE_COSMETICS.filter(
+        (it) => activeWorkshop === 'all' || it.workshop === activeWorkshop
+      );
+      const workshopLabels = { forja: 'Forja', carpinteria: 'Carpintería', sastreria: 'Sastrería' };
+      const slotNames = { weapon: 'ARMA', hat: 'CASCO', cape: 'CAPA', aura: 'AURA' };
+      const playerLvl = adventureStore.data.level || 1;
+
+      items.forEach((item) => {
         const owned = adventureStore.isCosmeticOwned(item.id);
         const equipped = adventureStore.data.equipped[item.slot] === item.id;
+        const reqLvl = item.reqLevel || 1;
+        const meetsLevel = playerLvl >= reqLvl;
         const canAfford = adventureStore.canAfford(item.costGold, item.costGems);
 
-        const slotNames = { weapon: 'ARMA', hat: 'CASCO', cape: 'CAPA', aura: 'AURA' };
         const gemParts = Object.entries(item.costGems).map(([op, qty]) => `${qty} (${op})`);
         const costLabel = `💰 ${item.costGold}${gemParts.length ? ' + ' + gemParts.join(' · ') : ''}`;
-        const btnLabel = equipped ? '✓ Equipado (Quitar)' : owned ? 'Equipar' : 'Forjar';
+        const btnLabel = equipped
+          ? '✓ Equipado (Quitar)'
+          : owned
+            ? 'Equipar'
+            : !meetsLevel
+              ? `🔒 Nv. ${reqLvl}`
+              : 'Crear';
+        const lvlBadge = `<span class="req-lvl-badge ${meetsLevel ? 'ok' : ''}">${meetsLevel ? 'Nv.' : '🔒 Nv.'} ${reqLvl}</span>`;
 
         const card = document.createElement('div');
         card.className = 'shop-item-card';
@@ -1152,18 +1147,19 @@
           <div class="shop-item-top">
             <span class="shop-icon">${item.icon}</span>
             <div>
-              <strong>${item.name} <small style="color:#94a3b8;font-weight:700">[${slotNames[item.slot] || item.slot}]</small></strong>
+              <strong>${item.name} <small style="color:#94a3b8;font-weight:700">[${workshopLabels[item.workshop] || ''} · ${slotNames[item.slot] || item.slot}]</small>${lvlBadge}</strong>
               <small>${item.desc}</small>
             </div>
           </div>
           <div class="shop-buy-row">
             <span class="shop-cost">${owned ? '✓ En tu inventario' : costLabel}</span>
-            <button class="btn-buy" type="button" ${!owned && !canAfford ? 'disabled' : ''}>${btnLabel}</button>
+            <button class="btn-buy" type="button" ${!owned && (!canAfford || !meetsLevel) ? 'disabled' : ''}>${btnLabel}</button>
           </div>
         `;
 
         const btn = card.querySelector('.btn-buy');
         btn.addEventListener('click', () => {
+          if (!owned && !meetsLevel) return;
           const res = adventureStore.craftOrEquipCosmetic(item.id);
           if (res.ok) {
             audio.unlock();
@@ -1172,7 +1168,7 @@
             syncAdventureHUD();
             renderAdvForge();
             if (res.action === 'crafted') {
-              showAdvToast(`🔨 ¡Forjaste y equipaste ${item.name}!`, '#facc15', 2600);
+              showAdvToast(`${item.icon} ¡Creaste y equipaste ${item.name}!`, '#facc15', 2600);
             }
             if (res.completedMissions && res.completedMissions.length > 0) {
               const m = res.completedMissions[0];
@@ -1181,6 +1177,18 @@
           }
         });
         advForgeGrid.appendChild(card);
+      });
+    }
+
+    if (workshopTabsWrap) {
+      workshopTabsWrap.querySelectorAll('.workshop-tab-btn').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeWorkshop = tab.dataset.workshop || 'all';
+          workshopTabsWrap.querySelectorAll('.workshop-tab-btn').forEach((t) =>
+            t.classList.toggle('active', t === tab)
+          );
+          renderAdvForge();
+        });
       });
     }
 
@@ -1293,19 +1301,8 @@
     }
 
     btnAdventure.addEventListener('click', openAdventureMode);
-    btnAdvPotion.addEventListener('click', useAdventurePotion);
     btnAdvForge.addEventListener('click', openAdvForge);
     btnAdvForgeClose.addEventListener('click', closeAdvForge);
-    btnForgeBuyPotion.addEventListener('click', () => {
-      const res = adventureStore.buyPotionHp();
-      if (res.ok) {
-        audio.unlock();
-        audio.playCorrect();
-        syncAdventureHUD();
-        renderForgePreview();
-        showAdvToast('🧪 Compraste 1 Poción de Vida', '#4ade80', 1800);
-      }
-    });
     btnAdvMissions.addEventListener('click', openAdvMissions);
     btnAdvMissionsClose.addEventListener('click', closeAdvMissions);
     btnAdvCity.addEventListener('click', () => {

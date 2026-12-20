@@ -301,7 +301,7 @@
         </div>
 
         <div class="adv-hud-right">
-          <button id="btn-adv-forge" class="btn-adv-tool" type="button">🔨 Forja e Inventario</button>
+          <button id="btn-adv-forge" class="btn-adv-tool" type="button">🛠️ Forja & Talleres</button>
           <button id="btn-adv-missions" class="btn-adv-tool" type="button">🎯 Misiones</button>
           <button id="btn-adv-city" class="btn-adv-tool" type="button">🏠 Nexus</button>
           <button id="btn-adv-menu" class="btn-icon" type="button" title="Volver al menú">✕</button>
@@ -315,7 +315,6 @@
         <!-- FORAGER DIEGETIC HOTBAR -->
         <div id="adv-hotbar-wrap" class="adv-hotbar-wrap">
           <div id="adv-hotbar" class="adv-hotbar"></div>
-          <button id="btn-adv-potion" class="hotbar-potion-btn" type="button">🧪 <span id="adv-potion-qty">x2</span></button>
         </div>
 
         <div class="adv-controls-bar">
@@ -323,13 +322,13 @@
           <span id="adv-luck-status">🎲 Suerte d20: +0</span>
         </div>
 
-        <!-- FORGE & CHARACTER CUSTOMIZATION MODAL -->
+        <!-- FORJA, CARPINTERÍA & SASTRERÍA MODAL -->
         <div id="overlay-adv-forge" class="overlay hidden" role="dialog" aria-modal="true">
           <div class="adv-modal-card forge-card">
             <div class="records-header">
               <div>
-                <p class="eyebrow">FORJA DE NEXUS · VISIBLE EN LOS 3 MODOS</p>
-                <h2 class="records-title">🔨 FORJA Y CUSTOMIZACIÓN</h2>
+                <p class="eyebrow">TALLERES DE NEXUS · VISIBLE EN LOS 3 MODOS</p>
+                <h2 class="records-title">🛠️ FORJA, CARPINTERÍA &amp; SASTRERÍA</h2>
               </div>
               <button id="btn-adv-forge-close" class="btn-skip" type="button">Cerrar ✕</button>
             </div>
@@ -337,9 +336,14 @@
               <canvas id="forge-preview-canvas" width="120" height="120" class="forge-preview-canvas"></canvas>
               <div class="forge-hero-info">
                 <strong id="forge-hero-summary">Tu personaje equipado</strong>
-                <small>Forja armas, capas y auras con Oro y Gemas. Se muestran en Aventura, Carrera y Práctica.</small>
-                <button id="btn-forge-buy-potion" class="btn-buy" type="button">🧪 Comprar Poción de Vida (💰 25)</button>
+                <small>Crea equipamiento con Oro y gemas de cada operación (+, −, ×, ÷) según tu nivel. Se luce en Aventura, Carrera y Práctica.</small>
               </div>
+            </div>
+            <div id="workshop-tabs" class="workshop-tabs" role="tablist" aria-label="Talleres de creación">
+              <button type="button" class="workshop-tab-btn active" data-workshop="all">Todos</button>
+              <button type="button" class="workshop-tab-btn" data-workshop="forja">🔨 Forja</button>
+              <button type="button" class="workshop-tab-btn" data-workshop="carpinteria">🪵 Carpintería</button>
+              <button type="button" class="workshop-tab-btn" data-workshop="sastreria">🧵 Sastrería</button>
             </div>
             <div id="adv-forge-grid" class="adv-shop-grid"></div>
           </div>
