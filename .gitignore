@@ -1,0 +1,12 @@
+# Residuos de iteraciones previas / archivos grandes fuera de runtime
+*.mp4
+Elemento X/assets/chars/
+Elemento X Logo.jpg
+Elemento X/assets/hero-banner.jpg
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

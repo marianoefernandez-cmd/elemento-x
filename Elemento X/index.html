@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elemento: X — Operaciones en Carrera · Math Arena</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- START / MENU SCREEN -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-card">
+        <div class="hero-banner-wrap">
+          <img src="assets/banner.jpg" alt="Elemento X — Operaciones en Carrera · Math Arena" class="hero-banner-img" />
+          <span class="hero-tag">OPERACIONES EN CARRERA · MATH ARENA</span>
+        </div>
+
+        <div class="menu-body">
+          <div class="menu-intro">
+            <p class="brand-sub">
+              Entrena el cálculo mental y los reflejos en <strong>3 modos conectados</strong>: compite por la Corona y el Top 10 en <strong>Episodios</strong> de 3 rondas con obstáculos, domina cada operación paso a paso en <strong>Práctica</strong> contra reloj, y usa tus gemas y baúles para equiparte y vencer guardianes en <strong>Modo Aventura</strong>.
+            </p>
+          </div>
+
+          <div class="skin-picker">
+            <span class="picker-label">Elige tu personaje:</span>
+            <div id="skin-buttons" class="skin-buttons" role="group" aria-label="Selector de personaje"></div>
+          </div>
+
+          <div class="level-picker">
+            <span class="picker-label">Nivel inicial para Episodio (dificultad adaptativa):</span>
+            <div class="level-buttons" role="group" aria-label="Nivel inicial">
+              <button class="lvl-btn active" data-level="1">Nivel 1<small>Básico (1–5)</small></button>
+              <button class="lvl-btn" data-level="2">Nivel 2<small>Tablas 1–10 y ÷</small></button>
+              <button class="lvl-btn" data-level="3">Nivel 3<small>Mixto completo</small></button>
+            </div>
+          </div>
+
+          <div class="menu-actions menu-actions-4">
+            <button id="btn-start" class="btn-primary">INICIAR EPISODIO</button>
+            <button id="btn-practice" class="btn-practice">⚡ PRÁCTICA POR OPERACIÓN</button>
+            <button id="btn-adventure" class="btn-adventure" type="button">🗺️ MODO AVENTURA (PvE)</button>
+            <button id="btn-records" class="btn-records" type="button">🏆 RÉCORDS</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRACTICE HUB SCREEN -->
+    <section id="screen-practice" class="screen">
+      <div class="practice-shell">
+        <header class="practice-header">
+          <div class="practice-title-group">
+            <img src="assets/logo.jpg" alt="Elemento X" class="practice-logo" />
+            <div>
+              <p class="eyebrow">MODO NO COMPETITIVO · CUENTA REGRESIVA</p>
+              <h2 class="practice-heading">SECCIÓN DE PRÁCTICA</h2>
+            </div>
+          </div>
+          <div class="practice-header-right">
+            <span id="practice-global-progress" class="badge-level">0 / 56 paneles</span>
+            <label class="teacher-toggle" title="Desbloquea temporalmente todos los paneles para probar o demostrar">
+              <input type="checkbox" id="toggle-teacher-unlock" />
+              <span>🔓 Modo Docente</span>
+            </label>
+            <button id="btn-practice-back" class="btn-secondary">← MENÚ</button>
+          </div>
+        </header>
+
+        <nav class="practice-tabs" role="tablist" aria-label="Operaciones matemáticas">
+          <button class="op-tab active" data-op="+" role="tab">
+            <span class="tab-sym" style="color: var(--elem-add)">+</span>
+            <span>Suma</span>
+            <small id="tab-count-add">0/5</small>
+          </button>
+          <button class="op-tab" data-op="-" role="tab">
+            <span class="tab-sym" style="color: var(--elem-sub)">−</span>
+            <span>Resta</span>
+            <small id="tab-count-sub">0/5</small>
+          </button>
+          <button class="op-tab" data-op="×" role="tab">
+            <span class="tab-sym" style="color: var(--elem-mul)">×</span>
+            <span>Multiplicación</span>
+            <small id="tab-count-mul">0/23</small>
+          </button>
+          <button class="op-tab" data-op="÷" role="tab">
+            <span class="tab-sym" style="color: var(--elem-div)">÷</span>
+            <span>División</span>
+            <small id="tab-count-div">0/23</small>
+          </button>
+        </nav>
+
+        <div id="practice-panels-container" class="practice-panels-scroll"></div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen">
+      <header class="hud">
+        <div class="hud-left">
+          <div class="hud-round-row">
+            <span id="hud-round-name" class="badge-round">RONDA 1 / 3</span>
+            <span id="hud-level" class="badge-level">Nivel 1</span>
+          </div>
+          <div class="hud-stage-row">
+            <span id="hud-stage">Tramo 1 / 4</span>
+            <span id="hud-cognitive" class="cognitive-pill">Escudo mental: 7s</span>
+          </div>
+        </div>
+
+        <div id="hud-math-box" class="hud-math-box">
+          <div id="hud-op-badge" class="hud-op-badge">×</div>
+          <div class="hud-math-text">
+            <span id="hud-op-tag" class="op-tag">MULTIPLICACIÓN</span>
+            <div id="hud-operation" class="op-equation">7 × 8 = ?</div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div id="hud-score-chip" class="stat-chip score-chip">
+            <small>PUNTOS</small>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="stat-chip">
+            <small>TIEMPO</small>
+            <strong id="hud-timer">01:15</strong>
+          </div>
+          <div class="stat-chip">
+            <small id="hud-qual-label">CLASIFICADOS</small>
+            <strong id="hud-qualified">0 / 8</strong>
+          </div>
+          <button id="btn-mute" class="btn-icon" title="Silenciar / Activar sonido">🔊</button>
+          <button id="btn-menu-back" class="btn-icon" title="Volver al menú">🏠</button>
+        </div>
+      </header>
+
+      <main class="arena-container">
+        <div id="toast-banner" class="toast-banner hidden"></div>
+        <div id="op-center-callout" class="op-center-callout hidden" aria-hidden="true">
+          <span id="callout-badge" class="callout-badge">×</span>
+          <div class="callout-content">
+            <small id="callout-tag">MULTIPLICACIÓN</small>
+            <strong id="callout-equation">7 × 8 = ?</strong>
+          </div>
+        </div>
+        <canvas id="game-canvas"></canvas>
+
+        <!-- COUNTDOWN OVERLAY -->
+        <div id="overlay-intro" class="overlay hidden">
+          <div class="overlay-card intro-card">
+            <span id="intro-eyebrow" class="eyebrow">SIGUIENTE RONDA</span>
+            <h2 id="intro-title">RONDA 1: FIEBRE ELEMENTAL</h2>
+            <p id="intro-sub">Cruza los 4 portales correctos antes de que se llene el cupo</p>
+            <div class="intro-preview">
+              <small>PRIMERA OPERACIÓN:</small>
+              <strong id="intro-op-preview">6 × 4 = ?</strong>
+            </div>
+            <div id="intro-countdown" class="countdown-num">3</div>
+          </div>
+        </div>
+
+        <!-- ROUND END OVERLAY -->
+        <div id="overlay-round-end" class="overlay hidden">
+          <div class="overlay-card end-card">
+            <div id="end-badge" class="end-badge">¡CLASIFICADO!</div>
+            <h2 id="end-title">1.º LUGAR — MEDALLA DE ORO</h2>
+            <p id="end-reason">Clasificaste en 1.º lugar de 8 cupos.</p>
+            <div id="end-score-bonus" class="end-score-bonus hidden"></div>
+            <div class="end-actions">
+              <button id="btn-next-round" class="btn-primary">SIGUIENTE RONDA</button>
+              <button id="btn-end-secondary" class="btn-secondary hidden">VOLVER A PRÁCTICA</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- EPISODE SUMMARY SCREEN -->
+    <section id="screen-summary" class="screen">
+      <div class="summary-card">
+        <div class="summary-header">
+          <img src="assets/logo.jpg" alt="Elemento X" class="summary-logo" />
+          <div class="summary-title-col">
+            <p id="summary-eyebrow" class="eyebrow">EPISODIO COMPLETADO</p>
+            <h2 id="summary-title" class="brand-title">¡CAMPEÓN DE LA CORONA!</h2>
+          </div>
+          <div class="summary-score-pill">
+            <small>PUNTAJE FINAL</small>
+            <strong id="summary-final-score">0</strong>
+          </div>
+        </div>
+
+        <!-- ARCADE 5-LETTER HIGH SCORE ENTRY -->
+        <div id="arcade-entry-box" class="arcade-entry-box hidden">
+          <div class="arcade-entry-head">
+            <span class="arcade-flash">🕹️ ¡NUEVO RÉCORD TOP 10!</span>
+            <small>Ingresa tu nombre arcade (hasta 5 letras)</small>
+          </div>
+          <div id="arcade-slots" class="arcade-slots" role="group" aria-label="Nombre de 5 letras"></div>
+          <div class="arcade-entry-footer">
+            <span class="arcade-hint">Escribe con el teclado o usa ▲/▼ · <kbd>Enter</kbd> para guardar</span>
+            <button id="btn-save-record" class="btn-primary btn-save-rec" type="button">GUARDAR RÉCORD 🏆</button>
+          </div>
+        </div>
+
+        <div id="arcade-saved-banner" class="arcade-saved-banner hidden"></div>
+
+        <div id="summary-medals" class="medals-grid"></div>
+
+        <div class="telemetry-grid">
+          <div class="tele-box">
+            <small>OPERACIONES RESUELTAS</small>
+            <strong id="stat-solved">13</strong>
+          </div>
+          <div class="tele-box">
+            <small>PRECISIÓN</small>
+            <strong id="stat-accuracy">92%</strong>
+          </div>
+          <div class="tele-box">
+            <small>NIVEL ALCANZADO</small>
+            <strong id="stat-level">Nivel 2</strong>
+          </div>
+          <div class="tele-box">
+            <small>RECUPERACIONES</small>
+            <strong id="stat-recoveries">0</strong>
+          </div>
+        </div>
+
+        <div id="summary-ops" class="ops-breakdown"></div>
+
+        <div class="summary-actions">
+          <button id="btn-summary-records" class="btn-records" type="button">🏆 VER TOP 10</button>
+          <button id="btn-play-again" class="btn-primary">JUGAR NUEVO EPISODIO</button>
+          <button id="btn-summary-menu" class="btn-secondary">VOLVER AL MENÚ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADVENTURE PvE SCREEN (FORAGER-STYLE DIEGETIC MATH) -->
+    <section id="screen-adventure" class="screen">
+      <header class="adv-hud">
+        <div class="adv-hud-left">
+          <div class="hud-round-row">
+            <span id="adv-zone-name" class="badge-round">CIUDAD DE NEXUS</span>
+            <span id="adv-class-pill" class="badge-level">⚔️ Guerrero · Nv. 1</span>
+          </div>
+          <span id="adv-zone-sub" class="adv-sub">Isla Segura · Forja accesorios, revisa misiones y elige tu zona elemental</span>
+        </div>
+
+        <div class="adv-stats-bar">
+          <div class="mini-bar-wrap">
+            <span class="mini-bar-lbl">HP <strong id="adv-hp-text">120/120</strong></span>
+            <div class="mini-bar"><div id="adv-hp-fill" class="mini-bar-fill hp-fill" style="width:100%"></div></div>
+          </div>
+          <div class="adv-wallet">
+            <span id="adv-gold" class="wallet-gold">💰 60</span>
+            <span class="wallet-gem" style="color:var(--elem-add)">+<strong id="adv-gem-add">0</strong></span>
+            <span class="wallet-gem" style="color:var(--elem-sub)">−<strong id="adv-gem-sub">0</strong></span>
+            <span class="wallet-gem" style="color:var(--elem-mul)">×<strong id="adv-gem-mul">0</strong></span>
+            <span class="wallet-gem" style="color:var(--elem-div)">÷<strong id="adv-gem-div">0</strong></span>
+          </div>
+        </div>
+
+        <div class="adv-hud-right">
+          <button id="btn-adv-forge" class="btn-adv-tool" type="button">🔨 Forja</button>
+          <button id="btn-adv-missions" class="btn-adv-tool" type="button">🎯 Misiones</button>
+          <button id="btn-adv-classes" class="btn-adv-tool" type="button">⚔️ Clases</button>
+          <button id="btn-adv-city" class="btn-adv-tool" type="button">🏠 Nexus</button>
+          <button id="btn-adv-menu" class="btn-icon" type="button" title="Volver al menú">✕</button>
+        </div>
+      </header>
+
+      <main class="adv-world-wrap">
+        <div id="adv-toast" class="toast-banner hidden"></div>
+        <canvas id="adventure-canvas"></canvas>
+
+        <!-- FORAGER DIEGETIC HOTBAR -->
+        <div id="adv-hotbar-wrap" class="adv-hotbar-wrap">
+          <div id="adv-hotbar" class="adv-hotbar"></div>
+          <button id="btn-adv-potion" class="hotbar-potion-btn" type="button">🧪 <span id="adv-potion-qty">x2</span></button>
+        </div>
+
+        <div class="adv-controls-bar">
+          <span id="adv-hint-text">Flechas / clic para caminar · Teclas <kbd>1</kbd>–<kbd>5</kbd> o <kbd>Espacio</kbd> para golpear objetivo · Dado d20 al destruir exacto</span>
+          <span id="adv-luck-status">🎲 Suerte d20: +0</span>
+        </div>
+
+        <!-- FORGE & CHARACTER CUSTOMIZATION MODAL -->
+        <div id="overlay-adv-forge" class="overlay hidden" role="dialog" aria-modal="true">
+          <div class="adv-modal-card forge-card">
+            <div class="records-header">
+              <div>
+                <p class="eyebrow">FORJA DE NEXUS · VISIBLE EN LOS 3 MODOS</p>
+                <h2 class="records-title">🔨 FORJA Y CUSTOMIZACIÓN</h2>
+              </div>
+              <button id="btn-adv-forge-close" class="btn-skip" type="button">Cerrar ✕</button>
+            </div>
+            <div class="forge-hero-bar">
+              <canvas id="forge-preview-canvas" width="120" height="120" class="forge-preview-canvas"></canvas>
+              <div class="forge-hero-info">
+                <strong id="forge-hero-summary">Tu personaje equipado</strong>
+                <small>Forja armas, capas y auras con Oro y Gemas. Se muestran en Aventura, Carrera y Práctica.</small>
+                <button id="btn-forge-buy-potion" class="btn-buy" type="button">🧪 Comprar Poción de Vida (💰 25)</button>
+              </div>
+            </div>
+            <div id="adv-forge-grid" class="adv-shop-grid"></div>
+          </div>
+        </div>
+
+        <!-- 3 MICRO-MISSIONS MODAL -->
+        <div id="overlay-adv-missions" class="overlay hidden" role="dialog" aria-modal="true">
+          <div class="adv-modal-card">
+            <div class="records-header">
+              <div>
+                <p class="eyebrow">PROGRESIÓN CONSTANTE · 3 MODOS CONECTADOS</p>
+                <h2 class="records-title">🎯 MICRO-MISIONES ACTIVAS</h2>
+              </div>
+              <button id="btn-adv-missions-close" class="btn-skip" type="button">Cerrar ✕</button>
+            </div>
+            <p class="adv-modal-sub">Cada micro-objetivo entrega Oro y Gemas automáticamente al completarse y genera una nueva misión.</p>
+            <div id="adv-missions-list" class="missions-list"></div>
+          </div>
+        </div>
+
+        <!-- CLASS MODAL -->
+        <div id="overlay-adv-classes" class="overlay hidden" role="dialog" aria-modal="true">
+          <div class="adv-modal-card">
+            <div class="records-header">
+              <div>
+                <p class="eyebrow">ALTAR DE CLASES · SIN COSTO</p>
+                <h2 class="records-title">⚔️ ELIGE TU ARQUETIPO</h2>
+              </div>
+              <button id="btn-adv-classes-close" class="btn-skip" type="button">Cerrar ✕</button>
+            </div>
+            <div id="adv-classes-grid" class="adv-classes-grid"></div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- PRE-MATCH INTERACTIVE TUTORIAL MODAL -->
+    <div id="overlay-tutorial" class="overlay tutorial-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tut-heading">
+      <div class="tutorial-card">
+        <div class="tut-header">
+          <div class="tut-steps-meta">
+            <span id="tut-step-pill" class="badge-round">PASO 1 DE 3</span>
+            <div class="tut-dots" aria-hidden="true">
+              <span class="tut-dot active" data-step="0"></span>
+              <span class="tut-dot" data-step="1"></span>
+              <span class="tut-dot" data-step="2"></span>
+            </div>
+          </div>
+          <button id="btn-tut-skip-top" class="btn-skip" type="button">Saltar / Omitir ✕</button>
+        </div>
+
+        <h2 id="tut-heading" class="tut-title">Posición de los dedos en las flechas</h2>
+
+        <!-- STEP 1: FINGER PLACEMENT ON ARROW KEYS -->
+        <div class="tut-step active" data-step="0">
+          <p class="tut-lead">
+            Coloca los <strong>3 dedos de tu mano derecha</strong> sobre las flechas de dirección para moverte con rapidez y precisión:
+          </p>
+
+          <div class="finger-stage">
+            <div class="arrow-cluster" aria-label="Teclas de flecha interactivas">
+              <div class="arrow-row-top">
+                <div id="tut-key-up" class="tut-key key-mayor">
+                  <span class="key-arrow">↑</span>
+                  <small>Dedo Mayor</small>
+                </div>
+              </div>
+              <div class="arrow-row-bottom">
+                <div id="tut-key-left" class="tut-key key-indice">
+                  <span class="key-arrow">←</span>
+                  <small>Dedo Índice</small>
+                </div>
+                <div id="tut-key-down" class="tut-key key-mayor">
+                  <span class="key-arrow">↓</span>
+                  <small>Dedo Mayor</small>
+                </div>
+                <div id="tut-key-right" class="tut-key key-anular">
+                  <span class="key-arrow">→</span>
+                  <small>Dedo Anular</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="finger-legend">
+              <div class="finger-item fi-indice">
+                <span class="fi-badge">←</span>
+                <div>
+                  <strong>Dedo Índice → Izquierda</strong>
+                  <small>Se apoya en la flecha izquierda para retroceder o esquivar.</small>
+                </div>
+              </div>
+              <div class="finger-item fi-mayor">
+                <span class="fi-badge">↑ ↓</span>
+                <div>
+                  <strong>Dedo Mayor → Subir y Bajar</strong>
+                  <small>Se alterna entre la flecha de arriba y abajo para elegir carril.</small>
+                </div>
+              </div>
+              <div class="finger-item fi-anular">
+                <span class="fi-badge">→</span>
+                <div>
+                  <strong>Dedo Anular → Derecha</strong>
+                  <small>Se apoya en la flecha derecha para avanzar hacia los portales.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p id="tut-arrow-feedback" class="tut-live-hint">
+            💡 ¡Pruébalo ahora! Presiona las flechas <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> en tu teclado para iluminarlas.
+          </p>
+        </div>
+
+        <!-- STEP 2: SPACEBAR JUMP / DASH -->
+        <div class="tut-step" data-step="1">
+          <p class="tut-lead">
+            Con tu <strong>mano izquierda</strong> (pulgar o dedos sobre la barra), presiona la <strong>Barra Espaciadora</strong> para saltar e impulsarte:
+          </p>
+
+          <div class="space-stage">
+            <div class="space-demo-arena" aria-hidden="true">
+              <div id="tut-demo-bean" class="demo-bean">
+                <span class="demo-eyes">••</span>
+              </div>
+              <div class="demo-slime">SLIME</div>
+              <div class="demo-portal">✓</div>
+            </div>
+
+            <div id="tut-key-space" class="tut-spacebar">
+              <span>BARRA ESPACIADORA (ESPACIO)</span>
+              <small>Mano izquierda · Saltar + Impulso (Dash)</small>
+            </div>
+
+            <div class="space-tips">
+              <div class="tip-chip">🩷 Salta por encima de los charcos de <strong>Slime rosa</strong></div>
+              <div class="tip-chip">🌀 Evita las <strong>barras giratorias</strong> saltando en el momento justo</div>
+              <div class="tip-chip">⚡ Aprovecha el impulso para llegar antes al portal correcto</div>
+            </div>
+          </div>
+
+          <p id="tut-space-feedback" class="tut-live-hint">
+            💡 ¡Pruébalo ahora! Presiona <kbd>Espacio</kbd> para ver saltar al personaje.
+          </p>
+        </div>
+
+        <!-- STEP 3: GAMEPLAY RULES -->
+        <div class="tut-step" data-step="2">
+          <p class="tut-lead">
+            En cada tramo de <strong>Elemento: X</strong> tu objetivo es combinar velocidad y cálculo mental:
+          </p>
+
+          <div class="rules-grid">
+            <div class="rule-card rc-add">
+              <span class="rule-num">1</span>
+              <strong>Lee la operación arriba</strong>
+              <p>La caja superior muestra el cálculo activo (<code>+</code>, <code>−</code>, <code>×</code> o <code>÷</code>) con su color elemental.</p>
+            </div>
+            <div class="rule-card rc-mul">
+              <span class="rule-num">2</span>
+              <strong>Cruza el portal correcto</strong>
+              <p>En Episodio, máximo <strong>3 jugadores</strong> por portal antes de que avance con otra operación. En Práctica, vence la cuenta regresiva.</p>
+            </div>
+            <div class="rule-card rc-div">
+              <span class="rule-num">3</span>
+              <strong>Aprende sin frustrarte</strong>
+              <p>Si eliges mal o pisas slime, solo reinicias el tramo actual. Si no clasificas en Episodio, pasas a una ronda de recuperación.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tut-footer">
+          <label class="tut-remember">
+            <input type="checkbox" id="chk-tut-dont-show" />
+            <span>Omitir automáticamente en próximas partidas</span>
+          </label>
+          <div class="tut-nav-btns">
+            <button id="btn-tut-prev" class="btn-secondary hidden" type="button">← Anterior</button>
+            <button id="btn-tut-skip-bottom" class="btn-secondary" type="button">Omitir</button>
+            <button id="btn-tut-next" class="btn-primary" type="button">Siguiente →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARCADE TOP 10 LEADERBOARD MODAL -->
+    <div id="overlay-records" class="overlay records-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="records-title">
+      <div class="records-card">
+        <div class="records-header">
+          <div>
+            <p class="eyebrow">MODO EPISODIO · MÁXIMOS PUNTAJES</p>
+            <h2 id="records-title" class="records-title">🏆 SALÓN DE LA FAMA ARCADE</h2>
+          </div>
+          <button id="btn-records-close" class="btn-skip" type="button">Cerrar ✕</button>
+        </div>
+
+        <div class="records-table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>NOMBRE</th>
+                <th>CORONA</th>
+                <th>NIVEL</th>
+                <th>PRECISIÓN</th>
+                <th class="col-score">PUNTAJE</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="records-footer">
+          <button id="btn-records-reset" class="btn-reset-scores" type="button">↺ Reiniciar tabla</button>
+          <span class="records-note">Guardado localmente en este equipo · Top 10 Episodio</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-Layer Modular Architecture (classic scripts for file:// + http:// compatibility) -->
+  <script defer src="js/mathEngine.js"></script>
+  <script defer src="js/practiceCatalog.js"></script>
+  <script defer src="js/scoreBoard.js"></script>
+  <script defer src="js/adventureStore.js"></script>
+  <script defer src="js/skins.js"></script>
+  <script defer src="js/gameEngine.js"></script>
+  <script defer src="js/adventureEngine.js"></script>
+  <script defer src="js/controllers.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

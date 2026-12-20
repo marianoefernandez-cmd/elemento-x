@@ -1,0 +1,97 @@
+(function (global) {
+  'use strict';
+
+  const EX = (global.ElementoX = global.ElementoX || {});
+
+  class AudioSFX {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+
+    unlock() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+        }
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      return this.muted;
+    }
+
+    _tone(freq, duration, type = 'sine', gainVal = 0.12, delay = 0, freqEnd = null) {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (freqEnd !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+      }
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    playCountdown(num) {
+      this._tone(num === 1 ? 587 : 440, 0.14, 'triangle', 0.13);
+    }
+
+    playGo() {
+      this._tone(523.25, 0.12, 'triangle', 0.14, 0);
+      this._tone(783.99, 0.28, 'triangle', 0.16, 0.09);
+    }
+
+    playJump() {
+      this._tone(240, 0.14, 'sine', 0.1, 0, 520);
+    }
+
+    playBump() {
+      this._tone(160, 0.12, 'square', 0.08, 0, 80);
+    }
+
+    playSlime() {
+      this._tone(280, 0.22, 'sawtooth', 0.09, 0, 95);
+    }
+
+    playCorrect() {
+      this._tone(523.25, 0.11, 'triangle', 0.14, 0);
+      this._tone(659.25, 0.11, 'triangle', 0.14, 0.07);
+      this._tone(783.99, 0.22, 'triangle', 0.16, 0.14);
+    }
+
+    playWrong() {
+      this._tone(210, 0.16, 'sawtooth', 0.11, 0, 150);
+      this._tone(155, 0.24, 'sawtooth', 0.11, 0.13, 110);
+    }
+
+    playRelocate() {
+      this._tone(330, 0.14, 'sine', 0.1, 0, 660);
+      this._tone(660, 0.18, 'triangle', 0.1, 0.1, 990);
+    }
+
+    playQualified() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => this._tone(n, 0.2, 'triangle', 0.15, i * 0.09));
+    }
+
+    playCrown() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+      notes.forEach((n, i) => this._tone(n, 0.24, 'triangle', 0.17, i * 0.1));
+    }
+  }
+
+  EX.AudioSFX = AudioSFX;
+})(window);

@@ -1,0 +1,477 @@
+(function (global) {
+  'use strict';
+
+  const EX = (global.ElementoX = global.ElementoX || {});
+  const STORAGE_KEY = 'elementoX_adventure_v2';
+
+  const HERO_CLASSES = {
+    guerrero: {
+      id: 'guerrero',
+      name: 'Guerrero',
+      icon: '⚔️',
+      desc: 'Alta resistencia y golpes fuertes en el mapa.',
+      baseHp: 120,
+      baseMp: 50,
+      d20Bonus: 0,
+      color: '#f97316'
+    },
+    mago: {
+      id: 'mago',
+      name: 'Mago',
+      icon: '🔮',
+      desc: '+1 de suerte en el dado d20 al consolidar botín.',
+      baseHp: 95,
+      baseMp: 90,
+      d20Bonus: 1,
+      color: '#c084fc'
+    },
+    clerigo: {
+      id: 'clerigo',
+      name: 'Clérigo',
+      icon: '✨',
+      desc: 'Regenera HP lentamente al explorar y reduce daño por pasarse.',
+      baseHp: 110,
+      baseMp: 75,
+      d20Bonus: 0,
+      color: '#38bdf8'
+    }
+  };
+
+  const FORGE_COSMETICS = [
+    {
+      id: 'pick_lava',
+      slot: 'weapon',
+      name: 'Pico de Obsidiana',
+      icon: '⛏️',
+      desc: 'Visible en todos los modos · +1 suerte d20 y desbloquea golpe ±25.',
+      costGold: 55,
+      costGems: { '-': 3 },
+      d20Bonus: 1,
+      unlocksHeavy25: true
+    },
+    {
+      id: 'sword_gold',
+      slot: 'weapon',
+      name: 'Espada Rayo X',
+      icon: '🗡️',
+      desc: 'Hoja dorada elemental · +2 suerte d20 y golpe ±25.',
+      costGold: 110,
+      costGems: { '×': 4 },
+      d20Bonus: 2,
+      unlocksHeavy25: true
+    },
+    {
+      id: 'staff_arcane',
+      slot: 'weapon',
+      name: 'Báculo Arcano',
+      icon: '🔮',
+      desc: 'Poder supremo · +3 suerte d20 y golpe ±25.',
+      costGold: 150,
+      costGems: { '÷': 4 },
+      d20Bonus: 3,
+      unlocksHeavy25: true
+    },
+    {
+      id: 'cape_cyan',
+      slot: 'cape',
+      name: 'Capa del Viento (+)',
+      icon: '🧣',
+      desc: 'Capa cian ondeante equipada en Carrera, Práctica y Aventura.',
+      costGold: 60,
+      costGems: { '+': 3 },
+      d20Bonus: 0
+    },
+    {
+      id: 'cape_flame',
+      slot: 'cape',
+      name: 'Capa Fénix (−)',
+      icon: '🔥',
+      desc: 'Capa ígnea del Volcán de la Resta.',
+      costGold: 95,
+      costGems: { '-': 4 },
+      d20Bonus: 1
+    },
+    {
+      id: 'cape_royal',
+      slot: 'cape',
+      name: 'Capa Real X',
+      icon: '👑',
+      desc: 'Capa dorada y púrpura de campeón elemental.',
+      costGold: 150,
+      costGems: { '+': 2, '-': 2, '×': 2, '÷': 2 },
+      d20Bonus: 1
+    },
+    {
+      id: 'aura_spark',
+      slot: 'aura',
+      name: 'Aura Eléctrica',
+      icon: '⚡',
+      desc: 'Chispas doradas girando alrededor de tu personaje.',
+      costGold: 75,
+      costGems: { '×': 3 },
+      d20Bonus: 0
+    },
+    {
+      id: 'aura_arcane',
+      slot: 'aura',
+      name: 'Aura Estelar',
+      icon: '✨',
+      desc: 'Anillo arcano orbital visible en las 3 modalidades.',
+      costGold: 120,
+      costGems: { '÷': 4 },
+      d20Bonus: 1
+    },
+    {
+      id: 'aura_crown',
+      slot: 'aura',
+      name: 'Corona de Maestro',
+      icon: '🏆',
+      desc: 'Corona dorada flotante permanente sobre tu personaje.',
+      costGold: 180,
+      costGems: { '×': 4, '÷': 4 },
+      d20Bonus: 2
+    }
+  ];
+
+  const SHOP_ITEMS = [
+    {
+      id: 'potion_hp',
+      name: 'Poción de Vida',
+      icon: '🧪',
+      desc: 'Recupera +45 HP al instante en Aventura.',
+      costGold: 25,
+      costGems: {}
+    }
+  ];
+
+  const MISSION_POOL = [
+    { id: 'm_volcan_3', event: 'adv_clear_-', target: 3, title: 'Volcán exacto', desc: 'Lleva a 0 exacto 3 rocas/enemigos en el Volcán (−)', rewardGold: 40, rewardGemOp: '-', rewardGems: 3 },
+    { id: 'm_pradera_3', event: 'adv_clear_+', target: 3, title: 'Carga perfecta', desc: 'Carga exactamente 3 cristales en la Pradera (+)', rewardGold: 40, rewardGemOp: '+', rewardGems: 3 },
+    { id: 'm_torre_3', event: 'adv_clear_×', target: 3, title: 'Maestro de factores', desc: 'Rompe 3 tótems en la Torre (×)', rewardGold: 45, rewardGemOp: '×', rewardGems: 3 },
+    { id: 'm_mazmorra_3', event: 'adv_clear_÷', target: 3, title: 'Cortes exactos', desc: 'Reduce a 1 exacto 3 espejos en la Mazmorra (÷)', rewardGold: 50, rewardGemOp: '÷', rewardGems: 3 },
+    { id: 'm_practice_1', event: 'practice_win', target: 1, title: 'Entrenamiento diario', desc: 'Supera 1 panel en Modo Práctica', rewardGold: 35, rewardGemOp: '+', rewardGems: 2 },
+    { id: 'm_race_r2', event: 'race_r2', target: 1, title: 'Corredor veloz', desc: 'Clasifica en Ronda 2 o Final en Modo Episodio', rewardGold: 55, rewardGemOp: '×', rewardGems: 2 },
+    { id: 'm_d20_rare', event: 'd20_rare_plus', target: 2, title: 'Suerte del d20', desc: 'Obtén 2 premios Raros, Épicos o Legendarios en el d20', rewardGold: 45, rewardGemOp: '÷', rewardGems: 2 },
+    { id: 'm_forge_1', event: 'forge_craft', target: 1, title: 'Artesano de Nexus', desc: 'Forja 1 accesorio o arma en la Forja', rewardGold: 50, rewardGemOp: '-', rewardGems: 2 }
+  ];
+
+  const LOOT_TIERS = [
+    { key: 'common', min: 1, max: 11, label: 'COMÚN', color: '#94a3b8', goldMult: 1.0, extraGems: 0 },
+    { key: 'rare', min: 12, max: 16, label: 'RARO', color: '#38bdf8', goldMult: 1.5, extraGems: 1 },
+    { key: 'epic', min: 17, max: 19, label: 'ÉPICO', color: '#c084fc', goldMult: 2.0, extraGems: 2 },
+    { key: 'legendary', min: 20, max: 20, label: 'LEGENDARIO', color: '#facc15', goldMult: 3.0, extraGems: 3 }
+  ];
+
+  function createInitialMissions() {
+    return [
+      { ...MISSION_POOL[0], progress: 0 },
+      { ...MISSION_POOL[4], progress: 0 },
+      { ...MISSION_POOL[5], progress: 0 }
+    ];
+  }
+
+  function createDefaultProfile() {
+    return {
+      heroClass: 'guerrero',
+      level: 1,
+      xp: 0,
+      gold: 60,
+      gems: { '+': 0, '-': 0, '×': 0, '÷': 0 },
+      potionsHp: 2,
+      hp: 120,
+      ownedCosmetics: [],
+      equipped: { weapon: null, cape: null, aura: null },
+      missions: createInitialMissions(),
+      completedMissionsCount: 0,
+      totalClearedNodes: 0
+    };
+  }
+
+  class AdventureStore {
+    constructor() {
+      this.data = this._load();
+      this.syncCaps();
+    }
+
+    _load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = createDefaultProfile();
+          return {
+            ...def,
+            ...parsed,
+            gems: { '+': 0, '-': 0, '×': 0, '÷': 0, ...(parsed.gems || {}) },
+            equipped: { weapon: null, cape: null, aura: null, ...(parsed.equipped || {}) },
+            ownedCosmetics: Array.isArray(parsed.ownedCosmetics) ? parsed.ownedCosmetics : [],
+            missions:
+              Array.isArray(parsed.missions) && parsed.missions.length === 3
+                ? parsed.missions
+                : createInitialMissions()
+          };
+        }
+        // Migrate gold/gems from v1 if present
+        const legacy = localStorage.getItem('elementoX_adventure_v1');
+        if (legacy) {
+          const old = JSON.parse(legacy);
+          const def = createDefaultProfile();
+          def.gold = Math.max(def.gold, old.gold || 0);
+          def.level = old.level || 1;
+          def.xp = old.xp || 0;
+          def.gems = { '+': 0, '-': 0, '×': 0, '÷': 0, ...(old.gems || {}) };
+          def.potionsHp = Math.max(2, old.potionsHp || 2);
+          return def;
+        }
+      } catch (_) {
+        // Ignore storage errors
+      }
+      return createDefaultProfile();
+    }
+
+    _save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
+
+    getClassInfo() {
+      return HERO_CLASSES[this.data.heroClass] || HERO_CLASSES.guerrero;
+    }
+
+    getMaxHp() {
+      const cls = this.getClassInfo();
+      return cls.baseHp + (this.data.level - 1) * 14;
+    }
+
+    getXpForNextLevel() {
+      return 60 + (this.data.level - 1) * 45;
+    }
+
+    getEquippedCosmetics() {
+      return { ...this.data.equipped };
+    }
+
+    hasHeavy25Unlocked() {
+      const wId = this.data.equipped.weapon;
+      if (!wId) return false;
+      const item = FORGE_COSMETICS.find((c) => c.id === wId);
+      return Boolean(item && item.unlocksHeavy25);
+    }
+
+    getD20LuckBonus() {
+      let bonus = this.getClassInfo().d20Bonus || 0;
+      ['weapon', 'cape', 'aura'].forEach((slot) => {
+        const id = this.data.equipped[slot];
+        if (!id) return;
+        const item = FORGE_COSMETICS.find((c) => c.id === id);
+        if (item && item.d20Bonus) bonus += item.d20Bonus;
+      });
+      return bonus;
+    }
+
+    syncCaps() {
+      this.data.hp = Math.min(this.data.hp, this.getMaxHp());
+      if (this.data.hp <= 0) this.data.hp = this.getMaxHp();
+    }
+
+    fullRestore() {
+      this.data.hp = this.getMaxHp();
+      this._save();
+    }
+
+    setHeroClass(classId) {
+      if (!HERO_CLASSES[classId]) return;
+      this.data.heroClass = classId;
+      this.fullRestore();
+    }
+
+    // Unified d20 Variable Reinforcement Roll across all 3 modes!
+    rollD20Loot(baseGold, opKey, baseGems = 1, xpGain = 20) {
+      const rawRoll = Math.floor(Math.random() * 20) + 1;
+      const luck = this.getD20LuckBonus();
+      const effectiveRoll = rawRoll === 20 ? 20 : Math.min(20, rawRoll + luck);
+      const tier = LOOT_TIERS.find((t) => effectiveRoll >= t.min && effectiveRoll <= t.max) || LOOT_TIERS[0];
+
+      const goldGain = Math.round(baseGold * tier.goldMult);
+      const gemGain = baseGems + tier.extraGems;
+
+      this.data.gold += goldGain;
+      if (opKey && this.data.gems[opKey] !== undefined) {
+        this.data.gems[opKey] += gemGain;
+      } else {
+        // Mixed bonus (e.g. Crown chest)
+        ['+', '-', '×', '÷'].forEach((k) => {
+          this.data.gems[k] += Math.max(1, Math.floor(gemGain / 2));
+        });
+      }
+
+      // Natural 20 / Legendary bonus: +1 extra gem of every other element!
+      if (tier.key === 'legendary') {
+        ['+', '-', '×', '÷'].forEach((k) => {
+          if (k !== opKey) this.data.gems[k] += 1;
+        });
+      }
+
+      // XP & Level up
+      let leveledUp = false;
+      if (xpGain > 0) {
+        this.data.xp += xpGain;
+        while (this.data.level < 15 && this.data.xp >= this.getXpForNextLevel()) {
+          this.data.xp -= this.getXpForNextLevel();
+          this.data.level++;
+          leveledUp = true;
+          this.fullRestore();
+        }
+      }
+
+      const completedMissions = [];
+      if (tier.key !== 'common') {
+        completedMissions.push(...this.recordMissionEvent('d20_rare_plus', 1));
+      }
+
+      this._save();
+      return {
+        rawRoll,
+        effectiveRoll,
+        luck,
+        tier,
+        goldGain,
+        gemGain,
+        opKey,
+        leveledUp,
+        newLevel: this.data.level,
+        completedMissions
+      };
+    }
+
+    recordMissionEvent(eventType, amount = 1) {
+      const newlyCompleted = [];
+      for (let i = 0; i < this.data.missions.length; i++) {
+        const m = this.data.missions[i];
+        if (m.event === eventType) {
+          m.progress = Math.min(m.target, m.progress + amount);
+          if (m.progress >= m.target) {
+            // Auto-claim reward and rotate to a fresh micro-mission
+            this.data.gold += m.rewardGold;
+            if (m.rewardGemOp && this.data.gems[m.rewardGemOp] !== undefined) {
+              this.data.gems[m.rewardGemOp] += m.rewardGems;
+            }
+            this.data.completedMissionsCount++;
+            newlyCompleted.push({ ...m });
+            this.data.missions[i] = this._pickReplacementMission(m.id);
+          }
+        }
+      }
+      if (newlyCompleted.length > 0) this._save();
+      return newlyCompleted;
+    }
+
+    _pickReplacementMission(excludeId) {
+      const activeIds = new Set(this.data.missions.map((m) => m.id));
+      activeIds.add(excludeId);
+      const candidates = MISSION_POOL.filter((m) => !activeIds.has(m.id));
+      const pool = candidates.length > 0 ? candidates : MISSION_POOL;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      return { ...chosen, progress: 0 };
+    }
+
+    // Practice completion -> guaranteed base + d20 variable bonus + mission progress
+    addPracticeReward(opKey, stars = 1) {
+      const baseGold = stars >= 3 ? 22 : 15;
+      const baseGems = stars >= 3 ? 2 : 1;
+      const roll = this.rollD20Loot(baseGold, opKey, baseGems, 15);
+      const mDone = this.recordMissionEvent('practice_win', 1);
+      roll.completedMissions.push(...mDone);
+      return roll;
+    }
+
+    // Race chest (Round 2 or Final Crown) -> guaranteed base + d20 chest roll + mission progress
+    addRaceChestReward(roundIndex, wonCrown) {
+      if (!wonCrown && roundIndex < 1) return null;
+      const baseGold = wonCrown ? 75 : 35;
+      const baseGems = wonCrown ? 3 : 2;
+      const ops = ['+', '-', '×', '÷'];
+      const opKey = wonCrown ? null : ops[Math.floor(Math.random() * ops.length)];
+      const roll = this.rollD20Loot(baseGold, opKey, baseGems, wonCrown ? 45 : 25);
+      if (wonCrown) this.data.potionsHp += 1;
+      const mDone = this.recordMissionEvent('race_r2', 1);
+      roll.completedMissions.push(...mDone);
+      this._save();
+      return roll;
+    }
+
+    canAfford(costGold, costGems = {}) {
+      if (this.data.gold < costGold) return false;
+      for (const [op, qty] of Object.entries(costGems)) {
+        if ((this.data.gems[op] || 0) < qty) return false;
+      }
+      return true;
+    }
+
+    isCosmeticOwned(id) {
+      return this.data.ownedCosmetics.includes(id);
+    }
+
+    craftOrEquipCosmetic(id) {
+      const item = FORGE_COSMETICS.find((c) => c.id === id);
+      if (!item) return { ok: false };
+
+      // Toggle equip if already owned
+      if (this.isCosmeticOwned(id)) {
+        const alreadyEquipped = this.data.equipped[item.slot] === id;
+        this.data.equipped[item.slot] = alreadyEquipped ? null : id;
+        this._save();
+        return { ok: true, action: alreadyEquipped ? 'unequipped' : 'equipped', item, completedMissions: [] };
+      }
+
+      if (!this.canAfford(item.costGold, item.costGems)) return { ok: false };
+
+      this.data.gold -= item.costGold;
+      for (const [op, qty] of Object.entries(item.costGems)) {
+        this.data.gems[op] -= qty;
+      }
+      this.data.ownedCosmetics.push(id);
+      this.data.equipped[item.slot] = id;
+      const completedMissions = this.recordMissionEvent('forge_craft', 1);
+      this._save();
+      return { ok: true, action: 'crafted', item, completedMissions };
+    }
+
+    buyPotionHp() {
+      if (this.data.gold < 25) return { ok: false };
+      this.data.gold -= 25;
+      this.data.potionsHp++;
+      this._save();
+      return { ok: true };
+    }
+
+    usePotionHp() {
+      if (this.data.potionsHp <= 0 || this.data.hp >= this.getMaxHp()) return 0;
+      this.data.potionsHp--;
+      const before = this.data.hp;
+      this.data.hp = Math.min(this.getMaxHp(), this.data.hp + 45);
+      this._save();
+      return this.data.hp - before;
+    }
+
+    applyDamage(amount) {
+      const mult = this.data.heroClass === 'clerigo' ? 0.75 : 1.0;
+      const dmg = Math.max(4, Math.round(amount * mult));
+      this.data.hp = Math.max(0, this.data.hp - dmg);
+      this._save();
+      return { dmg, defeated: this.data.hp <= 0 };
+    }
+
+    save() {
+      this._save();
+    }
+  }
+
+  EX.HERO_CLASSES = HERO_CLASSES;
+  EX.FORGE_COSMETICS = FORGE_COSMETICS;
+  EX.SHOP_ITEMS = SHOP_ITEMS;
+  EX.AdventureStore = AdventureStore;
+})(window);
