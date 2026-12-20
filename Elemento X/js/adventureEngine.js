@@ -302,6 +302,7 @@
       this.player.clickTarget = null;
       this.portalCooldown = 0.7;
       this.npcCooldown = 0.6;
+      this.playerInvuln = 1.25; // Safe window on zone entry so you don't get trapped on spawn
       this.lockedNodeId = null;
       this.orbs = [];
       this.d20Rolls = [];
@@ -746,6 +747,7 @@
       if (!this.paused) {
         if (this.portalCooldown > 0) this.portalCooldown = Math.max(0, this.portalCooldown - safeDt);
         if (this.npcCooldown > 0) this.npcCooldown = Math.max(0, this.npcCooldown - safeDt);
+        if (this.playerInvuln > 0) this.playerInvuln = Math.max(0, this.playerInvuln - safeDt);
 
         // Space triggers strike on locked target!
         if (input.jump && !this.getCurrentZone().isSafe) {
@@ -910,6 +912,8 @@
     }
 
     _applyNpcHitToPlayer(node, dirX, dirY, reasonText) {
+      if (this.playerInvuln > 0) return;
+      this.playerInvuln = 0.65;
       const dmg = node.atkDmg || 10;
       const res = this.store.applyDamage(dmg);
       this._growNodeDifficulty(node);

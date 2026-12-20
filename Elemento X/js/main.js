@@ -451,13 +451,21 @@
         return;
       }
 
-      // Keyboard shortcuts 1-5 during Forager Adventure mode (select tool & strike immediately!)
+      // Keyboard shortcuts during Forager Adventure mode:
+      // 1-5 select the operation value (addend/subtrahend/multiplier/divisor) without forcing strike
+      // Ctrl strikes the nearby/locked target (for hit-and-run timing!)
       if (adventureWorld && adventureWorld.active && !adventureWorld.paused && screenAdventure.classList.contains('active')) {
         const idx = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(e.code);
         if (idx >= 0) {
           e.preventDefault();
           audio.unlock();
-          adventureWorld.selectTool(idx, true);
+          adventureWorld.selectTool(idx, false);
+          return;
+        }
+        if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && !e.repeat) {
+          e.preventDefault();
+          audio.unlock();
+          adventureWorld.strikeLockedTarget();
           return;
         }
       }
@@ -1064,7 +1072,7 @@
         btn.innerHTML = `<strong>${tool.label}</strong><small>[${tool.key}] ${tool.sub}</small>`;
         btn.addEventListener('click', () => {
           audio.unlock();
-          adventureWorld.selectTool(idx, true);
+          adventureWorld.selectTool(idx, false);
         });
         advHotbar.appendChild(btn);
       });
