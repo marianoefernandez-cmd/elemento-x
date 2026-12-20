@@ -175,19 +175,25 @@
   ];
 
   const DEFAULT_CUSTOM_AVATAR = {
-    presetId: 'base_white',
+    presetId: 'custom',
     archetype: 'base',
-    bodyColor: '#f8fafc',
-    trimColor: '#cbd5e1',
-    visorColor: '#e2e8f0',
+    // 5 independent customizable zones: Torso, Piernas, Rostro, Pies, Manos
+    torsoStyle: 'classic',
+    bodyColor: '#38bdf8',
+    torsoAccentColor: '#facc15',
+    legsStyle: 'shorts',
+    legsColor: '#1e293b',
+    trimColor: '#1e293b',
+    rostroStyle: 'circle_happy',
+    visorColor: '#f8fafc',
+    faceShape: 'circle',
     outlineColor: '#0f172a',
     outlineWidth: 2.6,
     patternStyle: 'solid',
-    faceShape: 'circle',
-    handStyle: 'normal',
+    footStyle: 'sneakers',
+    footColor: '#ef4444',
+    handStyle: 'bean4',
     handColor: '#f8fafc',
-    footStyle: 'boots',
-    footColor: '#cbd5e1',
     eyeStyle: 'oval',
     eyeColor: '#0f172a',
     mouthStyle: 'smile',
@@ -683,17 +689,64 @@
   ];
 
   const AVATAR_PART_OPTIONS = {
+    torsoStyle: [
+      { id: 'classic', label: 'Liso clásico' },
+      { id: 'stripe_v', label: 'Franja vertical' },
+      { id: 'stripe_h', label: 'Franjas horiz.' },
+      { id: 'chevron', label: 'Pecho en V' },
+      { id: 'armor', label: 'Coraza' },
+      { id: 'vest', label: 'Chaleco' },
+      { id: 'cape_collar', label: 'Cuello capa' },
+      { id: 'star', label: 'Estrella' },
+      { id: 'heart', label: 'Corazón' },
+      { id: 'bolt', label: 'Rayo' },
+      { id: 'diamond', label: 'Rombo' },
+      { id: 'dots', label: 'Lunares' }
+    ],
+    legsStyle: [
+      { id: 'classic', label: 'Lisas' },
+      { id: 'shorts', label: 'Short' },
+      { id: 'belt', label: 'Cinturón' },
+      { id: 'stripes', label: 'Deportivas' },
+      { id: 'skirt', label: 'Falda / Túnica' },
+      { id: 'armor', label: 'Grebas' },
+      { id: 'overalls', label: 'Tirantes' },
+      { id: 'spots', label: 'Lunares' },
+      { id: 'check', label: 'Cuadros' }
+    ],
+    rostroStyle: [
+      { id: 'circle_oval', label: 'Circular clásico' },
+      { id: 'circle_happy', label: 'Circular feliz' },
+      { id: 'circle_fierce', label: 'Circular valiente' },
+      { id: 'circle_kawaii', label: 'Circular kawaii' },
+      { id: 'circle_wink', label: 'Circular guiño' },
+      { id: 'circle_surprised', label: 'Circular asombro' },
+      { id: 'oval_classic', label: 'Ovalado clásico' },
+      { id: 'oval_serious', label: 'Ovalado serio' },
+      { id: 'visor_cyber', label: 'Visera cyber' },
+      { id: 'visor_neon', label: 'Visera neón' },
+      { id: 'mask_hero', label: 'Antifaz héroe' },
+      { id: 'glasses', label: 'Con gafas' }
+    ],
     handStyle: [
-      { id: 'normal', label: 'Normales' },
+      { id: 'bean4', label: 'Frijol (4 dedos)' },
+      { id: 'normal', label: 'Redondas' },
       { id: 'gloves', label: 'Guantes' },
+      { id: 'mittens', label: 'Mitones' },
+      { id: 'paws', label: 'Patitas' },
       { id: 'claws', label: 'Garras' },
-      { id: 'block', label: 'Bloque' }
+      { id: 'block', label: 'Bloque' },
+      { id: 'rings', label: 'Brazaletes' }
     ],
     footStyle: [
       { id: 'boots', label: 'Botas' },
       { id: 'sneakers', label: 'Zapatillas' },
+      { id: 'stomp', label: 'Pesados' },
       { id: 'claws', label: 'Garras' },
-      { id: 'stomp', label: 'Pesados' }
+      { id: 'hooves', label: 'Pezuñas' },
+      { id: 'flippers', label: 'Aletas' },
+      { id: 'springs', label: 'Resortes' },
+      { id: 'wheels', label: 'Ruedas' }
     ],
     eyeStyle: [
       { id: 'oval', label: 'Redondos' },

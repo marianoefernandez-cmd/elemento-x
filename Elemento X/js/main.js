@@ -665,24 +665,19 @@
     function renderSkinPicker() {
       const previewCanvas = document.getElementById('avatar-preview-canvas');
       const wheelCanvas = document.getElementById('color-wheel-canvas');
-      const nameEl = document.getElementById('avatar-name');
-      const summaryEl = document.getElementById('avatar-gear-summary');
-      const btnPrev = document.getElementById('btn-avatar-prev');
-      const btnNext = document.getElementById('btn-avatar-next');
       const btnReset = document.getElementById('btn-avatar-reset');
       const btnResetJourney = document.getElementById('btn-reset-journey');
       const targetBtns = Array.from(document.querySelectorAll('.color-target-btn'));
-      const selPattern = document.getElementById('sel-pattern-style');
-      const selFace = document.getElementById('sel-face-shape');
-      const selOutline = document.getElementById('sel-outline-width');
-      const selHead = document.getElementById('sel-head-item');
-      const selMouth = document.getElementById('sel-mouth-style');
+      const swatchDots = Array.from(document.querySelectorAll('.swatch-dot'));
+      const selTorso = document.getElementById('sel-torso-style');
+      const selLegs = document.getElementById('sel-legs-style');
+      const selRostro = document.getElementById('sel-rostro-style');
+      const selFoot = document.getElementById('sel-foot-style');
+      const selHand = document.getElementById('sel-hand-style');
 
       if (!previewCanvas || !EX.AVATAR_PART_OPTIONS) return;
 
-      const presets = EX.ALL_AVATAR_PRESETS || [];
       let activeColorTarget = 'bodyColor';
-      let currentPresetIdx = 0;
 
       // Always drive the player with the unified customizable bean silhouette
       selectedSkinId = 'custom';
@@ -691,9 +686,6 @@
       function getCurrentCfg() {
         return EX.loadCustomAvatar();
       }
-
-      const foundIdx = presets.findIndex((p) => p.id === getCurrentCfg().presetId);
-      if (foundIdx >= 0) currentPresetIdx = foundIdx;
 
       function populateSelect(sel, options, selectedVal) {
         if (!sel || !options) return;
@@ -707,13 +699,21 @@
         });
       }
 
+      function syncSwatches() {
+        const cfg = getCurrentCfg();
+        swatchDots.forEach((dot) => {
+          const key = dot.dataset.swatch;
+          if (key && cfg[key]) dot.style.background = cfg[key];
+        });
+      }
+
       function drawAvatarPreview() {
         const ctx = previewCanvas.getContext('2d');
         const skin = EX.getCustomAvatarSkin();
         ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
         ctx.save();
         ctx.translate(previewCanvas.width / 2, previewCanvas.height / 2 + 16);
-        ctx.scale(2.55, 2.55);
+        ctx.scale(2.65, 2.65);
         EX.CanvasRenderer.drawCharacterShape(ctx, skin, {
           walkCycle: 0.4,
           facingX: 0.35,
@@ -728,22 +728,18 @@
 
       function syncStudioControls() {
         const cfg = getCurrentCfg();
-        populateSelect(selPattern, EX.AVATAR_PART_OPTIONS.patternStyle, cfg.patternStyle || 'solid');
-        populateSelect(selFace, EX.AVATAR_PART_OPTIONS.faceShape, cfg.faceShape || 'circle');
-        populateSelect(selOutline, EX.AVATAR_PART_OPTIONS.outlineWidth, cfg.outlineWidth || 2.6);
-        populateSelect(selHead, EX.AVATAR_PART_OPTIONS.headItem, cfg.headItem || 'none');
-        populateSelect(selMouth, EX.AVATAR_PART_OPTIONS.mouthStyle, cfg.mouthStyle || 'smile');
-
-        if (presets[currentPresetIdx]) {
-          if (nameEl) nameEl.textContent = presets[currentPresetIdx].name;
-          if (summaryEl) summaryEl.textContent = `Plantilla ${currentPresetIdx + 1} / ${presets.length}`;
-        }
+        populateSelect(selTorso, EX.AVATAR_PART_OPTIONS.torsoStyle, cfg.torsoStyle || 'classic');
+        populateSelect(selLegs, EX.AVATAR_PART_OPTIONS.legsStyle, cfg.legsStyle || 'shorts');
+        populateSelect(selRostro, EX.AVATAR_PART_OPTIONS.rostroStyle, cfg.rostroStyle || 'circle_happy');
+        populateSelect(selFoot, EX.AVATAR_PART_OPTIONS.footStyle, cfg.footStyle || 'sneakers');
+        populateSelect(selHand, EX.AVATAR_PART_OPTIONS.handStyle, cfg.handStyle || 'bean4');
+        syncSwatches();
         drawAvatarPreview();
       }
 
       function updateCfg(patch) {
         const next = { ...getCurrentCfg(), ...patch };
-        if (patch.bodyColor && !patch.handColor) next.handColor = patch.bodyColor;
+        if (patch.legsColor) next.trimColor = patch.legsColor;
         EX.saveCustomAvatar(next);
         selectedSkinId = 'custom';
         engine.setPlayerSkin('custom');
@@ -752,6 +748,7 @@
         } catch (_) {
           // Ignore storage errors
         }
+        syncSwatches();
         drawAvatarPreview();
       }
 
@@ -800,7 +797,12 @@
         const x = (evt.clientX - rect.left) * (wheelCanvas.width / rect.width);
         const y = (evt.clientY - rect.top) * (wheelCanvas.height / rect.height);
         const ctx = wheelCanvas.getContext('2d');
-        const px = ctx.getImageData(Math.max(0, Math.min(wheelCanvas.width - 1, Math.round(x))), Math.max(0, Math.min(wheelCanvas.height - 1, Math.round(y))), 1, 1).data;
+        const px = ctx.getImageData(
+          Math.max(0, Math.min(wheelCanvas.width - 1, Math.round(x))),
+          Math.max(0, Math.min(wheelCanvas.height - 1, Math.round(y))),
+          1,
+          1
+        ).data;
         if (px[3] < 20) return;
         const hex = `#${[px[0], px[1], px[2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
         updateCfg({ [activeColorTarget]: hex });
@@ -834,37 +836,15 @@
           });
         });
 
-        if (selPattern) selPattern.addEventListener('change', () => updateCfg({ patternStyle: selPattern.value }));
-        if (selFace) selFace.addEventListener('change', () => updateCfg({ faceShape: selFace.value }));
-        if (selOutline) selOutline.addEventListener('change', () => updateCfg({ outlineWidth: Number(selOutline.value) }));
-        if (selHead) selHead.addEventListener('change', () => updateCfg({ headItem: selHead.value }));
-        if (selMouth) selMouth.addEventListener('change', () => updateCfg({ mouthStyle: selMouth.value }));
+        if (selTorso) selTorso.addEventListener('change', () => updateCfg({ torsoStyle: selTorso.value }));
+        if (selLegs) selLegs.addEventListener('change', () => updateCfg({ legsStyle: selLegs.value }));
+        if (selRostro) selRostro.addEventListener('change', () => updateCfg({ rostroStyle: selRostro.value }));
+        if (selFoot) selFoot.addEventListener('change', () => updateCfg({ footStyle: selFoot.value }));
+        if (selHand) selHand.addEventListener('change', () => updateCfg({ handStyle: selHand.value }));
 
-        const applyPreset = (idx) => {
-          if (!presets.length) return;
-          currentPresetIdx = (idx + presets.length) % presets.length;
-          const p = presets[currentPresetIdx];
-          EX.saveCustomAvatar({
-            ...EX.DEFAULT_CUSTOM_AVATAR,
-            ...p,
-            presetId: p.id,
-            archetype: 'base',
-            outlineColor: p.outlineColor || '#0f172a',
-            outlineWidth: p.outlineWidth || 2.6,
-            patternStyle: p.patternStyle || 'solid',
-            faceShape: p.faceShape || 'circle'
-          });
-          audio.unlock();
-          audio.playCountdown(1);
-          syncStudioControls();
-        };
-
-        if (btnPrev) btnPrev.addEventListener('click', () => applyPreset(currentPresetIdx - 1));
-        if (btnNext) btnNext.addEventListener('click', () => applyPreset(currentPresetIdx + 1));
         if (btnReset) {
           btnReset.addEventListener('click', () => {
             EX.resetCustomAvatar();
-            currentPresetIdx = 0;
             audio.unlock();
             audio.playCountdown(1);
             syncStudioControls();

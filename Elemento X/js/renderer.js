@@ -746,6 +746,45 @@
         } else if (footStyle === 'stomp') {
           ctx.fillRect(fxPos - 1.2, fyPos - 3, 9.4, 8.2);
           ctx.strokeRect(fxPos - 1.2, fyPos - 3, 9.4, 8.2);
+        } else if (footStyle === 'hooves') {
+          ctx.beginPath();
+          ctx.moveTo(fxPos, fyPos - 3);
+          ctx.lineTo(fxPos + 7, fyPos - 3);
+          ctx.lineTo(fxPos + 8, fyPos + 4.5);
+          ctx.lineTo(fxPos + 4.2, fyPos + 4.5);
+          ctx.lineTo(fxPos + 3.5, fyPos + 1.2);
+          ctx.lineTo(fxPos + 2.8, fyPos + 4.5);
+          ctx.lineTo(fxPos - 1, fyPos + 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (footStyle === 'flippers') {
+          ctx.beginPath();
+          ctx.ellipse(fxPos + 4.2, fyPos + 2.2, 7.2, 3.0, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (footStyle === 'springs') {
+          ctx.strokeStyle = footColor;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(fxPos + 1, fyPos - 2);
+          ctx.lineTo(fxPos + 6, fyPos);
+          ctx.lineTo(fxPos + 1, fyPos + 2);
+          ctx.lineTo(fxPos + 6, fyPos + 4);
+          ctx.stroke();
+          ctx.fillRect(fxPos - 0.5, fyPos + 3.8, 8.5, 2.2);
+          ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+          ctx.lineWidth = 1.4;
+        } else if (footStyle === 'wheels') {
+          ctx.beginPath();
+          ctx.arc(fxPos + 3.5, fyPos + 2, 4.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.arc(fxPos + 3.5, fyPos + 2, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = footColor;
         } else {
           roundRectPath(fxPos, fyPos - 3, 7, 7.5, 3.5);
           ctx.fill();
@@ -775,7 +814,7 @@
           roundRectPath(-3.5, -2, 7, 11.5, 3.5);
           ctx.fill();
           ctx.stroke();
-          if (handStyle === 'normal') {
+          if (handStyle === 'bean4') {
             // 4 short bean fingers at tip
             ctx.fillStyle = armColor;
             [-2.4, -0.8, 0.8, 2.4].forEach((fxF, idxF) => {
@@ -785,6 +824,27 @@
               ctx.fill();
               ctx.stroke();
             });
+          } else if (handStyle === 'mittens') {
+            ctx.beginPath();
+            ctx.arc(0, 9.4, 4.4, 0, Math.PI * 2);
+            ctx.arc(3.0, 7.6, 1.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else if (handStyle === 'paws') {
+            ctx.beginPath();
+            ctx.arc(0, 9.5, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.beginPath();
+            ctx.arc(0, 9.8, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = armColor;
+          } else if (handStyle === 'rings') {
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-3.8, 5.2, 7.6, 2.4);
+            ctx.strokeRect(-3.8, 5.2, 7.6, 2.4);
+            ctx.fillStyle = armColor;
           } else if (handStyle === 'gloves') {
             ctx.fillStyle = skin.handColor || '#f8fafc';
             ctx.beginPath();
@@ -809,64 +869,165 @@
       drawArm(-12, isJumping ? -0.9 : 0.35 + armSwing);
       drawArm(12, isJumping ? 0.9 : -0.35 - armSwing);
 
-      // 4. Bean / Capsule torso + clipped basic shape patterns respecting the origin silhouette
+      // 4. Bean / Capsule torso + Piernas (lower) + Torso (upper) shapes clipped to silhouette
       ctx.fillStyle = skin.bodyColor;
       roundRectPath(-12.5, -17, 25, 29, 12.5);
       ctx.fill();
 
-      const patternStyle = isCustom && skin.patternStyle ? skin.patternStyle : 'solid';
-      if (patternStyle !== 'solid') {
-        ctx.save();
-        roundRectPath(-12.5, -17, 25, 29, 12.5);
-        ctx.clip();
-        ctx.fillStyle = skin.trimColor || '#facc15';
-        if (patternStyle === 'halves') {
-          ctx.fillRect(-13, 0, 26, 14);
-        } else if (patternStyle === 'stripe_v') {
-          ctx.fillRect(-4, -18, 8, 32);
-        } else if (patternStyle === 'stripe_h') {
-          ctx.fillRect(-14, -4, 28, 7);
-          ctx.fillRect(-14, 5, 28, 4);
-        } else if (patternStyle === 'dots') {
-          [[-6, -12], [6, -11], [-7, 2], [0, 7], [7, 3]].forEach(([dx, dy]) => {
+      const torsoStyle = isCustom ? (skin.torsoStyle || 'classic') : 'classic';
+      const legsStyle = isCustom ? (skin.legsStyle || 'classic') : 'classic';
+      const legsColor = isCustom ? (skin.legsColor || skin.trimColor || '#1e293b') : (skin.trimColor || '#1e293b');
+      const torsoAccent = isCustom ? (skin.torsoAccentColor || '#facc15') : (skin.trimColor || '#facc15');
+
+      ctx.save();
+      roundRectPath(-12.5, -17, 25, 29, 12.5);
+      ctx.clip();
+
+      // 4a. Piernas / Tren inferior (lower half of silhouette)
+      if (legsStyle !== 'classic') {
+        ctx.fillStyle = legsColor;
+        if (legsStyle === 'shorts') {
+          ctx.fillRect(-13, 1, 26, 12);
+          ctx.strokeStyle = outlineColor;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(0, 6);
+          ctx.lineTo(0, 12);
+          ctx.stroke();
+        } else if (legsStyle === 'belt') {
+          ctx.fillRect(-13, 2.2, 26, 4.4);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(-3.2, 1.6, 6.4, 5.6);
+        } else if (legsStyle === 'stripes') {
+          ctx.fillRect(-13, 1, 26, 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.fillRect(-11.5, 1, 2.5, 12);
+          ctx.fillRect(9, 1, 2.5, 12);
+        } else if (legsStyle === 'skirt') {
+          ctx.beginPath();
+          ctx.moveTo(-12.5, 0);
+          ctx.lineTo(12.5, 0);
+          ctx.lineTo(14.5, 13);
+          ctx.lineTo(-14.5, 13);
+          ctx.closePath();
+          ctx.fill();
+        } else if (legsStyle === 'armor') {
+          ctx.fillRect(-13, 1, 26, 12);
+          ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(-10, 2.5, 20, 4.5);
+          ctx.strokeRect(-8, 7.2, 16, 4);
+        } else if (legsStyle === 'overalls') {
+          ctx.fillRect(-13, 1, 26, 12);
+          ctx.fillRect(-7.5, -6, 3.2, 9);
+          ctx.fillRect(4.3, -6, 3.2, 9);
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(-5.9, 1.8, 1.3, 0, Math.PI * 2);
+          ctx.arc(5.9, 1.8, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (legsStyle === 'spots') {
+          ctx.fillRect(-13, 1, 26, 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          [[-6, 4.5], [1, 7.5], [7, 4]].forEach(([dx, dy]) => {
             ctx.beginPath();
-            ctx.arc(dx, dy, 2.7, 0, Math.PI * 2);
+            ctx.arc(dx, dy, 2.2, 0, Math.PI * 2);
             ctx.fill();
           });
-        } else if (patternStyle === 'star') {
+        } else if (legsStyle === 'check') {
+          for (let rx = -12; rx < 12; rx += 6) {
+            for (let ry = 1; ry < 13; ry += 6) {
+              ctx.fillStyle = ((rx + ry) / 6) % 2 === 0 ? legsColor : 'rgba(255,255,255,0.65)';
+              ctx.fillRect(rx, ry, 6, 6);
+            }
+          }
+        }
+      }
+
+      // 4b. Torso / Tren superior patterns & basic shapes
+      if (torsoStyle !== 'classic') {
+        ctx.fillStyle = torsoAccent;
+        if (torsoStyle === 'stripe_v') {
+          ctx.fillRect(-3.6, -18, 7.2, 20);
+        } else if (torsoStyle === 'stripe_h') {
+          ctx.fillRect(-14, -12, 28, 3.6);
+          ctx.fillRect(-14, -3, 28, 3.6);
+        } else if (torsoStyle === 'chevron') {
+          ctx.beginPath();
+          ctx.moveTo(-12.5, -14);
+          ctx.lineTo(0, -1);
+          ctx.lineTo(12.5, -14);
+          ctx.lineTo(12.5, -9);
+          ctx.lineTo(0, 3.5);
+          ctx.lineTo(-12.5, -9);
+          ctx.closePath();
+          ctx.fill();
+        } else if (torsoStyle === 'armor') {
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          roundRectPath(-9.5, -14, 19, 14, 5);
+          ctx.fill();
+          ctx.strokeStyle = torsoAccent;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        } else if (torsoStyle === 'vest') {
+          ctx.fillRect(-12.5, -14, 6.5, 16);
+          ctx.fillRect(6, -14, 6.5, 16);
+        } else if (torsoStyle === 'cape_collar') {
+          ctx.beginPath();
+          ctx.moveTo(-13, -15);
+          ctx.quadraticCurveTo(0, -2, 13, -15);
+          ctx.lineTo(13, -17);
+          ctx.lineTo(-13, -17);
+          ctx.closePath();
+          ctx.fill();
+        } else if (torsoStyle === 'star') {
           ctx.beginPath();
           for (let i = 0; i < 10; i++) {
-            const sr = i % 2 === 0 ? 5.6 : 2.5;
+            const sr = i % 2 === 0 ? 5.2 : 2.3;
             const sa = (Math.PI / 5) * i - Math.PI / 2;
             const sx = Math.cos(sa) * sr;
-            const sy = 4.5 + Math.sin(sa) * sr;
+            const sy = -1.5 + Math.sin(sa) * sr;
             if (i === 0) ctx.moveTo(sx, sy);
             else ctx.lineTo(sx, sy);
           }
           ctx.closePath();
           ctx.fill();
-        } else if (patternStyle === 'heart') {
+        } else if (torsoStyle === 'heart') {
           ctx.beginPath();
-          ctx.moveTo(0, 9.5);
-          ctx.bezierCurveTo(-6.5, 4.5, -6, 0.2, 0, 3.2);
-          ctx.bezierCurveTo(6, 0.2, 6.5, 4.5, 0, 9.5);
+          ctx.moveTo(0, 2.5);
+          ctx.bezierCurveTo(-5.8, -1.5, -5.5, -5.2, 0, -2.5);
+          ctx.bezierCurveTo(5.5, -5.2, 5.8, -1.5, 0, 2.5);
           ctx.closePath();
           ctx.fill();
-        } else if (patternStyle === 'bolt') {
+        } else if (torsoStyle === 'bolt') {
           ctx.beginPath();
-          ctx.moveTo(1.5, -1);
-          ctx.lineTo(-4, 5);
-          ctx.lineTo(0, 5);
-          ctx.lineTo(-1.5, 10.5);
-          ctx.lineTo(4.5, 3.8);
-          ctx.lineTo(0.4, 3.8);
+          ctx.moveTo(1.5, -6);
+          ctx.lineTo(-3.5, -0.5);
+          ctx.lineTo(0, -0.5);
+          ctx.lineTo(-1.2, 4.2);
+          ctx.lineTo(4.0, -1.5);
+          ctx.lineTo(0.4, -1.5);
           ctx.closePath();
           ctx.fill();
+        } else if (torsoStyle === 'diamond') {
+          ctx.beginPath();
+          ctx.moveTo(0, -5);
+          ctx.lineTo(4.5, -0.5);
+          ctx.lineTo(0, 4);
+          ctx.lineTo(-4.5, -0.5);
+          ctx.closePath();
+          ctx.fill();
+        } else if (torsoStyle === 'dots') {
+          [[-7, -12], [7, -12], [-7, -2], [7, -2], [0, -14]].forEach(([dx, dy]) => {
+            ctx.beginPath();
+            ctx.arc(dx, dy, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          });
         }
-        ctx.restore();
       }
+      ctx.restore();
 
-      // Draw silhouette outline on top of body + pattern
+      // Draw silhouette outline on top of body + patterns
       ctx.strokeStyle = outlineColor;
       ctx.lineWidth = outlineWidth;
       roundRectPath(-12.5, -17, 25, 29, 12.5);
@@ -878,29 +1039,49 @@
       ctx.ellipse(-4.5, -11, 5, 3, -0.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // 5. Belt / Waistband with buckle (only on non-patterned solid/classic look)
-      if (!isCustom || patternStyle === 'solid') {
+      // 5. Belt only for non-custom preset skins
+      if (!isCustom) {
         ctx.fillStyle = skin.trimColor;
         ctx.fillRect(-11.5, 2.5, 23, 4.2);
         ctx.fillStyle = '#fef08a';
         ctx.fillRect(-3, 2, 6, 5.2);
       }
 
-      // 6. Faceplate / Visor, Eyes, Mouth & Eye Accessories
+      // 6. Faceplate / Rostro (driven by rostroStyle when custom)
       const faceX = fx * 3.6;
       const faceY = -6 + fy * 2.0;
-      const faceShape = isCustom && skin.faceShape ? skin.faceShape : (skin.archetype === 'cyber' ? 'visor' : 'oval');
-      const eyeStyle = skin.eyeStyle || (skin.archetype === 'cyber' ? 'cyber' : 'oval');
+      const rostroStyle = isCustom ? (skin.rostroStyle || 'circle_happy') : '';
+      let faceShape = isCustom && skin.faceShape ? skin.faceShape : (skin.archetype === 'cyber' ? 'visor' : 'oval');
+      let eyeStyle = skin.eyeStyle || (skin.archetype === 'cyber' ? 'cyber' : 'oval');
+      let rostroMouth = isCustom ? (skin.mouthStyle || 'none') : 'none';
       const eyeColor = skin.eyeColor || '#0f172a';
+
+      if (isCustom && rostroStyle) {
+        if (rostroStyle.startsWith('circle_')) faceShape = 'circle';
+        else if (rostroStyle.startsWith('oval_')) faceShape = 'oval';
+        else if (rostroStyle.startsWith('visor_')) faceShape = 'visor';
+        else faceShape = 'circle';
+
+        if (rostroStyle === 'circle_happy') { eyeStyle = 'oval'; rostroMouth = 'smile'; }
+        else if (rostroStyle === 'circle_fierce') { eyeStyle = 'fierce'; rostroMouth = 'roar'; }
+        else if (rostroStyle === 'circle_kawaii') { eyeStyle = 'kawaii'; rostroMouth = 'smile'; }
+        else if (rostroStyle === 'circle_wink') { eyeStyle = 'wink'; rostroMouth = 'smile'; }
+        else if (rostroStyle === 'circle_surprised') { eyeStyle = 'kawaii'; rostroMouth = 'oh'; }
+        else if (rostroStyle === 'oval_serious') { eyeStyle = 'fierce'; rostroMouth = 'serious'; }
+        else if (rostroStyle === 'visor_cyber' || rostroStyle === 'visor_neon') { eyeStyle = 'cyber'; rostroMouth = 'none'; }
+        else if (rostroStyle === 'mask_hero') { eyeStyle = 'fierce'; rostroMouth = 'smile'; }
+        else if (rostroStyle === 'glasses') { eyeStyle = 'dot'; rostroMouth = 'smile'; }
+        else { eyeStyle = 'oval'; rostroMouth = 'none'; }
+      }
 
       if (faceShape === 'visor' || eyeStyle === 'cyber' || (!isCustom && skin.archetype === 'cyber')) {
         ctx.fillStyle = skin.visorColor;
         roundRectPath(faceX - 9.5, faceY - 4.2, 19, 8.5, 4);
         ctx.fill();
-        ctx.strokeStyle = skin.trimColor;
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = rostroStyle === 'visor_neon' ? '#22d3ee' : outlineColor;
+        ctx.lineWidth = rostroStyle === 'visor_neon' ? 2.0 : 1.4;
         ctx.stroke();
-        ctx.fillStyle = eyeColor;
+        ctx.fillStyle = rostroStyle === 'visor_neon' ? '#22d3ee' : eyeColor;
         ctx.fillRect(faceX - 6, faceY - 1.5, 4.2, 3);
         ctx.fillRect(faceX + 1.8, faceY - 1.5, 4.2, 3);
       } else {
@@ -916,7 +1097,24 @@
         ctx.fill();
         ctx.stroke();
 
-        if (eyeStyle === 'fierce') {
+        if (rostroStyle === 'mask_hero') {
+          ctx.fillStyle = legsColor;
+          roundRectPath(faceX - 7.5, faceY - 3.6, 15, 4.6, 2);
+          ctx.fill();
+        }
+
+        if (eyeStyle === 'wink') {
+          ctx.fillStyle = eyeColor;
+          ctx.beginPath();
+          ctx.ellipse(faceX - 3.0, faceY - 0.8, 1.7, 2.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = eyeColor;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(faceX + 1.2, faceY - 0.6);
+          ctx.lineTo(faceX + 4.8, faceY - 0.6);
+          ctx.stroke();
+        } else if (eyeStyle === 'fierce') {
           ctx.fillStyle = eyeColor;
           ctx.beginPath();
           ctx.moveTo(faceX - 5.2, faceY - 2.2); ctx.lineTo(faceX - 1.2, faceY - 0.5); ctx.lineTo(faceX - 4.8, faceY + 1.6); ctx.closePath();

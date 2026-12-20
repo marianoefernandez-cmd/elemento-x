@@ -33,47 +33,49 @@
                 <div class="carousel-canvas-wrap">
                   <canvas id="avatar-preview-canvas" width="168" height="168" class="avatar-preview-canvas"></canvas>
                 </div>
-                <div class="studio-preset-row">
-                  <button id="btn-avatar-prev" class="carousel-arrow-sm" type="button" aria-label="Plantilla anterior">◀</button>
-                  <div class="studio-preset-meta">
-                    <strong id="avatar-name" class="carousel-name">Avatar Base</strong>
-                    <small id="avatar-gear-summary" class="avatar-gear-summary">Plantilla 1 / 38</small>
-                  </div>
-                  <button id="btn-avatar-next" class="carousel-arrow-sm" type="button" aria-label="Siguiente plantilla">▶</button>
-                </div>
                 <button id="btn-avatar-reset" class="btn-reset-avatar" type="button">↺ Restablecer frijol</button>
               </div>
 
               <div class="studio-palette-col">
-                <div class="color-target-tabs" role="tablist" aria-label="Zona de color">
-                  <button type="button" class="color-target-btn active" data-target="bodyColor">Cuerpo</button>
-                  <button type="button" class="color-target-btn" data-target="trimColor">Patrón</button>
-                  <button type="button" class="color-target-btn" data-target="visorColor">Rostro</button>
-                  <button type="button" class="color-target-btn" data-target="outlineColor">Contorno</button>
-                  <button type="button" class="color-target-btn" data-target="footColor">Pies</button>
+                <div class="color-target-tabs" role="tablist" aria-label="Parte a colorear">
+                  <button type="button" class="color-target-btn active" data-target="bodyColor">
+                    <span class="swatch-dot" data-swatch="bodyColor"></span>Torso
+                  </button>
+                  <button type="button" class="color-target-btn" data-target="legsColor">
+                    <span class="swatch-dot" data-swatch="legsColor"></span>Piernas
+                  </button>
+                  <button type="button" class="color-target-btn" data-target="visorColor">
+                    <span class="swatch-dot" data-swatch="visorColor"></span>Rostro
+                  </button>
+                  <button type="button" class="color-target-btn" data-target="footColor">
+                    <span class="swatch-dot" data-swatch="footColor"></span>Pies
+                  </button>
+                  <button type="button" class="color-target-btn" data-target="handColor">
+                    <span class="swatch-dot" data-swatch="handColor"></span>Manos
+                  </button>
                 </div>
                 <div class="wheel-row">
                   <canvas id="color-wheel-canvas" width="156" height="156" class="color-wheel-canvas" title="Elige un color de la rueda cromática"></canvas>
                   <div class="studio-shapes-col">
                     <label class="studio-select-row">
-                      <span>Forma / Patrón</span>
-                      <select id="sel-pattern-style" aria-label="Forma o patrón del torso"></select>
+                      <span>Torso</span>
+                      <select id="sel-torso-style" aria-label="Forma del torso"></select>
+                    </label>
+                    <label class="studio-select-row">
+                      <span>Piernas</span>
+                      <select id="sel-legs-style" aria-label="Forma de las piernas"></select>
                     </label>
                     <label class="studio-select-row">
                       <span>Rostro</span>
-                      <select id="sel-face-shape" aria-label="Forma del rostro"></select>
+                      <select id="sel-rostro-style" aria-label="Forma del rostro"></select>
                     </label>
                     <label class="studio-select-row">
-                      <span>Contorno</span>
-                      <select id="sel-outline-width" aria-label="Grosor del contorno"></select>
+                      <span>Pies</span>
+                      <select id="sel-foot-style" aria-label="Forma de los pies"></select>
                     </label>
                     <label class="studio-select-row">
-                      <span>Accesorio</span>
-                      <select id="sel-head-item" aria-label="Accesorio superior"></select>
-                    </label>
-                    <label class="studio-select-row">
-                      <span>Gesto / Boca</span>
-                      <select id="sel-mouth-style" aria-label="Gesto o boca"></select>
+                      <span>Manos</span>
+                      <select id="sel-hand-style" aria-label="Forma de las manos"></select>
                     </label>
                   </div>
                 </div>
