@@ -302,7 +302,6 @@
       this.player.clickTarget = null;
       this.portalCooldown = 0.7;
       this.npcCooldown = 0.6;
-      this.playerInvuln = 1.25; // Safe window on zone entry so you don't get trapped on spawn
       this.lockedNodeId = null;
       this.orbs = [];
       this.d20Rolls = [];
@@ -747,7 +746,6 @@
       if (!this.paused) {
         if (this.portalCooldown > 0) this.portalCooldown = Math.max(0, this.portalCooldown - safeDt);
         if (this.npcCooldown > 0) this.npcCooldown = Math.max(0, this.npcCooldown - safeDt);
-        if (this.playerInvuln > 0) this.playerInvuln = Math.max(0, this.playerInvuln - safeDt);
 
         // Space triggers strike on locked target!
         if (input.jump && !this.getCurrentZone().isSafe) {
@@ -836,10 +834,23 @@
                   this._resolveObstaclesCollision(n, n.radius, zone.obstacles);
                 }
 
-                // Contact damage + NPC increases its own remaining life/value!
-                if (distToPlayer <= n.radius + 17 && n.attackCooldown <= 0) {
-                  n.attackCooldown = 1.65;
-                  this._applyNpcHitToPlayer(n, vx, vy, '¡Te alcanzó!');
+                // Fair windup ("Time in"): enemy telegraphs before striking so player can hit & retreat!
+                if (n.windupTimer > 0) {
+                  n.windupTimer -= safeDt;
+                  // Slight slow during windup so stepping back feels responsive
+                  n.x -= vx * n.chaseSpeed * 0.72 * safeDt;
+                  n.y -= vy * n.chaseSpeed * 0.72 * safeDt;
+                  if (n.windupTimer <= 0) {
+                    n.attackCooldown = 1.75;
+                    if (distToPlayer <= n.radius + 26) {
+                      this._applyNpcHitToPlayer(n, vx, vy, '¡Te alcanzó!');
+                    } else {
+                      this._addFloating(n.x, n.y - 34, '¡Esquivado!', '#4ade80');
+                    }
+                  }
+                } else if (distToPlayer <= n.radius + 22 && n.attackCooldown <= 0) {
+                  n.windupTimer = 0.55;
+                  n.hitShake = 0.14;
                 }
               } else if (n.patrolR > 0) {
                 n.phase += safeDt * (n.isBoss ? 0.9 : 1.35);
@@ -912,8 +923,6 @@
     }
 
     _applyNpcHitToPlayer(node, dirX, dirY, reasonText) {
-      if (this.playerInvuln > 0) return;
-      this.playerInvuln = 0.65;
       const dmg = node.atkDmg || 10;
       const res = this.store.applyDamage(dmg);
       this._growNodeDifficulty(node);
@@ -1165,6 +1174,22 @@
         ctx.beginPath();
         ctx.arc(0, 0, (r + 8) * pulse, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.restore();
+      }
+
+      // Telegraph ring during enemy attack windup ("Time in" dodge window!)
+      if (node.isEnemy && node.windupTimer > 0) {
+        const prog = 1 - Math.max(0, node.windupTimer / 0.55);
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 6 + prog * 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 6 + prog * 18, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
