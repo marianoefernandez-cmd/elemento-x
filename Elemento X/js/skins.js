@@ -155,41 +155,362 @@
     ...CHARACTER_SKINS
   ];
 
-  const CUSTOM_AVATAR_KEY = 'elementoX_custom_avatar_v1';
+  const CUSTOM_AVATAR_KEY = 'elementoX_custom_avatar_v2';
 
-  const AVATAR_ARCHETYPES = [
-    { id: 'ninja', label: 'Ninja' },
-    { id: 'knight', label: 'Caballero' },
-    { id: 'wizard', label: 'Mago' },
-    { id: 'parrot', label: 'Plumas' },
-    { id: 'cyber', label: 'Cyber' }
+  const RESET_STORAGE_KEYS = [
+    'elementoX_adventure_v2',
+    'elementoX_adventure_v1',
+    'elementoX_practice_progress_v1',
+    'elementoX_arcade_scores_v1',
+    'elementoX_last_arcade_name_v1',
+    'elementoX_skip_tutorial_v1',
+    'elementoX_custom_avatar_v1',
+    CUSTOM_AVATAR_KEY
   ];
 
   const AVATAR_PALETTE = [
-    '#0284c7', '#1e293b', '#16a34a', '#7e22ce', '#ea580c',
-    '#dc2626', '#db2777', '#facc15', '#38bdf8', '#64748b'
+    '#f8fafc', '#0f172a', '#ef4444', '#f97316', '#facc15', '#22c55e',
+    '#16a34a', '#06b6d4', '#0284c7', '#6366f1', '#9333ea', '#ec4899',
+    '#92400e', '#64748b'
   ];
 
   const DEFAULT_CUSTOM_AVATAR = {
-    archetype: 'ninja',
-    bodyColor: '#0284c7',
-    trimColor: '#facc15',
-    visorColor: '#fef9c3'
+    presetId: 'base_white',
+    archetype: 'base',
+    bodyColor: '#f8fafc',
+    trimColor: '#cbd5e1',
+    visorColor: '#e2e8f0',
+    handStyle: 'normal',
+    handColor: '#f8fafc',
+    footStyle: 'boots',
+    footColor: '#cbd5e1',
+    eyeStyle: 'oval',
+    eyeColor: '#0f172a',
+    mouthStyle: 'smile',
+    mouthColor: '#0f172a',
+    eyeItem: 'none',
+    eyeItemColor: '#0f172a',
+    handItem: 'none',
+    handItemColor: '#38bdf8',
+    headItem: 'none',
+    headItemColor: '#ef4444',
+    dinoTail: 'none'
+  };
+
+  function makePreset(id, name, desc, overrides) {
+    return { id, name, desc, cfg: { ...DEFAULT_CUSTOM_AVATAR, presetId: id, ...overrides } };
+  }
+
+  // Organized categories (original copyright-safe archetypes + real public-domain dinosaur species)
+  const AVATAR_PRESET_CATEGORIES = [
+    {
+      id: 'base',
+      label: '⚪ Base',
+      items: [
+        makePreset('base_white', 'Avatar Base', 'Lienzo blanco listo para diseñar desde cero.', {})
+      ]
+    },
+    {
+      id: 'clasicos',
+      label: '🕹️ Juegos Clásicos',
+      items: [
+        makePreset('cls_fontanero', 'Fontanero', 'Clásico de plataformas con gorra roja y overol.', {
+          archetype: 'base', bodyColor: '#0284c7', trimColor: '#ef4444', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#f8fafc', footStyle: 'boots', footColor: '#92400e',
+          eyeStyle: 'oval', mouthStyle: 'mustache', mouthColor: '#0f172a',
+          headItem: 'cap', headItemColor: '#ef4444', handItem: 'wrench', handItemColor: '#cbd5e1'
+        }),
+        makePreset('cls_aventurero', 'Héroe Bosque', 'Explorador silencioso de túnica verde.', {
+          archetype: 'base', bodyColor: '#16a34a', trimColor: '#92400e', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#92400e', footStyle: 'boots', footColor: '#92400e',
+          eyeStyle: 'oval', mouthStyle: 'serious', headItem: 'wizard_hat', headItemColor: '#16a34a',
+          handItem: 'sword', handItemColor: '#38bdf8'
+        }),
+        makePreset('cls_velocista', 'Velocista Azul', 'Corredor supersónico de zapatillas rojas.', {
+          archetype: 'base', bodyColor: '#0284c7', trimColor: '#38bdf8', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#f8fafc', footStyle: 'sneakers', footColor: '#ef4444',
+          eyeStyle: 'fierce', eyeColor: '#16a34a', mouthStyle: 'smile',
+          headItem: 'spikes', headItemColor: '#0284c7'
+        }),
+        makePreset('cls_arcade', 'Esfera Arcade', 'Ícono amarillo de los fichines.', {
+          archetype: 'base', bodyColor: '#facc15', trimColor: '#f97316', visorColor: '#facc15',
+          handStyle: 'normal', handColor: '#facc15', footStyle: 'boots', footColor: '#ef4444',
+          eyeStyle: 'dot', eyeColor: '#0f172a', mouthStyle: 'roar', mouthColor: '#0f172a'
+        }),
+        makePreset('cls_rayito', 'Rayito Eléctrico', 'Mascota amarilla llena de chispa.', {
+          archetype: 'base', bodyColor: '#facc15', trimColor: '#92400e', visorColor: '#fef08a',
+          handStyle: 'normal', handColor: '#facc15', footStyle: 'boots', footColor: '#92400e',
+          eyeStyle: 'kawaii', eyeColor: '#0f172a', mouthStyle: 'smile',
+          headItem: 'ears', headItemColor: '#facc15', handItem: 'fireball', handItemColor: '#facc15'
+        }),
+        makePreset('cls_armadura', 'Cazadora Espacial', 'Traje blindado con visor de energía.', {
+          archetype: 'cyber', bodyColor: '#f97316', trimColor: '#ef4444', visorColor: '#0f172a',
+          handStyle: 'gloves', handColor: '#facc15', footStyle: 'boots', footColor: '#ef4444',
+          eyeStyle: 'cyber', eyeColor: '#22c55e', mouthStyle: 'none',
+          eyeItem: 'visor_glow', eyeItemColor: '#22c55e', headItem: 'helmet', headItemColor: '#f97316'
+        }),
+        makePreset('cls_exploradora', 'Exploradora', 'Arqueóloga ágil de acción y aventuras.', {
+          archetype: 'base', bodyColor: '#06b6d4', trimColor: '#92400e', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#0f172a', footStyle: 'boots', footColor: '#92400e',
+          eyeStyle: 'oval', mouthStyle: 'serious', eyeItem: 'shades', eyeItemColor: '#0f172a',
+          headItem: 'headband', headItemColor: '#92400e'
+        }),
+        makePreset('cls_nordico', 'Guerrero Esparta', 'Guerrero con marca carmesí y escudo.', {
+          archetype: 'base', bodyColor: '#f8fafc', trimColor: '#ef4444', visorColor: '#e2e8f0',
+          handStyle: 'gloves', handColor: '#92400e', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#ef4444', mouthStyle: 'serious',
+          headItem: 'headband', headItemColor: '#ef4444', handItem: 'shield', handItemColor: '#64748b'
+        }),
+        makePreset('cls_cazatesoros', 'Cazatesoros', 'Aventurero carismático de mapas antiguos.', {
+          archetype: 'base', bodyColor: '#64748b', trimColor: '#92400e', visorColor: '#fed7aa',
+          handStyle: 'normal', handColor: '#fed7aa', footStyle: 'boots', footColor: '#92400e',
+          eyeStyle: 'oval', mouthStyle: 'smile', headItem: 'cap', headItemColor: '#92400e'
+        }),
+        makePreset('cls_dojo', 'Luchador Dojo', 'Artista marcial con cinta roja.', {
+          archetype: 'base', bodyColor: '#f8fafc', trimColor: '#0f172a', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#ef4444', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#0f172a', mouthStyle: 'serious',
+          headItem: 'headband', headItemColor: '#ef4444'
+        }),
+        makePreset('cls_ninjafuego', 'Ninja Fuego', 'Guerrero enmascarado de llamas.', {
+          archetype: 'ninja', bodyColor: '#0f172a', trimColor: '#facc15', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#facc15', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'mask', mouthColor: '#facc15',
+          headItem: 'headband', headItemColor: '#facc15', handItem: 'fireball', handItemColor: '#f97316'
+        }),
+        makePreset('cls_ninjahielo', 'Ninja Hielo', 'Guerrero enmascarado de escarcha.', {
+          archetype: 'ninja', bodyColor: '#0f172a', trimColor: '#06b6d4', visorColor: '#e0f2fe',
+          handStyle: 'gloves', handColor: '#06b6d4', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#38bdf8', mouthStyle: 'mask', mouthColor: '#06b6d4',
+          headItem: 'headband', headItemColor: '#06b6d4', handItem: 'iceball', handItemColor: '#38bdf8'
+        }),
+        makePreset('cls_bloque', 'Constructor Bloque', 'Aventurero creativo con pico.', {
+          archetype: 'cyber', bodyColor: '#06b6d4', trimColor: '#6366f1', visorColor: '#fed7aa',
+          handStyle: 'block', handColor: '#fed7aa', footStyle: 'stomp', footColor: '#64748b',
+          eyeStyle: 'cyber', eyeColor: '#6366f1', mouthStyle: 'serious',
+          handItem: 'pickaxe', handItemColor: '#38bdf8'
+        })
+      ]
+    },
+    {
+      id: 'dinos_carnivoros',
+      label: '🦖 Dinos Carnívoros',
+      items: [
+        makePreset('dino_trex', 'Tyrannosaurus rex', 'Depredador gigante de Norteamérica.', {
+          archetype: 'base', bodyColor: '#16a34a', trimColor: '#facc15', visorColor: '#d9f99d',
+          handStyle: 'claws', handColor: '#16a34a', footStyle: 'claws', footColor: '#14532d',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'roar', headItem: 'crest', headItemColor: '#14532d'
+        }),
+        makePreset('dino_raptor', 'Velociraptor', 'Pequeño, ágil y con plumas.', {
+          archetype: 'parrot', bodyColor: '#f97316', trimColor: '#92400e', visorColor: '#fef3c7',
+          handStyle: 'claws', handColor: '#f97316', footStyle: 'claws', footColor: '#92400e',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'roar', headItem: 'crest', headItemColor: '#ef4444'
+        }),
+        makePreset('dino_spino', 'Spinosaurus', 'Enorme vela dorsal y semiacuático.', {
+          archetype: 'base', bodyColor: '#0284c7', trimColor: '#f97316', visorColor: '#bae6fd',
+          handStyle: 'claws', handColor: '#0284c7', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'roar', headItem: 'sail', headItemColor: '#f97316'
+        }),
+        makePreset('dino_giga', 'Giganotosaurus', 'Carnívoro gigante hallado en Argentina.', {
+          archetype: 'base', bodyColor: '#ef4444', trimColor: '#0f172a', visorColor: '#fecaca',
+          handStyle: 'claws', handColor: '#ef4444', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'roar', headItem: 'spikes', headItemColor: '#0f172a'
+        }),
+        makePreset('dino_carno', 'Carnotaurus', 'Dos cuernos y brazos diminutos (Argentina).', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#ef4444', visorColor: '#fed7aa',
+          handStyle: 'normal', handColor: '#92400e', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'roar', headItem: 'horns', headItemColor: '#f8fafc'
+        }),
+        makePreset('dino_allo', 'Allosaurus', 'Depredador dominante del Jurásico.', {
+          archetype: 'base', bodyColor: '#64748b', trimColor: '#ef4444', visorColor: '#e2e8f0',
+          handStyle: 'claws', handColor: '#64748b', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#ef4444', mouthStyle: 'roar', headItem: 'crest', headItemColor: '#ef4444'
+        }),
+        makePreset('dino_dilo', 'Dilophosaurus', 'Dos crestas delgadas en su cabeza.', {
+          archetype: 'base', bodyColor: '#22c55e', trimColor: '#ec4899', visorColor: '#dcfce7',
+          handStyle: 'claws', handColor: '#22c55e', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'roar', headItem: 'frill', headItemColor: '#ec4899'
+        }),
+        makePreset('dino_bary', 'Baryonyx', 'Pescador con hocico alargado.', {
+          archetype: 'base', bodyColor: '#06b6d4', trimColor: '#64748b', visorColor: '#cffafe',
+          handStyle: 'claws', handColor: '#06b6d4', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'oval', eyeColor: '#facc15', mouthStyle: 'serious', headItem: 'crest', headItemColor: '#0284c7'
+        })
+      ]
+    },
+    {
+      id: 'dinos_herbivoros',
+      label: '🦕 Dinos Herbívoros',
+      items: [
+        makePreset('dino_tricera', 'Triceratops', 'Tres cuernos y gran gola ósea.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#facc15', visorColor: '#fef3c7',
+          handStyle: 'normal', handColor: '#92400e', footStyle: 'stomp', footColor: '#64748b',
+          eyeStyle: 'oval', mouthStyle: 'beak', headItem: 'frill', headItemColor: '#facc15'
+        }),
+        makePreset('dino_stego', 'Stegosaurus', 'Placas dorsales y púas en la cola.', {
+          archetype: 'base', bodyColor: '#16a34a', trimColor: '#f97316', visorColor: '#dcfce7',
+          handStyle: 'normal', handColor: '#16a34a', footStyle: 'stomp', footColor: '#14532d',
+          eyeStyle: 'oval', mouthStyle: 'smile', headItem: 'sail', headItemColor: '#f97316'
+        }),
+        makePreset('dino_ankylo', 'Ankylosaurus', 'Acorazado con mazo óseo.', {
+          archetype: 'base', bodyColor: '#64748b', trimColor: '#f97316', visorColor: '#e2e8f0',
+          handStyle: 'block', handColor: '#64748b', footStyle: 'stomp', footColor: '#0f172a',
+          eyeStyle: 'oval', mouthStyle: 'serious', headItem: 'spikes', headItemColor: '#f97316'
+        }),
+        makePreset('dino_brachio', 'Brachiosaurus', 'Gigante de cuello muy largo.', {
+          archetype: 'base', bodyColor: '#22c55e', trimColor: '#0284c7', visorColor: '#dcfce7',
+          handStyle: 'normal', handColor: '#22c55e', footStyle: 'stomp', footColor: '#16a34a',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'dome', headItemColor: '#0284c7'
+        }),
+        makePreset('dino_diplo', 'Diplodocus', 'Muy largo con cola tipo látigo.', {
+          archetype: 'base', bodyColor: '#06b6d4', trimColor: '#22c55e', visorColor: '#cffafe',
+          handStyle: 'normal', handColor: '#06b6d4', footStyle: 'stomp', footColor: '#0284c7',
+          eyeStyle: 'oval', mouthStyle: 'smile'
+        }),
+        makePreset('dino_argentino', 'Argentinosaurus', 'Uno de los titanes más pesados.', {
+          archetype: 'base', bodyColor: '#6366f1', trimColor: '#facc15', visorColor: '#e0e7ff',
+          handStyle: 'block', handColor: '#6366f1', footStyle: 'stomp', footColor: '#0f172a',
+          eyeStyle: 'oval', mouthStyle: 'smile', headItem: 'dome', headItemColor: '#facc15'
+        }),
+        makePreset('dino_patago', 'Patagotitan', 'Titán hallado en la Patagonia.', {
+          archetype: 'base', bodyColor: '#0284c7', trimColor: '#f8fafc', visorColor: '#e0f2fe',
+          handStyle: 'block', handColor: '#0284c7', footStyle: 'stomp', footColor: '#0f172a',
+          eyeStyle: 'oval', mouthStyle: 'smile', headItem: 'crown', headItemColor: '#facc15'
+        }),
+        makePreset('dino_para', 'Parasaurolophus', 'Larga cresta tubular trasera.', {
+          archetype: 'base', bodyColor: '#f97316', trimColor: '#22c55e', visorColor: '#ffedd5',
+          handStyle: 'normal', handColor: '#f97316', footStyle: 'stomp', footColor: '#92400e',
+          eyeStyle: 'oval', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#22c55e'
+        }),
+        makePreset('dino_iguano', 'Iguanodon', 'Con púas en sus pulgares.', {
+          archetype: 'base', bodyColor: '#16a34a', trimColor: '#f8fafc', visorColor: '#dcfce7',
+          handStyle: 'claws', handColor: '#f8fafc', footStyle: 'stomp', footColor: '#16a34a',
+          eyeStyle: 'oval', mouthStyle: 'smile'
+        }),
+        makePreset('dino_pachy', 'Pachycephalosaurus', 'Cráneo grueso en forma de cúpula.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#f8fafc', visorColor: '#fed7aa',
+          handStyle: 'normal', handColor: '#92400e', footStyle: 'stomp', footColor: '#0f172a',
+          eyeStyle: 'fierce', mouthStyle: 'serious', headItem: 'dome', headItemColor: '#f8fafc'
+        })
+      ]
+    },
+    {
+      id: 'dinos_omnivoros',
+      label: '🪶 Dinos Omnívoros',
+      items: [
+        makePreset('dino_galli', 'Gallimimus', 'Muy veloz, similar a un avestruz.', {
+          archetype: 'parrot', bodyColor: '#f97316', trimColor: '#facc15', visorColor: '#fef3c7',
+          handStyle: 'claws', handColor: '#f97316', footStyle: 'claws', footColor: '#92400e',
+          eyeStyle: 'oval', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#facc15'
+        }),
+        makePreset('dino_ovi', 'Oviraptor', 'Pico sin dientes y plumas.', {
+          archetype: 'parrot', bodyColor: '#ec4899', trimColor: '#9333ea', visorColor: '#fce7f3',
+          handStyle: 'claws', handColor: '#ec4899', footStyle: 'claws', footColor: '#9333ea',
+          eyeStyle: 'kawaii', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#facc15'
+        }),
+        makePreset('dino_deino', 'Deinocheirus', 'Pico de pato, joroba y largas garras.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#64748b', visorColor: '#fed7aa',
+          handStyle: 'claws', handColor: '#f8fafc', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'oval', mouthStyle: 'beak', headItem: 'sail', headItemColor: '#64748b'
+        })
+      ]
+    },
+    {
+      id: 'tv_movie',
+      label: '🎬 Cine / TV',
+      items: [
+        makePreset('tv_mago', 'Mago', 'Sombrero estelar, gafas y varita.', {
+          archetype: 'wizard', bodyColor: '#9333ea', trimColor: '#facc15', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#f8fafc', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'oval', eyeItem: 'glasses', eyeItemColor: '#facc15',
+          headItem: 'wizard_hat', headItemColor: '#9333ea', handItem: 'wand', handItemColor: '#facc15'
+        }),
+        makePreset('tv_super', 'Superhéroe', 'Antifaz, fuerza y estilo clásico.', {
+          archetype: 'base', bodyColor: '#0284c7', trimColor: '#ef4444', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#ef4444', footStyle: 'boots', footColor: '#ef4444',
+          eyeStyle: 'fierce', eyeItem: 'domino', eyeItemColor: '#ef4444',
+          mouthStyle: 'smile', handItem: 'shield', handItemColor: '#facc15'
+        }),
+        makePreset('tv_ninja', 'Ninja', 'Sigilo, cinta y máscara.', {
+          archetype: 'ninja', bodyColor: '#0f172a', trimColor: '#ef4444', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#0f172a', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#ef4444', mouthStyle: 'mask', mouthColor: '#0f172a',
+          headItem: 'headband', headItemColor: '#ef4444', handItem: 'sword', handItemColor: '#e2e8f0'
+        })
+      ]
+    }
+  ];
+
+  const AVATAR_PART_OPTIONS = {
+    handStyle: [
+      { id: 'normal', label: 'Normales' },
+      { id: 'gloves', label: 'Guantes' },
+      { id: 'claws', label: 'Garras' },
+      { id: 'block', label: 'Bloque' }
+    ],
+    footStyle: [
+      { id: 'boots', label: 'Botas' },
+      { id: 'sneakers', label: 'Zapatillas' },
+      { id: 'claws', label: 'Garras' },
+      { id: 'stomp', label: 'Pesados' }
+    ],
+    eyeStyle: [
+      { id: 'oval', label: 'Redondos' },
+      { id: 'fierce', label: 'Valientes' },
+      { id: 'kawaii', label: 'Kawaii' },
+      { id: 'cyber', label: 'Cyber' },
+      { id: 'dot', label: 'Clásicos' }
+    ],
+    mouthStyle: [
+      { id: 'none', label: 'Ninguna' },
+      { id: 'smile', label: 'Sonrisa' },
+      { id: 'serious', label: 'Seria' },
+      { id: 'roar', label: 'Rugido' },
+      { id: 'beak', label: 'Pico' },
+      { id: 'mustache', label: 'Bigote' },
+      { id: 'mask', label: 'Mascarilla' }
+    ],
+    eyeItem: [
+      { id: 'none', label: 'Ninguno' },
+      { id: 'glasses', label: 'Gafas' },
+      { id: 'shades', label: 'Lentes Sol' },
+      { id: 'domino', label: 'Antifaz' },
+      { id: 'patch', label: 'Parche' },
+      { id: 'visor_glow', label: 'Lente Cyber' }
+    ],
+    handItem: [
+      { id: 'none', label: 'Ninguno' },
+      { id: 'sword', label: 'Espada' },
+      { id: 'pickaxe', label: 'Pico' },
+      { id: 'wrench', label: 'Llave' },
+      { id: 'wand', label: 'Varita' },
+      { id: 'shield', label: 'Escudo' },
+      { id: 'fireball', label: 'Fuego' },
+      { id: 'iceball', label: 'Hielo' }
+    ],
+    headItem: [
+      { id: 'none', label: 'Ninguno' },
+      { id: 'cap', label: 'Gorra' },
+      { id: 'wizard_hat', label: 'Sombrero' },
+      { id: 'helmet', label: 'Casco' },
+      { id: 'crown', label: 'Corona' },
+      { id: 'headband', label: 'Cinta' },
+      { id: 'horns', label: 'Cuernos' },
+      { id: 'crest', label: 'Cresta' },
+      { id: 'sail', label: 'Vela Dino' },
+      { id: 'frill', label: 'Gola Dino' },
+      { id: 'dome', label: 'Cúpula' },
+      { id: 'ears', label: 'Orejas' },
+      { id: 'spikes', label: 'Púas' },
+      { id: 'antenna', label: 'Antena' }
+    ]
   };
 
   function loadCustomAvatar() {
     try {
       const raw = localStorage.getItem(CUSTOM_AVATAR_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          archetype: AVATAR_ARCHETYPES.some((a) => a.id === parsed.archetype)
-            ? parsed.archetype
-            : DEFAULT_CUSTOM_AVATAR.archetype,
-          bodyColor: typeof parsed.bodyColor === 'string' ? parsed.bodyColor : DEFAULT_CUSTOM_AVATAR.bodyColor,
-          trimColor: typeof parsed.trimColor === 'string' ? parsed.trimColor : DEFAULT_CUSTOM_AVATAR.trimColor,
-          visorColor: typeof parsed.visorColor === 'string' ? parsed.visorColor : DEFAULT_CUSTOM_AVATAR.visorColor
-        };
+        return { ...DEFAULT_CUSTOM_AVATAR, ...JSON.parse(raw) };
       }
     } catch (_) {
       // Ignore storage errors
@@ -209,18 +530,18 @@
     return getCustomAvatarSkin();
   }
 
+  function resetCustomAvatar() {
+    return saveCustomAvatar({ ...DEFAULT_CUSTOM_AVATAR });
+  }
+
   function getCustomAvatarSkin() {
     return {
       id: 'custom',
       name: 'Tu Avatar',
-      archetype: currentCustomAvatar.archetype,
-      bodyColor: currentCustomAvatar.bodyColor,
-      trimColor: currentCustomAvatar.trimColor,
+      ...currentCustomAvatar,
       bellyColor: '#f1f5f9',
       accentColor: currentCustomAvatar.trimColor,
-      visorColor: currentCustomAvatar.visorColor,
-      eyeColor: '#0f172a',
-      bootColor: '#0f172a'
+      bootColor: currentCustomAvatar.footColor
     };
   }
 
@@ -231,10 +552,14 @@
 
   EX.CHARACTER_SKINS = CHARACTER_SKINS;
   EX.BOT_SKIN_POOL = BOT_SKIN_POOL;
-  EX.AVATAR_ARCHETYPES = AVATAR_ARCHETYPES;
+  EX.RESET_STORAGE_KEYS = RESET_STORAGE_KEYS;
   EX.AVATAR_PALETTE = AVATAR_PALETTE;
+  EX.AVATAR_PRESET_CATEGORIES = AVATAR_PRESET_CATEGORIES;
+  EX.AVATAR_PART_OPTIONS = AVATAR_PART_OPTIONS;
+  EX.DEFAULT_CUSTOM_AVATAR = DEFAULT_CUSTOM_AVATAR;
   EX.loadCustomAvatar = loadCustomAvatar;
   EX.saveCustomAvatar = saveCustomAvatar;
+  EX.resetCustomAvatar = resetCustomAvatar;
   EX.getCustomAvatarSkin = getCustomAvatarSkin;
   EX.getSkinById = getSkinById;
 })(window);

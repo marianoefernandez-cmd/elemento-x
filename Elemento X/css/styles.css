@@ -2755,3 +2755,124 @@ input:focus-visible,
   box-shadow: 0 0 0 3px #facc15;
   transform: scale(1.15);
 }
+
+/* ===== TABBED AVATAR STUDIO & RESET JOURNEY ===== */
+.studio-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.btn-reset-journey {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(239, 68, 68, 0.45);
+  background: rgba(127, 29, 29, 0.25);
+  color: #fecaca;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-reset-journey:hover {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: #ef4444;
+}
+
+.studio-mode-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.studio-tab {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.studio-tab.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.studio-panel.hidden {
+  display: none;
+}
+
+.avatar-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.cat-tab-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cat-tab-btn.active {
+  background: rgba(250, 204, 21, 0.18);
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.avatar-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  max-height: 128px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.preset-btn strong {
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+
+.preset-btn small {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.preset-btn.active {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.14);
+}
+
+.avatar-part-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

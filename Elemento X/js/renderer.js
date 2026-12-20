@@ -713,42 +713,89 @@
         ctx.stroke();
       }
 
-      // 2. Animated boots / legs
-      ctx.fillStyle = skin.bootColor || '#0f172a';
-      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      // 2. Animated boots / legs (modular footStyle)
+      const isCustom = skin.id === 'custom';
+      const footStyle = skin.footStyle || 'boots';
+      const footColor = skin.footColor || skin.bootColor || '#0f172a';
+      ctx.fillStyle = footColor;
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
       ctx.lineWidth = 1.4;
       const leftLegY = isJumping ? 9 : 11 + Math.max(0, stride * 0.5);
       const rightLegY = isJumping ? 9 : 11 + Math.max(0, -stride * 0.5);
-      roundRectPath(-9 + stride * 0.4, leftLegY - 3, 7, 7.5, 3.5);
-      ctx.fill();
-      ctx.stroke();
-      roundRectPath(2 - stride * 0.4, rightLegY - 3, 7, 7.5, 3.5);
-      ctx.fill();
-      ctx.stroke();
 
-      // 3. Animated arms (Fall Guys bean arms)
-      const armColor = skin.archetype === 'parrot' ? skin.trimColor : skin.bodyColor;
+      const drawFoot = (fxPos, fyPos) => {
+        if (footStyle === 'sneakers') {
+          roundRectPath(fxPos - 1, fyPos - 2, 9, 6.5, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(fxPos - 1, fyPos + 2.2, 9, 2.2);
+          ctx.fillStyle = footColor;
+        } else if (footStyle === 'claws') {
+          ctx.beginPath();
+          ctx.moveTo(fxPos, fyPos - 2);
+          ctx.lineTo(fxPos + 7, fyPos - 2);
+          ctx.lineTo(fxPos + 9, fyPos + 4.5);
+          ctx.lineTo(fxPos + 5, fyPos + 2.5);
+          ctx.lineTo(fxPos + 3.5, fyPos + 5);
+          ctx.lineTo(fxPos + 1.5, fyPos + 2.5);
+          ctx.lineTo(fxPos - 1.5, fyPos + 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (footStyle === 'stomp') {
+          ctx.fillRect(fxPos - 1.2, fyPos - 3, 9.4, 8.2);
+          ctx.strokeRect(fxPos - 1.2, fyPos - 3, 9.4, 8.2);
+        } else {
+          roundRectPath(fxPos, fyPos - 3, 7, 7.5, 3.5);
+          ctx.fill();
+          ctx.stroke();
+        }
+      };
+      drawFoot(-9 + stride * 0.4, leftLegY);
+      drawFoot(2 - stride * 0.4, rightLegY);
+
+      // 3. Animated arms (modular handStyle)
+      const armColor = isCustom ? (skin.handColor || skin.bodyColor) : (skin.archetype === 'parrot' ? skin.trimColor : skin.bodyColor);
+      const handStyle = skin.handStyle || 'normal';
       ctx.fillStyle = armColor;
       ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
       ctx.lineWidth = 1.8;
 
-      // Left arm
-      ctx.save();
-      ctx.translate(-12, -1);
-      ctx.rotate(isJumping ? -0.9 : 0.35 + armSwing);
-      roundRectPath(-3.5, -2, 7, 12, 3.5);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      // Right arm
-      ctx.save();
-      ctx.translate(12, -1);
-      ctx.rotate(isJumping ? 0.9 : -0.35 - armSwing);
-      roundRectPath(-3.5, -2, 7, 12, 3.5);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      const drawArm = (tx, rot) => {
+        ctx.save();
+        ctx.translate(tx, -1);
+        ctx.rotate(rot);
+        if (handStyle === 'block') {
+          ctx.fillRect(-3.6, -2, 7.2, 12);
+          ctx.strokeRect(-3.6, -2, 7.2, 12);
+        } else {
+          roundRectPath(-3.5, -2, 7, 12, 3.5);
+          ctx.fill();
+          ctx.stroke();
+          if (handStyle === 'gloves') {
+            ctx.fillStyle = skin.handColor || '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(0, 9.5, 4.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = armColor;
+          } else if (handStyle === 'claws') {
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-2, 9); ctx.lineTo(-3, 13.5);
+            ctx.moveTo(0, 9.5); ctx.lineTo(0, 14.2);
+            ctx.moveTo(2, 9); ctx.lineTo(3, 13.5);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.lineWidth = 1.8;
+          }
+        }
+        ctx.restore();
+      };
+      drawArm(-12, isJumping ? -0.9 : 0.35 + armSwing);
+      drawArm(12, isJumping ? 0.9 : -0.35 - armSwing);
 
       // 4. Bean / Capsule torso
       ctx.fillStyle = skin.bodyColor;
@@ -770,46 +817,337 @@
       ctx.fillStyle = '#fef08a';
       ctx.fillRect(-3, 2, 6, 5.2);
 
-      // 6. Faceplate / Visor & Expressive Eyes
+      // 6. Faceplate / Visor, Eyes, Mouth & Eye Accessories
       const faceX = fx * 3.6;
       const faceY = -6 + fy * 2.0;
+      const eyeStyle = skin.eyeStyle || (skin.archetype === 'cyber' ? 'cyber' : 'oval');
+      const eyeColor = skin.eyeColor || '#0f172a';
 
-      if (skin.archetype === 'cyber') {
-        // Sleek wide cyber visor
+      if (eyeStyle === 'cyber' || (!isCustom && skin.archetype === 'cyber')) {
         ctx.fillStyle = skin.visorColor;
         roundRectPath(faceX - 9.5, faceY - 4.2, 19, 8.5, 4);
         ctx.fill();
         ctx.strokeStyle = skin.trimColor;
         ctx.lineWidth = 1.4;
         ctx.stroke();
-        // Glowing cyber eyes
-        ctx.fillStyle = skin.eyeColor;
+        ctx.fillStyle = eyeColor;
         ctx.fillRect(faceX - 6, faceY - 1.5, 4.2, 3);
         ctx.fillRect(faceX + 1.8, faceY - 1.5, 4.2, 3);
       } else {
-        // Classic Fall Guys rounded face window
         ctx.fillStyle = skin.visorColor;
         ctx.beginPath();
         ctx.ellipse(faceX, faceY, 8.6, 5.8, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Oval expressive eyes
-        ctx.fillStyle = skin.eyeColor;
-        ctx.beginPath();
-        ctx.ellipse(faceX - 3.1, faceY - 0.5, 1.8, 2.6, 0, 0, Math.PI * 2);
-        ctx.ellipse(faceX + 3.1, faceY - 0.5, 1.8, 2.6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Tiny white sparkle in eyes
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(faceX - 3.6, faceY - 1.4, 0.75, 0, Math.PI * 2);
-        ctx.arc(faceX + 2.6, faceY - 1.4, 0.75, 0, Math.PI * 2);
-        ctx.fill();
+        if (eyeStyle === 'fierce') {
+          ctx.fillStyle = eyeColor;
+          ctx.beginPath();
+          ctx.moveTo(faceX - 5.2, faceY - 2.2); ctx.lineTo(faceX - 1.2, faceY - 0.5); ctx.lineTo(faceX - 4.8, faceY + 1.6); ctx.closePath();
+          ctx.moveTo(faceX + 5.2, faceY - 2.2); ctx.lineTo(faceX + 1.2, faceY - 0.5); ctx.lineTo(faceX + 4.8, faceY + 1.6); ctx.closePath();
+          ctx.fill();
+        } else if (eyeStyle === 'kawaii') {
+          ctx.fillStyle = eyeColor;
+          ctx.beginPath();
+          ctx.arc(faceX - 3.2, faceY - 0.5, 2.5, 0, Math.PI * 2);
+          ctx.arc(faceX + 3.2, faceY - 0.5, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(faceX - 4, faceY - 1.5, 1.0, 0, Math.PI * 2);
+          ctx.arc(faceX + 2.4, faceY - 1.5, 1.0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (eyeStyle === 'dot') {
+          ctx.fillStyle = eyeColor;
+          ctx.beginPath();
+          ctx.arc(faceX - 3.0, faceY - 0.7, 1.5, 0, Math.PI * 2);
+          ctx.arc(faceX + 3.0, faceY - 0.7, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = eyeColor;
+          ctx.beginPath();
+          ctx.ellipse(faceX - 3.1, faceY - 0.5, 1.8, 2.6, 0, 0, Math.PI * 2);
+          ctx.ellipse(faceX + 3.1, faceY - 0.5, 1.8, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(faceX - 3.6, faceY - 1.4, 0.75, 0, Math.PI * 2);
+          ctx.arc(faceX + 2.6, faceY - 1.4, 0.75, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      // 7. Archetype-specific Headgear
-      if (skin.archetype === 'ninja') {
+      // 6b. Modular Mouth
+      if (isCustom && skin.mouthStyle && skin.mouthStyle !== 'none') {
+        const mc = skin.mouthColor || '#0f172a';
+        ctx.save();
+        if (skin.mouthStyle === 'smile') {
+          ctx.strokeStyle = mc;
+          ctx.lineWidth = 1.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(faceX, faceY + 1.6, 3.0, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        } else if (skin.mouthStyle === 'serious') {
+          ctx.strokeStyle = mc;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(faceX - 3.2, faceY + 3.2);
+          ctx.lineTo(faceX + 3.2, faceY + 3.2);
+          ctx.stroke();
+        } else if (skin.mouthStyle === 'roar') {
+          ctx.fillStyle = '#7f1d1d';
+          ctx.beginPath();
+          ctx.ellipse(faceX, faceY + 3.3, 3.8, 2.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(faceX - 2.4, faceY + 1.2, 1.3, 1.4);
+          ctx.fillRect(faceX + 1.1, faceY + 1.2, 1.3, 1.4);
+        } else if (skin.mouthStyle === 'beak') {
+          ctx.fillStyle = '#fb923c';
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(faceX - 3.4, faceY + 1.8);
+          ctx.lineTo(faceX + 3.4, faceY + 1.8);
+          ctx.lineTo(faceX + faceDir * 2.2, faceY + 6.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (skin.mouthStyle === 'mustache') {
+          ctx.fillStyle = mc;
+          ctx.beginPath();
+          ctx.ellipse(faceX - 2.6, faceY + 2.6, 3.0, 1.5, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(faceX + 2.6, faceY + 2.6, 3.0, 1.5, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (skin.mouthStyle === 'mask') {
+          ctx.fillStyle = mc;
+          roundRectPath(faceX - 8.2, faceY + 0.6, 16.4, 5.6, 2.5);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 6c. Modular Eye Accessories
+      if (isCustom && skin.eyeItem && skin.eyeItem !== 'none') {
+        const ec = skin.eyeItemColor || '#0f172a';
+        ctx.save();
+        if (skin.eyeItem === 'glasses') {
+          ctx.strokeStyle = ec;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(faceX - 3.5, faceY - 0.5, 3.1, 0, Math.PI * 2);
+          ctx.moveTo(faceX - 0.4, faceY - 0.5);
+          ctx.lineTo(faceX + 0.4, faceY - 0.5);
+          ctx.moveTo(faceX + 6.6, faceY - 0.5);
+          ctx.arc(faceX + 3.5, faceY - 0.5, 3.1, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (skin.eyeItem === 'shades') {
+          ctx.fillStyle = ec;
+          roundRectPath(faceX - 7.5, faceY - 3, 6.6, 4.4, 1.6);
+          ctx.fill();
+          roundRectPath(faceX + 0.9, faceY - 3, 6.6, 4.4, 1.6);
+          ctx.fill();
+          ctx.fillRect(faceX - 1.2, faceY - 1.8, 2.4, 1.4);
+        } else if (skin.eyeItem === 'domino') {
+          ctx.fillStyle = ec;
+          roundRectPath(faceX - 8.5, faceY - 3.2, 17, 5.4, 2.7);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.ellipse(faceX - 3.2, faceY - 0.5, 1.8, 1.1, 0, 0, Math.PI * 2);
+          ctx.ellipse(faceX + 3.2, faceY - 0.5, 1.8, 1.1, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (skin.eyeItem === 'patch') {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(faceX - 9, faceY - 4);
+          ctx.lineTo(faceX + 8.5, faceY + 2);
+          ctx.stroke();
+          ctx.fillStyle = ec;
+          ctx.beginPath();
+          ctx.arc(faceX + 3.1, faceY - 0.5, 2.9, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (skin.eyeItem === 'visor_glow') {
+          ctx.fillStyle = ec;
+          ctx.globalAlpha = 0.65;
+          roundRectPath(faceX - 8.5, faceY - 2.6, 17, 4.2, 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+
+      // 7. Headgear (modular for custom avatar, archetype-specific for bots)
+      if (isCustom) {
+        const hi = skin.headItem || 'none';
+        const hc = skin.headItemColor || skin.trimColor || '#ef4444';
+        if (hi !== 'none') {
+          ctx.save();
+          if (hi === 'cap') {
+            ctx.fillStyle = hc;
+            ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(0, -12, 11.5, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillRect(faceDir > 0 ? -1 : -13, -13.5, 14, 3.6);
+          } else if (hi === 'wizard_hat') {
+            ctx.fillStyle = hc;
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.ellipse(0, -14.5, 15, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-9, -15); ctx.lineTo(faceDir * 2, -29); ctx.lineTo(9, -15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (hi === 'helmet') {
+            ctx.fillStyle = hc;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, -10.5, 13, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (hi === 'crown') {
+            ctx.fillStyle = hc;
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(-8, -14); ctx.lineTo(-9, -23); ctx.lineTo(-4, -18);
+            ctx.lineTo(0, -25); ctx.lineTo(4, -18); ctx.lineTo(9, -23); ctx.lineTo(8, -14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (hi === 'headband') {
+            ctx.fillStyle = hc;
+            roundRectPath(-12, -13.5, 24, 3.8, 2);
+            ctx.fill();
+          } else if (hi === 'horns') {
+            ctx.strokeStyle = hc;
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-8, -14); ctx.quadraticCurveTo(-17, -18, -14, -27);
+            ctx.moveTo(8, -14); ctx.quadraticCurveTo(17, -18, 14, -27);
+            ctx.stroke();
+          } else if (hi === 'crest') {
+            ctx.fillStyle = hc;
+            ctx.beginPath();
+            ctx.moveTo(-6, -16);
+            ctx.quadraticCurveTo(-2, -27, 4, -20);
+            ctx.quadraticCurveTo(9, -25, 8, -14);
+            ctx.closePath();
+            ctx.fill();
+          } else if (hi === 'sail') {
+            ctx.fillStyle = hc;
+            ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-10, -14);
+            ctx.quadraticCurveTo(-19, -28, -2, -27);
+            ctx.quadraticCurveTo(8, -25, 7, -14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (hi === 'frill') {
+            ctx.fillStyle = hc;
+            ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(0, -11, 16.5, Math.PI * 0.95, Math.PI * 0.05);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (hi === 'dome') {
+            ctx.fillStyle = hc;
+            ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.ellipse(0, -15, 9.5, 6.8, 0, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (hi === 'ears') {
+            ctx.fillStyle = hc;
+            ctx.beginPath();
+            ctx.moveTo(-8, -14); ctx.lineTo(-14, -26); ctx.lineTo(-3, -16); ctx.closePath();
+            ctx.moveTo(8, -14); ctx.lineTo(14, -26); ctx.lineTo(3, -16); ctx.closePath();
+            ctx.fill();
+          } else if (hi === 'spikes') {
+            ctx.fillStyle = hc;
+            ctx.beginPath();
+            ctx.moveTo(-9, -14); ctx.lineTo(-16, -22); ctx.lineTo(-4, -17);
+            ctx.lineTo(0, -25); ctx.lineTo(4, -17); ctx.lineTo(16, -22); ctx.lineTo(9, -14);
+            ctx.closePath();
+            ctx.fill();
+          } else if (hi === 'antenna') {
+            const sway = Math.sin(time * 8 + walk) * 2.5;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -16.5); ctx.lineTo(sway, -24.5);
+            ctx.stroke();
+            ctx.fillStyle = hc;
+            ctx.beginPath();
+            ctx.arc(sway, -25.5, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 7a. Modular Hand Item (shown on left/back hand when chosen in creator)
+        if (skin.handItem && skin.handItem !== 'none') {
+          const ic = skin.handItemColor || '#38bdf8';
+          ctx.save();
+          ctx.translate(-faceDir * 14, 1);
+          ctx.rotate(-faceDir * 0.28);
+          if (skin.handItem === 'sword') {
+            ctx.strokeStyle = ic; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -15); ctx.stroke();
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.stroke();
+          } else if (skin.handItem === 'pickaxe') {
+            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.8;
+            ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, -12); ctx.stroke();
+            ctx.strokeStyle = ic; ctx.lineWidth = 3.4;
+            ctx.beginPath(); ctx.moveTo(-6, -10); ctx.quadraticCurveTo(0, -15, 6, -10); ctx.stroke();
+          } else if (skin.handItem === 'wrench') {
+            ctx.strokeStyle = ic; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, -11); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, -12, 3.5, 0.3, Math.PI * 1.7); ctx.stroke();
+          } else if (skin.handItem === 'wand') {
+            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, -11); ctx.stroke();
+            ctx.fillStyle = ic;
+            ctx.beginPath(); ctx.arc(0, -13, 3.5, 0, Math.PI * 2); ctx.fill();
+          } else if (skin.handItem === 'shield') {
+            ctx.fillStyle = ic; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-6, -7); ctx.lineTo(6, -7); ctx.lineTo(5, 3); ctx.lineTo(0, 8); ctx.lineTo(-5, 3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (skin.handItem === 'fireball' || skin.handItem === 'iceball') {
+            ctx.fillStyle = ic;
+            ctx.shadowColor = ic;
+            ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(0, -2, 5.2, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+          ctx.restore();
+        }
+      } else if (skin.archetype === 'ninja') {
         // Ninja headband + golden V crest
         ctx.fillStyle = skin.trimColor;
         roundRectPath(-12, -13.5, 24, 3.8, 2);
