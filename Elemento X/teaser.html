@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elemento: X — Teaser Grabable (MF Ed-Games)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050811;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #stage {
+      width: 100vw;
+      height: 100vh;
+      max-width: calc(100vh * 16 / 9);
+      max-height: calc(100vw * 9 / 16);
+      display: block;
+      background: #050811;
+    }
+    #controls {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+      transition: opacity 0.25s ease;
+      font-size: 13px;
+    }
+    #controls.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ctrl-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover {
+      background: rgba(250, 204, 21, 0.2);
+      color: #fef08a;
+    }
+    .ctrl-time {
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+      font-weight: 700;
+      min-width: 82px;
+      text-align: center;
+    }
+    .ctrl-hint {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+    #audio-input { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+
+  <div id="controls">
+    <button id="btn-play" class="ctrl-btn" type="button">▶ Play</button>
+    <button id="btn-restart" class="ctrl-btn" type="button">↺</button>
+    <button id="btn-audio" class="ctrl-btn" type="button">🔊 Cargar audio</button>
+    <button id="btn-fs" class="ctrl-btn" type="button">⛶ Pantalla completa</button>
+    <span id="time-label" class="ctrl-time">00.0 / 23.5s</span>
+    <span class="ctrl-hint">Espacio · R · 1-4 · H ocultar barra</span>
+    <input id="audio-input" type="file" accept="audio/*,video/mp4" />
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Texto de cierre editable:
+      const CLOSING_LINE = 'OPERACIONES EN CARRERA · MATH ARENA';
+      const TOTAL_DURATION = 23.5;
+
+      const W = 1920;
+      const H = 1080;
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      const controls = document.getElementById('controls');
+      const btnPlay = document.getElementById('btn-play');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnAudio = document.getElementById('btn-audio');
+      const btnFs = document.getElementById('btn-fs');
+      const timeLabel = document.getElementById('time-label');
+      const audioInput = document.getElementById('audio-input');
+
+      const COLORS = ['#38bdf8', '#ff5722', '#facc15', '#c084fc'];
+      const SYMBOLS = ['+', '−', '×', '÷'];
+
+      // Optional logo load
+      const logoImg = new Image();
+      let logoLoaded = false;
+      logoImg.onload = () => { logoLoaded = true; };
+      logoImg.src = 'assets/logo.jpg';
+
+      // Optional user audio (e.g. "Uep sopaposo")
+      let audioEl = null;
+
+      // Ambient particles for Filmina 2
+      const particles = Array.from({ length: 64 }, (_, i) => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 38,
+        vy: -18 - Math.random() * 34,
+        r: 3 + Math.random() * 6,
+        color: COLORS[i % 4],
+        sym: SYMBOLS[i % 4],
+        isSym: i % 5 === 0
+      }));
+
+      // Deterministic neural network graph around center
+      const neuralNodes = [];
+      const neuralEdges = [];
+      {
+        const cx = W / 2;
+        const cy = H / 2 - 40;
+        neuralNodes.push({ x: cx, y: cy, color: '#facc15', layer: 0, r: 10 });
+        const rings = [
+          { count: 8, rad: 165, layer: 1 },
+          { count: 16, rad: 330, layer: 2 },
+          { count: 22, rad: 540, layer: 3 }
+        ];
+        rings.forEach((ring, ri) => {
+          const baseIdx = neuralNodes.length;
+          for (let i = 0; i < ring.count; i++) {
+            const ang = (Math.PI * 2 * i) / ring.count + ri * 0.25;
+            const jitter = ((i * 73) % 45) - 22;
+            const rr = ring.rad + jitter;
+            neuralNodes.push({
+              x: cx + Math.cos(ang) * rr * 1.18,
+              y: cy + Math.sin(ang) * rr * 0.72,
+              color: COLORS[(i + ri) % 4],
+              layer: ring.layer,
+              r: 4.5 + (2 - ri) * 1.6
+            });
+          }
+          // Connect to previous layer
+          const prevStart = ri === 0 ? 0 : baseIdx - rings[ri - 1].count;
+          const prevCount = ri === 0 ? 1 : rings[ri - 1].count;
+          for (let i = 0; i < ring.count; i++) {
+            const curr = baseIdx + i;
+            const p1 = prevStart + (i % prevCount);
+            neuralEdges.push({ a: p1, b: curr, color: neuralNodes[curr].color, phase: (i * 0.13) % 1 });
+            if (ri > 0 && i % 2 === 0) {
+              const p2 = prevStart + ((i + 1) % prevCount);
+              neuralEdges.push({ a: p2, b: curr, color: neuralNodes[p2].color, phase: (i * 0.29) % 1 });
+            }
+          }
+        });
+      }
+
+      // Playback state
+      let t = 0;
+      let playing = false;
+      let lastTs = 0;
+
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+      }
+
+      function clamp01(x) {
+        return Math.max(0, Math.min(1, x));
+      }
+
+      function drawBackground() {
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // FILMINA 1: 0.00 - 3.50s
+      function drawFilmina1(localT) {
+        drawBackground();
+        if (localT > 3.25) return; // 0.25s clean black air
+
+        const impactAt = 0.55;
+        let scale = 0.94;
+        let shakeX = 0;
+        let shakeY = 0;
+        if (localT >= impactAt) {
+          const p = easeOutCubic((localT - impactAt) / 0.18);
+          scale = 0.94 + 0.06 * p;
+          if (localT - impactAt < 0.09) {
+            shakeX = (Math.random() - 0.5) * 14;
+            shakeY = (Math.random() - 0.5) * 10;
+          }
+        }
+        const fadeOut = localT > 2.85 ? 1 - clamp01((localT - 2.85) / 0.35) : 1;
+
+        ctx.save();
+        ctx.globalAlpha = fadeOut;
+        ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
+        ctx.scale(scale, scale);
+
+        // Subtle studio glow
+        const g = ctx.createRadialGradient(0, 0, 40, 0, 0, 420);
+        g.addColorStop(0, 'rgba(250, 204, 21, 0.16)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, 420, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 32px system-ui, sans-serif';
+        ctx.fillText('DESARROLLADO POR', 0, -68);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '900 118px system-ui, sans-serif';
+        ctx.shadowColor = 'rgba(250, 204, 21, 0.42)';
+        ctx.shadowBlur = 32;
+        ctx.fillText('MF Ed-Games', 0, 26);
+        ctx.restore();
+      }
+
+      // FILMINA 2: 3.50 - 8.50s
+      function drawFilmina2(localT, dt) {
+        drawBackground();
+        const alphaIn = clamp01(localT / 0.55);
+        const alphaOut = localT > 4.4 ? 1 - clamp01((localT - 4.4) / 0.55) : 1;
+        const a = Math.min(alphaIn, alphaOut);
+
+        // Ambient elemental particles
+        particles.forEach((p) => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.y < -40) { p.y = H + 40; p.x = Math.random() * W; }
+          if (p.x < -40) p.x = W + 40;
+          if (p.x > W + 40) p.x = -40;
+          ctx.save();
+          ctx.globalAlpha = 0.28 * a;
+          ctx.fillStyle = p.color;
+          if (p.isSym) {
+            ctx.font = `900 ${Math.round(p.r * 5)}px system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(p.sym, p.x, p.y);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const yShift = (1 - easeOutCubic(localT / 0.7)) * 28;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '800 56px system-ui, sans-serif';
+        ctx.fillText('No es un juego de matemáticas.', W / 2, H / 2 - 58 + yShift);
+
+        const grad = ctx.createLinearGradient(W / 2 - 560, 0, W / 2 + 560, 0);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.5, '#facc15');
+        grad.addColorStop(1, '#c084fc');
+        ctx.fillStyle = grad;
+        ctx.font = '900 68px system-ui, sans-serif';
+        ctx.fillText('Es una arena donde el conocimiento', W / 2, H / 2 + 28 + yShift);
+        ctx.fillText('te equipa para ganar.', W / 2, H / 2 + 108 + yShift);
+
+        // Subtle modes bar
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 28px system-ui, sans-serif';
+        ctx.fillText('EPISODIOS   ·   PRÁCTICA   ·   AVENTURA', W / 2, H - 115);
+        ctx.restore();
+      }
+
+      // FILMINA 3A: 8.50 - 13.00s (cue card / slot for Episodios Final clip)
+      function drawFilmina3A(localT) {
+        drawBackground();
+        const prog = clamp01(localT / 4.5);
+
+        // Subtle animated speed grid
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.lineWidth = 2;
+        const offset = (localT * 180) % 80;
+        for (let x = -offset; x < W; x += 80) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y < H; y += 80) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#facc15';
+        ctx.font = '800 32px system-ui, sans-serif';
+        ctx.fillText('CLIP DE GAMEPLAY · REEMPLAZAR EN EDITOR', W / 2, H / 2 - 72);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '900 84px system-ui, sans-serif';
+        ctx.fillText('FINAL POR LA CORONA', W / 2, H / 2 + 10);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 30px system-ui, sans-serif';
+        ctx.fillText('EPISODIOS · 1.2x → 0.6x en el salto final', W / 2, H / 2 + 88);
+
+        // Minimal progress line
+        ctx.fillStyle = 'rgba(148,163,184,0.25)';
+        ctx.fillRect(W / 2 - 300, H - 110, 600, 6);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(W / 2 - 300, H - 110, 600 * prog, 6);
+        ctx.restore();
+      }
+
+      // FILMINA 3B: 13.00 - 16.50s (d20 spinning -> 14 -> 7 -> 20 freeze!)
+      function drawD20Scene(localT) {
+        drawBackground();
+        const spinEnd = 3.0;
+        const settled = localT >= spinEnd;
+
+        let displayNum = 20;
+        if (!settled) {
+          if (localT < 1.8) {
+            const seq = [3, 19, 8, 12, 16, 4, 18, 9, 15, 6, 11, 2];
+            displayNum = seq[Math.floor(localT * 10) % seq.length];
+          } else if (localT < 2.25) {
+            displayNum = 14;
+          } else if (localT < 2.75) {
+            displayNum = 7;
+          } else {
+            displayNum = 20;
+          }
+        }
+
+        const glowR = settled ? 420 : 280;
+        const g = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, glowR);
+        g.addColorStop(0, settled ? 'rgba(250, 204, 21, 0.55)' : 'rgba(56, 189, 248, 0.28)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rot = settled ? 0 : (1 - easeOutCubic(localT / spinEnd)) * 18;
+        const scale = settled ? 1.16 : 0.92 + 0.16 * easeOutCubic(localT / spinEnd);
+        const r = 185;
+
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(scale, scale);
+
+        ctx.save();
+        ctx.rotate(rot);
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = settled ? '#facc15' : '#38bdf8';
+        ctx.lineWidth = settled ? 14 : 10;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI / 3) * i - Math.PI / 2;
+          const px = Math.cos(ang) * r;
+          const py = Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner facets
+        ctx.strokeStyle = settled ? 'rgba(250, 204, 21, 0.6)' : 'rgba(56, 189, 248, 0.4)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const ang = ((Math.PI * 2) / 3) * i - Math.PI / 2;
+          const px = Math.cos(ang) * r * 0.62;
+          const py = Math.sin(ang) * r * 0.62;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = settled ? '#facc15' : '#ffffff';
+        ctx.font = '900 132px system-ui, sans-serif';
+        ctx.fillText(String(displayNum), 0, 8);
+        ctx.restore();
+
+        if (settled) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#facc15';
+          ctx.font = '900 54px system-ui, sans-serif';
+          ctx.fillText('¡20! CRÍTICO LEGENDARIO', W / 2, H / 2 - 275);
+          ctx.restore();
+        }
+      }
+
+      // ESTALLIDO + NEGRO: 16.50 - 17.50s
+      function drawFlashAndBlack(localT) {
+        if (localT < 0.28) {
+          const whiteAlpha = localT < 0.14 ? 1 : 1 - (localT - 0.14) / 0.14;
+          ctx.fillStyle = '#050811';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = `rgba(255,255,255,${clamp01(whiteAlpha)})`;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      // RED NEURONAL -> LOGO ELEMENTO: X (17.50 - 23.50s)
+      function drawNeuralReveal(localT) {
+        ctx.fillStyle = '#03060d';
+        ctx.fillRect(0, 0, W, H);
+
+        const netGrow = easeOutCubic(localT / 2.2);
+        const logoFade = clamp01((localT - 1.6) / 1.8);
+        const netFade = 1 - clamp01((localT - 3.6) / 1.2) * 0.55;
+
+        // Draw synaptic edges
+        ctx.save();
+        ctx.globalAlpha = netFade;
+        neuralEdges.forEach((e, idx) => {
+          const nA = neuralNodes[e.a];
+          const nB = neuralNodes[e.b];
+          const layerDelay = (nB.layer - 1) * 0.24;
+          const p = clamp01((netGrow - layerDelay) / 0.5);
+          if (p <= 0) return;
+
+          const ex = nA.x + (nB.x - nA.x) * p;
+          const ey = nA.y + (nB.y - nA.y) * p;
+
+          ctx.strokeStyle = e.color;
+          ctx.globalAlpha = 0.28 * netFade;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(nA.x, nA.y);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+
+          // Traveling impulse spark
+          const sp = (localT * 0.85 + e.phase) % 1;
+          if (p >= 1 && idx % 2 === 0) {
+            const sx = nA.x + (nB.x - nA.x) * sp;
+            const sy = nA.y + (nB.y - nA.y) * sp;
+            ctx.globalAlpha = 0.88 * netFade;
+            ctx.fillStyle = e.color;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // Draw nodes
+        neuralNodes.forEach((n) => {
+          const delay = n.layer * 0.22;
+          const p = clamp01((netGrow - delay) / 0.4);
+          if (p <= 0) return;
+          ctx.globalAlpha = 0.9 * p * netFade;
+          ctx.fillStyle = n.color;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * (0.6 + 0.4 * p), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // Reveal Logo & ELEMENTO: X title
+        if (logoFade > 0) {
+          ctx.save();
+          ctx.globalAlpha = logoFade;
+          const cx = W / 2;
+          const cy = H / 2 - 48;
+
+          const halo = ctx.createRadialGradient(cx, cy, 40, cx, cy, 340);
+          halo.addColorStop(0, 'rgba(250, 204, 21, 0.34)');
+          halo.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 340, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (logoLoaded) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, 148, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(logoImg, cx - 148, cy - 148, 296, 296);
+            ctx.restore();
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 148, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#facc15';
+            ctx.font = '900 180px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('X', cx, cy);
+          }
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '900 108px system-ui, sans-serif';
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.45)';
+          ctx.shadowBlur = 28;
+          ctx.fillText('ELEMENTO: X', cx, cy + 225);
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#facc15';
+          ctx.font = '800 32px system-ui, sans-serif';
+          ctx.fillText(CLOSING_LINE, cx, cy + 305);
+          ctx.restore();
+        }
+      }
+
+      function renderFrame(dt) {
+        if (t < 3.5) drawFilmina1(t);
+        else if (t < 8.5) drawFilmina2(t - 3.5, dt);
+        else if (t < 13.0) drawFilmina3A(t - 8.5);
+        else if (t < 16.5) drawD20Scene(t - 13.0);
+        else if (t < 17.5) drawFlashAndBlack(t - 16.5);
+        else drawNeuralReveal(t - 17.5);
+
+        timeLabel.textContent = `${t.toFixed(1).padStart(4, '0')} / ${TOTAL_DURATION.toFixed(1)}s`;
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+
+        if (playing) {
+          t += dt;
+          if (t >= TOTAL_DURATION) {
+            t = TOTAL_DURATION;
+            playing = false;
+            btnPlay.textContent = '▶ Play';
+            if (audioEl) audioEl.pause();
+          }
+        }
+
+        renderFrame(playing ? dt : 0);
+        requestAnimationFrame(loop);
+      }
+
+      function togglePlay() {
+        if (t >= TOTAL_DURATION) t = 0;
+        playing = !playing;
+        btnPlay.textContent = playing ? '⏸ Pausa' : '▶ Play';
+        if (audioEl) {
+          if (playing) {
+            audioEl.currentTime = Math.min(audioEl.duration || 0, t);
+            audioEl.play().catch(() => {});
+          } else {
+            audioEl.pause();
+          }
+        }
+      }
+
+      function restart() {
+        t = 0;
+        playing = true;
+        btnPlay.textContent = '⏸ Pausa';
+        if (audioEl) {
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+        }
+      }
+
+      btnPlay.addEventListener('click', togglePlay);
+      btnRestart.addEventListener('click', restart);
+      btnAudio.addEventListener('click', () => audioInput.click());
+      btnFs.addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      });
+      audioInput.addEventListener('change', () => {
+        const file = audioInput.files && audioInput.files[0];
+        if (!file) return;
+        if (audioEl) audioEl.pause();
+        audioEl = new Audio(URL.createObjectURL(file));
+        btnAudio.textContent = `🔊 ${file.name.slice(0, 14)}`;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+        else if (e.code === 'KeyR') restart();
+        else if (e.code === 'KeyH') controls.classList.toggle('hidden');
+        else if (e.code === 'KeyF') btnFs.click();
+        else if (e.code === 'Digit1') t = 0;
+        else if (e.code === 'Digit2') t = 3.5;
+        else if (e.code === 'Digit3') t = 13.0;
+        else if (e.code === 'Digit4') t = 17.5;
+      });
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
