@@ -438,6 +438,243 @@
           headItem: 'headband', headItemColor: '#ef4444', handItem: 'sword', handItemColor: '#e2e8f0'
         })
       ]
+    },
+    {
+      id: 'kart_pilotos',
+      label: '🏎️ Pilotos Kart',
+      items: [
+        makePreset('kart_hongo', 'Hongo Piloto', 'Piloto de casco moteado rojo y blanco.', {
+          archetype: 'base', bodyColor: '#0284c7', trimColor: '#facc15', visorColor: '#fed7aa',
+          handStyle: 'gloves', handColor: '#f8fafc', footStyle: 'boots', footColor: '#92400e',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'dome', headItemColor: '#ef4444'
+        }),
+        makePreset('kart_gorila', 'Gorila Piloto', 'Fuerte corredor con corbata roja.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#ef4444', visorColor: '#fed7aa',
+          handStyle: 'block', handColor: '#92400e', footStyle: 'stomp', footColor: '#0f172a',
+          eyeStyle: 'fierce', mouthStyle: 'roar', headItem: 'crest', headItemColor: '#92400e'
+        }),
+        makePreset('kart_dinopiloto', 'Dino Piloto', 'Dinosaurio verde veloz de carreras.', {
+          archetype: 'base', bodyColor: '#22c55e', trimColor: '#f8fafc', visorColor: '#f8fafc',
+          handStyle: 'normal', handColor: '#22c55e', footStyle: 'sneakers', footColor: '#f97316',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'crest', headItemColor: '#ef4444'
+        })
+      ]
+    },
+    {
+      id: 'animales_tierra',
+      label: '🐾 Animales',
+      items: [
+        makePreset('ani_perro', 'Perro', 'Leal y amigable.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#facc15', visorColor: '#fed7aa',
+          handStyle: 'normal', handColor: '#92400e', footStyle: 'boots', footColor: '#64748b',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'ears', headItemColor: '#92400e'
+        }),
+        makePreset('ani_gato', 'Gato', 'Ágil y curioso.', {
+          archetype: 'base', bodyColor: '#64748b', trimColor: '#ec4899', visorColor: '#f1f5f9',
+          handStyle: 'claws', handColor: '#64748b', footStyle: 'boots', footColor: '#f8fafc',
+          eyeStyle: 'fierce', eyeColor: '#22c55e', mouthStyle: 'smile', headItem: 'ears', headItemColor: '#64748b'
+        }),
+        makePreset('ani_leon', 'León', 'El rey de la sabana.', {
+          archetype: 'base', bodyColor: '#facc15', trimColor: '#f97316', visorColor: '#fef3c7',
+          handStyle: 'claws', handColor: '#facc15', footStyle: 'claws', footColor: '#92400e',
+          eyeStyle: 'fierce', mouthStyle: 'roar', headItem: 'frill', headItemColor: '#92400e'
+        }),
+        makePreset('ani_elefante', 'Elefante', 'Gigante sabio y fuerte.', {
+          archetype: 'base', bodyColor: '#64748b', trimColor: '#cbd5e1', visorColor: '#e2e8f0',
+          handStyle: 'block', handColor: '#64748b', footStyle: 'stomp', footColor: '#475569',
+          eyeStyle: 'oval', mouthStyle: 'smile', headItem: 'frill', headItemColor: '#64748b'
+        }),
+        makePreset('ani_delfin', 'Delfín', 'Veloz e inteligente nadador.', {
+          archetype: 'base', bodyColor: '#06b6d4', trimColor: '#f8fafc', visorColor: '#e0f2fe',
+          handStyle: 'normal', handColor: '#06b6d4', footStyle: 'boots', footColor: '#0284c7',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'crest', headItemColor: '#0284c7'
+        }),
+        makePreset('ani_murcielago', 'Murciélago', 'Vuelo nocturno sigiloso.', {
+          archetype: 'base', bodyColor: '#0f172a', trimColor: '#9333ea', visorColor: '#cbd5e1',
+          handStyle: 'claws', handColor: '#0f172a', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'roar', headItem: 'ears', headItemColor: '#0f172a'
+        }),
+        makePreset('ani_carpincho', 'Carpincho', 'Rey tranquilo del humedal (capibara).', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#22c55e', visorColor: '#fed7aa',
+          handStyle: 'normal', handColor: '#92400e', footStyle: 'stomp', footColor: '#451a03',
+          eyeStyle: 'dot', mouthStyle: 'serious', headItem: 'ears', headItemColor: '#92400e'
+        }),
+        makePreset('ani_oso', 'Oso pardo', 'Fuerte habitante del bosque.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#64748b', visorColor: '#fef3c7',
+          handStyle: 'claws', handColor: '#92400e', footStyle: 'stomp', footColor: '#451a03',
+          eyeStyle: 'oval', mouthStyle: 'roar', headItem: 'ears', headItemColor: '#78350f'
+        }),
+        makePreset('ani_canguro', 'Canguro', 'Saltador incansable.', {
+          archetype: 'base', bodyColor: '#f97316', trimColor: '#fed7aa', visorColor: '#fef3c7',
+          handStyle: 'gloves', handColor: '#ef4444', footStyle: 'sneakers', footColor: '#92400e',
+          eyeStyle: 'oval', mouthStyle: 'smile', headItem: 'ears', headItemColor: '#f97316'
+        }),
+        makePreset('ani_caballo', 'Caballo', 'Noble y veloz galopador.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#f8fafc', visorColor: '#fed7aa',
+          handStyle: 'normal', handColor: '#92400e', footStyle: 'stomp', footColor: '#0f172a',
+          eyeStyle: 'oval', mouthStyle: 'serious', headItem: 'crest', headItemColor: '#0f172a'
+        }),
+        makePreset('ani_jirafa', 'Jirafa', 'Alta y elegante.', {
+          archetype: 'base', bodyColor: '#facc15', trimColor: '#92400e', visorColor: '#fef9c3',
+          handStyle: 'normal', handColor: '#facc15', footStyle: 'stomp', footColor: '#92400e',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'horns', headItemColor: '#92400e'
+        })
+      ]
+    },
+    {
+      id: 'aves',
+      label: '🦅 Aves',
+      items: [
+        makePreset('ani_aguila', 'Águila', 'Reina de las alturas.', {
+          archetype: 'parrot', bodyColor: '#92400e', trimColor: '#f8fafc', visorColor: '#f8fafc',
+          handStyle: 'claws', handColor: '#facc15', footStyle: 'claws', footColor: '#facc15',
+          eyeStyle: 'fierce', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#f8fafc'
+        }),
+        makePreset('ani_pinguino', 'Pingüino', 'Nadador elegante del hielo.', {
+          archetype: 'base', bodyColor: '#0f172a', trimColor: '#06b6d4', visorColor: '#f8fafc',
+          handStyle: 'normal', handColor: '#0f172a', footStyle: 'boots', footColor: '#f97316',
+          eyeStyle: 'kawaii', mouthStyle: 'beak'
+        }),
+        makePreset('ani_colibri', 'Colibrí', 'Pequeño, brillante y veloz.', {
+          archetype: 'parrot', bodyColor: '#22c55e', trimColor: '#06b6d4', visorColor: '#dcfce7',
+          handStyle: 'normal', handColor: '#06b6d4', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'kawaii', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#ec4899'
+        }),
+        makePreset('ani_buho', 'Búho', 'Sabio cazador nocturno.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#facc15', visorColor: '#fef3c7',
+          handStyle: 'normal', handColor: '#92400e', footStyle: 'claws', footColor: '#facc15',
+          eyeStyle: 'kawaii', eyeItem: 'glasses', eyeItemColor: '#facc15', mouthStyle: 'beak',
+          headItem: 'ears', headItemColor: '#78350f'
+        }),
+        makePreset('ani_flamenco', 'Flamenco', 'Rosa vibrante de patas largas.', {
+          archetype: 'base', bodyColor: '#ec4899', trimColor: '#f8fafc', visorColor: '#fce7f3',
+          handStyle: 'normal', handColor: '#ec4899', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'oval', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#ec4899'
+        }),
+        makePreset('ani_loro', 'Loro', 'Colorido y conversador.', {
+          archetype: 'parrot', bodyColor: '#16a34a', trimColor: '#0284c7', visorColor: '#fef08a',
+          handStyle: 'normal', handColor: '#0284c7', footStyle: 'claws', footColor: '#f97316',
+          eyeStyle: 'oval', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#ef4444'
+        }),
+        makePreset('ani_avestruz', 'Avestruz', 'Corredor veloz sin vuelo.', {
+          archetype: 'base', bodyColor: '#0f172a', trimColor: '#f8fafc', visorColor: '#fed7aa',
+          handStyle: 'normal', handColor: '#f8fafc', footStyle: 'sneakers', footColor: '#ec4899',
+          eyeStyle: 'kawaii', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#f8fafc'
+        })
+      ]
+    },
+    {
+      id: 'reptiles_anfibios',
+      label: '🐊 Reptiles y Anfibios',
+      items: [
+        makePreset('ani_cocodrilo', 'Cocodrilo', 'Acorazado de los ríos.', {
+          archetype: 'base', bodyColor: '#16a34a', trimColor: '#14532d', visorColor: '#dcfce7',
+          handStyle: 'claws', handColor: '#16a34a', footStyle: 'claws', footColor: '#14532d',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'roar', headItem: 'spikes', headItemColor: '#14532d'
+        }),
+        makePreset('ani_tortuga', 'Tortuga marina', 'Tranquila viajera del océano.', {
+          archetype: 'base', bodyColor: '#16a34a', trimColor: '#06b6d4', visorColor: '#d9f99d',
+          handStyle: 'normal', handColor: '#16a34a', footStyle: 'stomp', footColor: '#14532d',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'dome', headItemColor: '#92400e'
+        }),
+        makePreset('ani_serpiente', 'Serpiente', 'Astuta y veloz (cobra/pitón).', {
+          archetype: 'base', bodyColor: '#22c55e', trimColor: '#facc15', visorColor: '#dcfce7',
+          handStyle: 'normal', handColor: '#22c55e', footStyle: 'boots', footColor: '#14532d',
+          eyeStyle: 'fierce', eyeColor: '#ef4444', mouthStyle: 'roar', headItem: 'frill', headItemColor: '#facc15'
+        }),
+        makePreset('ani_iguana', 'Iguana', 'Trepadora de cresta verde.', {
+          archetype: 'base', bodyColor: '#22c55e', trimColor: '#f97316', visorColor: '#dcfce7',
+          handStyle: 'claws', handColor: '#22c55e', footStyle: 'claws', footColor: '#16a34a',
+          eyeStyle: 'oval', mouthStyle: 'smile', headItem: 'sail', headItemColor: '#f97316'
+        }),
+        makePreset('ani_rana', 'Rana', 'Saltarina de los charcos.', {
+          archetype: 'base', bodyColor: '#22c55e', trimColor: '#facc15', visorColor: '#dcfce7',
+          handStyle: 'normal', handColor: '#22c55e', footStyle: 'claws', footColor: '#16a34a',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'dome', headItemColor: '#22c55e'
+        }),
+        makePreset('ani_sapo', 'Sapo', 'Robusto guardián del jardín.', {
+          archetype: 'base', bodyColor: '#92400e', trimColor: '#22c55e', visorColor: '#fef3c7',
+          handStyle: 'block', handColor: '#92400e', footStyle: 'stomp', footColor: '#78350f',
+          eyeStyle: 'dot', eyeColor: '#facc15', mouthStyle: 'serious'
+        })
+      ]
+    },
+    {
+      id: 'acuaticos',
+      label: '🦈 Acuáticos',
+      items: [
+        makePreset('ani_tiburon', 'Tiburón blanco', 'Depredador ágil del océano.', {
+          archetype: 'base', bodyColor: '#64748b', trimColor: '#f8fafc', visorColor: '#f1f5f9',
+          handStyle: 'normal', handColor: '#64748b', footStyle: 'boots', footColor: '#0284c7',
+          eyeStyle: 'fierce', mouthStyle: 'roar', headItem: 'sail', headItemColor: '#64748b'
+        }),
+        makePreset('ani_caballitomar', 'Caballito de mar', 'Pequeño tesoro de coral.', {
+          archetype: 'base', bodyColor: '#facc15', trimColor: '#f97316', visorColor: '#fef9c3',
+          handStyle: 'normal', handColor: '#facc15', footStyle: 'boots', footColor: '#f97316',
+          eyeStyle: 'kawaii', mouthStyle: 'beak', headItem: 'crest', headItemColor: '#f97316'
+        }),
+        makePreset('ani_dorado', 'Dorado', 'Tigre de los ríos sudamericanos.', {
+          archetype: 'base', bodyColor: '#facc15', trimColor: '#f97316', visorColor: '#fef08a',
+          handStyle: 'normal', handColor: '#facc15', footStyle: 'boots', footColor: '#f97316',
+          eyeStyle: 'fierce', mouthStyle: 'roar', headItem: 'sail', headItemColor: '#f97316'
+        }),
+        makePreset('ani_mantarraya', 'Mantarraya', 'Planeadora serena del mar.', {
+          archetype: 'base', bodyColor: '#0284c7', trimColor: '#0f172a', visorColor: '#e0f2fe',
+          handStyle: 'normal', handColor: '#0284c7', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'dot', mouthStyle: 'smile', headItem: 'frill', headItemColor: '#0284c7'
+        }),
+        makePreset('ani_atun', 'Atún', 'Velocista plateado de altamar.', {
+          archetype: 'base', bodyColor: '#0284c7', trimColor: '#cbd5e1', visorColor: '#e0f2fe',
+          handStyle: 'normal', handColor: '#cbd5e1', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'oval', mouthStyle: 'serious', headItem: 'spikes', headItemColor: '#facc15'
+        })
+      ]
+    },
+    {
+      id: 'insectos_otros',
+      label: '🦋 Insectos y Otros',
+      items: [
+        makePreset('ani_mariposa', 'Mariposa', 'Alas de color y vuelo suave.', {
+          archetype: 'base', bodyColor: '#ec4899', trimColor: '#facc15', visorColor: '#fce7f3',
+          handStyle: 'normal', handColor: '#ec4899', footStyle: 'boots', footColor: '#9333ea',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'antenna', headItemColor: '#facc15'
+        }),
+        makePreset('ani_abeja', 'Abeja', 'Trabajadora dorada de la colmena.', {
+          archetype: 'base', bodyColor: '#facc15', trimColor: '#0f172a', visorColor: '#fef9c3',
+          handStyle: 'normal', handColor: '#0f172a', footStyle: 'boots', footColor: '#0f172a',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'antenna', headItemColor: '#0f172a'
+        }),
+        makePreset('ani_hormiga', 'Hormiga', 'Pequeña en tamaño, gigante en equipo.', {
+          archetype: 'base', bodyColor: '#ef4444', trimColor: '#0f172a', visorColor: '#fecaca',
+          handStyle: 'claws', handColor: '#0f172a', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'dot', mouthStyle: 'serious', headItem: 'antenna', headItemColor: '#ef4444'
+        }),
+        makePreset('ani_arana', 'Araña', 'Tejedora estratégica de redes.', {
+          archetype: 'base', bodyColor: '#0f172a', trimColor: '#ef4444', visorColor: '#cbd5e1',
+          handStyle: 'claws', handColor: '#0f172a', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#ef4444', mouthStyle: 'roar', headItem: 'spikes', headItemColor: '#ef4444'
+        }),
+        makePreset('ani_pulpo', 'Pulpo', 'Mente brillante de los fondos marinos.', {
+          archetype: 'base', bodyColor: '#9333ea', trimColor: '#ec4899', visorColor: '#f3e8ff',
+          handStyle: 'normal', handColor: '#9333ea', footStyle: 'claws', footColor: '#ec4899',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'dome', headItemColor: '#9333ea'
+        }),
+        makePreset('ani_cangrejo', 'Cangrejo', 'Guerrero de pinzas rojas.', {
+          archetype: 'base', bodyColor: '#ef4444', trimColor: '#f97316', visorColor: '#fecaca',
+          handStyle: 'block', handColor: '#ef4444', footStyle: 'claws', footColor: '#f97316',
+          eyeStyle: 'dot', mouthStyle: 'roar', headItem: 'antenna', headItemColor: '#ef4444'
+        }),
+        makePreset('ani_caracol', 'Caracol', 'Paso firme y casa a cuestas.', {
+          archetype: 'base', bodyColor: '#facc15', trimColor: '#92400e', visorColor: '#fef9c3',
+          handStyle: 'normal', handColor: '#facc15', footStyle: 'stomp', footColor: '#92400e',
+          eyeStyle: 'kawaii', mouthStyle: 'smile', headItem: 'antenna', headItemColor: '#92400e'
+        }),
+        makePreset('ani_escorpion', 'Escorpión', 'Acorazado del desierto.', {
+          archetype: 'base', bodyColor: '#0f172a', trimColor: '#facc15', visorColor: '#cbd5e1',
+          handStyle: 'claws', handColor: '#facc15', footStyle: 'claws', footColor: '#0f172a',
+          eyeStyle: 'fierce', eyeColor: '#facc15', mouthStyle: 'serious', headItem: 'horns', headItemColor: '#facc15'
+        })
+      ]
     }
   ];
 
@@ -558,7 +795,11 @@
     'dino_trex',
     'dino_tricera',
     'dino_galli',
-    'tv_mago'
+    'tv_mago',
+    'ani_perro',
+    'ani_gato',
+    'ani_carpincho',
+    'ani_pinguino'
   ]);
 
   const ALL_AVATAR_PRESETS = [];
