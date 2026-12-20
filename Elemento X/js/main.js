@@ -99,7 +99,6 @@
 
     const btnAdvForge = document.getElementById('btn-adv-forge');
     const btnAdvMissions = document.getElementById('btn-adv-missions');
-    const btnAdvClasses = document.getElementById('btn-adv-classes');
     const btnAdvCity = document.getElementById('btn-adv-city');
     const btnAdvMenu = document.getElementById('btn-adv-menu');
 
@@ -113,10 +112,6 @@
     const overlayAdvMissions = document.getElementById('overlay-adv-missions');
     const btnAdvMissionsClose = document.getElementById('btn-adv-missions-close');
     const advMissionsList = document.getElementById('adv-missions-list');
-
-    const overlayAdvClasses = document.getElementById('overlay-adv-classes');
-    const btnAdvClassesClose = document.getElementById('btn-adv-classes-close');
-    const advClassesGrid = document.getElementById('adv-classes-grid');
 
     const hudRoundName = document.getElementById('hud-round-name');
     const hudLevel = document.getElementById('hud-level');
@@ -294,14 +289,21 @@
         const rankLabel = idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : String(idx + 1);
         const crownCell = entry.wonCrown ? '👑' : '—';
 
-        tr.innerHTML = `
-          <td>${rankLabel}</td>
-          <td class="rec-name">${entry.name}</td>
-          <td>${crownCell}</td>
-          <td>Nv. ${entry.level}</td>
-          <td>${entry.accuracy}%</td>
-          <td class="col-score rec-score">${entry.score}</td>
-        `;
+        const tdRank = document.createElement('td');
+        tdRank.textContent = rankLabel;
+        const tdName = document.createElement('td');
+        tdName.className = 'rec-name';
+        tdName.textContent = entry.name;
+        const tdCrown = document.createElement('td');
+        tdCrown.textContent = crownCell;
+        const tdLevel = document.createElement('td');
+        tdLevel.textContent = `Nv. ${entry.level}`;
+        const tdAcc = document.createElement('td');
+        tdAcc.textContent = `${entry.accuracy}%`;
+        const tdScore = document.createElement('td');
+        tdScore.className = 'col-score rec-score';
+        tdScore.textContent = String(entry.score);
+        tr.append(tdRank, tdName, tdCrown, tdLevel, tdAcc, tdScore);
         recordsTbody.appendChild(tr);
       });
     }
@@ -363,6 +365,34 @@
     }
 
     function closeTutorial(runCallback = true) {
+      // Allow Enter to confirm active modal/overlay primary actions (while respecting Tab focus on buttons)
+      if (e.code === 'Enter') {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'BUTTON' || activeTag === 'INPUT' || activeTag === 'A') {
+          return; // Let native Enter trigger the focused element cleanly
+        }
+        if (!overlayRoundEnd.classList.contains('hidden')) {
+          e.preventDefault();
+          btnNextRound.click();
+          return;
+        }
+        if (tutorialOpen) {
+          e.preventDefault();
+          btnTutNext.click();
+          return;
+        }
+        if (!overlayAdvForge.classList.contains('hidden')) {
+          e.preventDefault();
+          closeAdvForge();
+          return;
+        }
+        if (!overlayAdvMissions.classList.contains('hidden')) {
+          e.preventDefault();
+          closeAdvMissions();
+          return;
+        }
+      }
+
       if (!tutorialOpen) return;
       tutorialOpen = false;
       setSkipAutoTutorial(chkTutDontShow.checked);
@@ -480,6 +510,34 @@
           audio.playCountdown(1);
           arcadeActiveSlot = Math.min(4, arcadeActiveSlot + 1);
           renderArcadeSlots();
+          return;
+        }
+      }
+
+      // Allow Enter to confirm active modal/overlay primary actions (while respecting Tab focus on buttons)
+      if (e.code === 'Enter') {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'BUTTON' || activeTag === 'INPUT' || activeTag === 'A') {
+          return; // Let native Enter trigger the focused element cleanly
+        }
+        if (!overlayRoundEnd.classList.contains('hidden')) {
+          e.preventDefault();
+          btnNextRound.click();
+          return;
+        }
+        if (tutorialOpen) {
+          e.preventDefault();
+          btnTutNext.click();
+          return;
+        }
+        if (!overlayAdvForge.classList.contains('hidden')) {
+          e.preventDefault();
+          closeAdvForge();
+          return;
+        }
+        if (!overlayAdvMissions.classList.contains('hidden')) {
+          e.preventDefault();
+          closeAdvMissions();
           return;
         }
       }
@@ -822,13 +880,12 @@
 
     function syncAdventureHUD(zoneOverride = null) {
       const d = adventureStore.data;
-      const cls = adventureStore.getClassInfo();
       const maxHp = adventureStore.getMaxHp();
       const zone = zoneOverride || (adventureWorld ? adventureWorld.getCurrentZone() : EX.ADVENTURE_ZONES.ciudad);
 
       advZoneName.textContent = zone.name.toUpperCase();
       advZoneSub.textContent = zone.subtitle;
-      advClassPill.textContent = `${cls.icon} ${cls.name} · Nv. ${d.level} (${d.xp}/${adventureStore.getXpForNextLevel()} XP)`;
+      advClassPill.textContent = `⭐ Nv. ${d.level} (${d.xp}/${adventureStore.getXpForNextLevel()} XP) · ${d.ownedCosmetics.length}/${EX.FORGE_COSMETICS.length} objetos`;
 
       advHpText.textContent = `${d.hp}/${maxHp}`;
       advHpFill.style.width = `${Math.max(0, Math.min(100, (d.hp / maxHp) * 100))}%`;
@@ -929,6 +986,7 @@
         const equipped = adventureStore.data.equipped[item.slot] === item.id;
         const canAfford = adventureStore.canAfford(item.costGold, item.costGems);
 
+        const slotNames = { weapon: 'ARMA', hat: 'CASCO', cape: 'CAPA', aura: 'AURA' };
         const gemParts = Object.entries(item.costGems).map(([op, qty]) => `${qty} (${op})`);
         const costLabel = `💰 ${item.costGold}${gemParts.length ? ' + ' + gemParts.join(' · ') : ''}`;
         const btnLabel = equipped ? '✓ Equipado (Quitar)' : owned ? 'Equipar' : 'Forjar';
@@ -939,12 +997,12 @@
           <div class="shop-item-top">
             <span class="shop-icon">${item.icon}</span>
             <div>
-              <strong>${item.name}</strong>
+              <strong>${item.name} <small style="color:#94a3b8;font-weight:700">[${slotNames[item.slot] || item.slot}]</small></strong>
               <small>${item.desc}</small>
             </div>
           </div>
           <div class="shop-buy-row">
-            <span class="shop-cost">${owned ? '✓ En tu colección' : costLabel}</span>
+            <span class="shop-cost">${owned ? '✓ En tu inventario' : costLabel}</span>
             <button class="btn-buy" type="button" ${!owned && !canAfford ? 'disabled' : ''}>${btnLabel}</button>
           </div>
         `;
@@ -1000,42 +1058,6 @@
       });
     }
 
-    function openAdvClasses() {
-      adventureWorld.paused = true;
-      renderAdvClasses();
-      overlayAdvClasses.classList.remove('hidden');
-    }
-
-    function closeAdvClasses() {
-      overlayAdvClasses.classList.add('hidden');
-      adventureWorld.paused = false;
-    }
-
-    function renderAdvClasses() {
-      advClassesGrid.innerHTML = '';
-      Object.values(EX.HERO_CLASSES).forEach((cls) => {
-        const isCurrent = adventureStore.data.heroClass === cls.id;
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = `class-card ${isCurrent ? 'active' : ''}`.trim();
-        card.innerHTML = `
-          <span class="class-card-icon">${cls.icon}</span>
-          <strong>${cls.name} ${isCurrent ? '✓' : ''}</strong>
-          <p>${cls.desc}</p>
-          <small style="color:${cls.color}">HP base: ${cls.baseHp} · Suerte d20: +${cls.d20Bonus}</small>
-        `;
-        card.addEventListener('click', () => {
-          adventureStore.setHeroClass(cls.id);
-          audio.unlock();
-          audio.playCorrect();
-          syncAdventureHUD();
-          renderAdvClasses();
-          showAdvToast(`⚔️ Cambiaste a ${cls.name}`, cls.color);
-        });
-        advClassesGrid.appendChild(card);
-      });
-    }
-
     adventureWorld = new EX.AdventureWorld(adventureCanvas, adventureStore, {
       onZoneChange: (zone) => {
         syncAdventureHUD(zone);
@@ -1073,12 +1095,24 @@
           showAdvToast(`🎯 ¡Misión cumplida: ${m.title}! +${m.rewardGold}💰 +${m.rewardGems}(${m.rewardGemOp})`, '#34d399', 2900);
         }
       },
+      onD20Tick: (tickCount) => {
+        audio.unlock();
+        if (audio.playD20Tick) audio.playD20Tick(tickCount % 6);
+      },
       onD20Settled: (d) => {
-        if (d.tier.key === 'legendary') {
-          audio.playCrown();
-          showAdvToast(`🌟 ¡20 NATURAL LEGENDARIO! 💰 +${d.goldGain} · 💎 +${d.gemGain} (+1 de cada gema)`, '#facc15', 3200);
+        audio.unlock();
+        if (d.isFumble) {
+          if (audio.playD20Fail) audio.playD20Fail();
+          showAdvToast(`💥 ¡PIFIA NATURAL (1)! El dado rodó mal... +${d.goldGain}💰`, '#ef4444', 2800);
+        } else if (d.tier.key === 'legendary') {
+          if (audio.playD20Legend) audio.playD20Legend();
+          else audio.playCrown();
+          showAdvToast(`🌟 ¡20 NATURAL LEGENDARIO! 💰 +${d.goldGain} · 💎 +${d.gemGain} (+1 de cada gema)`, '#facc15', 3400);
         } else if (d.tier.key === 'epic') {
-          audio.playQualified();
+          if (audio.playD20Rare) audio.playD20Rare(true);
+          else audio.playQualified();
+        } else if (d.tier.key === 'rare') {
+          if (audio.playD20Rare) audio.playD20Rare(false);
         }
       },
       onRespawnCity: () => {
@@ -1086,8 +1120,7 @@
         showAdvToast('🏥 Reapareciste en Ciudad de Nexus con HP completo (sin perder objetos)', '#38bdf8', 2900);
       },
       onOpenForge: openAdvForge,
-      onOpenMissions: openAdvMissions,
-      onOpenClasses: openAdvClasses
+      onOpenMissions: openAdvMissions
     });
 
     function openAdventureMode() {
@@ -1120,18 +1153,14 @@
     });
     btnAdvMissions.addEventListener('click', openAdvMissions);
     btnAdvMissionsClose.addEventListener('click', closeAdvMissions);
-    btnAdvClasses.addEventListener('click', openAdvClasses);
-    btnAdvClassesClose.addEventListener('click', closeAdvClasses);
     btnAdvCity.addEventListener('click', () => {
       closeAdvForge();
       closeAdvMissions();
-      closeAdvClasses();
       adventureWorld.enterZone('ciudad');
     });
     btnAdvMenu.addEventListener('click', () => {
       closeAdvForge();
       closeAdvMissions();
-      closeAdvClasses();
       showScreen(screenMenu);
     });
 
@@ -1385,9 +1414,13 @@
       btnEndSecondary.classList.add('hidden');
       endScoreBonus.classList.add('hidden');
 
+      const endCard = overlayRoundEnd.querySelector('.end-card');
+      if (endCard) endCard.classList.remove('practice-achievement');
+
       if (outcome.isPractice) {
         btnEndSecondary.classList.remove('hidden');
         if (outcome.qualified) {
+          if (endCard) endCard.classList.add('practice-achievement');
           const res = practiceCatalog.recordCompletion(
             outcome.panelId,
             outcome.timeLeft,
@@ -1404,10 +1437,11 @@
           }
           const stars = '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars);
           endBadge.classList.add('crown');
-          endBadge.textContent = `¡PANEL SUPERADO! ${stars}`;
+          endBadge.textContent = `🏆 ¡LOGRO DESBLOQUEADO! ${stars}`;
+          const nextPanel = outcome.nextPanelId ? practiceCatalog.getPanel(outcome.nextPanelId) : null;
           const hasNext = outcome.nextPanelId && practiceCatalog.isUnlocked(outcome.nextPanelId);
-          endTitle.textContent = hasNext
-            ? '¡NUEVO PANEL DESBLOQUEADO!'
+          endTitle.textContent = hasNext && nextPanel
+            ? `¡SUPERADO! SIGUE: ${nextPanel.title.toUpperCase()}`
             : '¡PRÁCTICA COMPLETADA!';
           btnNextRound.textContent = hasNext ? 'SIGUIENTE PANEL →' : 'REPETIR PANEL';
         } else {

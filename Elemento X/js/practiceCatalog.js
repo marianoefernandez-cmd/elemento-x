@@ -134,7 +134,7 @@
 
     // ---- SUMA (+) up to 100 ----
     const addSpecs = [
-      { id: 'add_1', title: 'Nivel 1 · Hasta 20', desc: 'Sumas sin llevada hasta 20', tier: 1, count: 6, timeLimit: 55, obstacleTier: 1, requires: [] },
+      { id: 'add_1', title: 'Nivel 1 · Hasta 20', desc: 'Sumas sin llevada hasta 20 (sin obstáculos)', tier: 1, count: 6, timeLimit: 55, obstacleTier: 0, requires: [] },
       { id: 'add_2', title: 'Nivel 2 · Hasta 30', desc: 'Sumas con llevada hasta 30', tier: 2, count: 7, timeLimit: 65, obstacleTier: 1, requires: ['add_1'] },
       { id: 'add_3', title: 'Nivel 3 · Hasta 50', desc: 'Sumas de dos cifras hasta 50', tier: 3, count: 8, timeLimit: 70, obstacleTier: 2, requires: ['add_2'] },
       { id: 'add_4', title: 'Nivel 4 · Hasta 100', desc: 'Sumas completas hasta 100', tier: 4, count: 8, timeLimit: 75, obstacleTier: 2, requires: ['add_3'] },
@@ -153,7 +153,7 @@
 
     // ---- RESTA (−) up to 100 ----
     const subSpecs = [
-      { id: 'sub_1', title: 'Nivel 1 · Hasta 20', desc: 'Restas sin préstamo hasta 20', tier: 1, count: 6, timeLimit: 55, obstacleTier: 1, requires: [] },
+      { id: 'sub_1', title: 'Nivel 1 · Hasta 20', desc: 'Restas sin préstamo hasta 20 (sin obstáculos)', tier: 1, count: 6, timeLimit: 55, obstacleTier: 0, requires: [] },
       { id: 'sub_2', title: 'Nivel 2 · Hasta 30', desc: 'Restas con préstamo hasta 30', tier: 2, count: 7, timeLimit: 65, obstacleTier: 1, requires: ['sub_1'] },
       { id: 'sub_3', title: 'Nivel 3 · Hasta 50', desc: 'Restas de dos cifras hasta 50', tier: 3, count: 8, timeLimit: 70, obstacleTier: 2, requires: ['sub_2'] },
       { id: 'sub_4', title: 'Nivel 4 · Hasta 100', desc: 'Restas completas hasta 100', tier: 4, count: 8, timeLimit: 75, obstacleTier: 2, requires: ['sub_3'] },
@@ -189,7 +189,7 @@
           desc: opKey === '×' ? `${t}×1 hasta ${t}×10 en orden` : `Cocientes 1 a 10 en orden`,
           count: 10,
           timeLimit: baseTime,
-          obstacleTier: t <= 4 ? 1 : 2,
+          obstacleTier: t <= 3 ? 0 : t <= 7 ? 1 : 2,
           requires: t === 1 ? [] : [`${prefix}_seq_${t - 1}`],
           nextId: t < 10 ? `${prefix}_seq_${t + 1}` : `${prefix}_alt_1`,
           generateOperands: () => buildTableOperands(opKey, t, 'seq', 10)
@@ -209,7 +209,7 @@
           desc: opKey === '×' ? `Tabla del ${t} en orden salteado` : `División por ${t} salteada`,
           count: 10,
           timeLimit: baseTime,
-          obstacleTier: 2,
+          obstacleTier: t <= 5 ? 1 : 2,
           requires: [`${prefix}_seq_${t}`],
           nextId: t < 10 ? `${prefix}_alt_${t + 1}` : `${prefix}_mix_1_5`,
           generateOperands: () => buildTableOperands(opKey, t, 'alt', 10)

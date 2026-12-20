@@ -1387,7 +1387,7 @@ kbd {
 }
 
 .op-equation {
-  font-size: 2.1rem;
+  font-size: clamp(2.45rem, 3.6vw, 3.15rem);
   font-weight: 900;
   line-height: 1.05;
   color: #ffffff;
@@ -2591,4 +2591,51 @@ kbd {
   .ops-breakdown {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* ===== PRE-VALIDATION UX & ACCESSIBILITY ENHANCEMENTS ===== */
+button:focus-visible,
+input:focus-visible,
+[role="tab"]:focus-visible,
+.lvl-btn:focus-visible,
+.panel-card:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.25);
+}
+
+.hud-math-box {
+  padding: 10px 22px;
+}
+
+.callout-equation {
+  font-size: clamp(2.8rem, 5vw, 3.8rem);
+}
+
+.adv-sub {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.end-card.practice-achievement {
+  max-width: 680px;
+  padding: 40px 38px;
+  border: 3px solid #facc15;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 42px rgba(250, 204, 21, 0.28);
+}
+
+.end-card.practice-achievement .end-badge {
+  font-size: 1.25rem;
+  padding: 10px 22px;
+}
+
+.end-card.practice-achievement h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  margin: 14px 0 10px;
+}
+
+.end-card.practice-achievement .end-score-bonus {
+  font-size: 1.15rem;
+  padding: 12px 18px;
 }

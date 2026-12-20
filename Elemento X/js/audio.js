@@ -91,6 +91,26 @@
       const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
       notes.forEach((n, i) => this._tone(n, 0.24, 'triangle', 0.17, i * 0.1));
     }
+
+    playD20Tick(pitchStep = 0) {
+      this._tone(320 + pitchStep * 28, 0.055, 'triangle', 0.08);
+    }
+
+    playD20Fail() {
+      this._tone(200, 0.18, 'sawtooth', 0.12, 0, 110);
+      this._tone(130, 0.28, 'sawtooth', 0.12, 0.14, 75);
+    }
+
+    playD20Rare(isEpic = false) {
+      const notes = isEpic ? [440, 554.37, 659.25, 880] : [392, 493.88, 587.33];
+      notes.forEach((n, i) => this._tone(n, 0.18, 'triangle', 0.14, i * 0.08));
+    }
+
+    playD20Legend() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((n, i) => this._tone(n, 0.28, 'triangle', 0.16, i * 0.075));
+      this._tone(1046.5, 0.45, 'sine', 0.12, 0.36);
+    }
   }
 
   EX.AudioSFX = AudioSFX;

@@ -29,15 +29,15 @@
       npcs: [
         { id: 'forge', name: 'Forja y Tienda', icon: '🔨', x: 235, y: 170, color: '#facc15', action: 'forge' },
         { id: 'fountain', name: 'Fuente (+HP)', icon: '💠', x: WORLD_W / 2, y: WORLD_H / 2, color: '#38bdf8', action: 'heal' },
-        { id: 'missions', name: 'Misiones', icon: '🎯', x: WORLD_W - 235, y: 170, color: '#34d399', action: 'missions' },
-        { id: 'altar', name: 'Clases', icon: '⚔️', x: 235, y: WORLD_H - 155, color: '#c084fc', action: 'classes' }
-      ]
+        { id: 'missions', name: 'Misiones', icon: '🎯', x: WORLD_W - 235, y: 170, color: '#34d399', action: 'missions' }
+      ],
+      obstacles: []
     },
 
     pradera: {
       id: 'pradera',
       name: 'Pradera de la Suma (+)',
-      subtitle: 'Carga cada cristal hasta su meta exacta sin pasarte',
+      subtitle: 'Carga cada cristal hasta su meta exacta antes de que acabe la cuenta regresiva',
       isSafe: false,
       opKey: '+',
       waterBg: '#041218',
@@ -47,13 +47,18 @@
       portals: [
         { to: 'ciudad', label: '🏠 Nexus', color: '#38bdf8', x: WORLD_W / 2, y: WORLD_H - 64, spawnX: WORLD_W / 2, spawnY: 112 }
       ],
-      npcs: []
+      npcs: [],
+      obstacles: [
+        { x: 295, y: 195, w: 62, h: 42, label: '🪨' },
+        { x: 505, y: 265, w: 62, h: 42, label: '🪨' },
+        { x: 395, y: 318, w: 72, h: 30, label: '🪵' }
+      ]
     },
 
     volcan: {
       id: 'volcan',
       name: 'Volcán de la Resta (−)',
-      subtitle: 'Lleva cada roca y guardián exactamente a 0 sin pasarte',
+      subtitle: 'Lleva cada roca y guardián exactamente a 0 antes de que acabe la cuenta regresiva',
       isSafe: false,
       opKey: '-',
       waterBg: '#160705',
@@ -63,13 +68,18 @@
       portals: [
         { to: 'ciudad', label: '🏠 Nexus', color: '#38bdf8', x: WORLD_W / 2, y: 64, spawnX: WORLD_W / 2, spawnY: WORLD_H - 112 }
       ],
-      npcs: []
+      npcs: [],
+      obstacles: [
+        { x: 290, y: 205, w: 58, h: 44, label: '🧱' },
+        { x: 512, y: 205, w: 58, h: 44, label: '🧱' },
+        { x: 385, y: 140, w: 90, h: 28, label: '🪨' }
+      ]
     },
 
     torre: {
       id: 'torre',
       name: 'Torre de la Multiplicación (×)',
-      subtitle: 'Multiplica desde 1 con factores exactos hasta alcanzar el producto',
+      subtitle: 'Multiplica con factores exactos · usa los pilares para trabar a los centinelas',
       isSafe: false,
       opKey: '×',
       waterBg: '#141004',
@@ -79,13 +89,18 @@
       portals: [
         { to: 'ciudad', label: '🏠 Nexus', color: '#38bdf8', x: 76, y: WORLD_H / 2, spawnX: WORLD_W - 124, spawnY: WORLD_H / 2 }
       ],
-      npcs: []
+      npcs: [],
+      obstacles: [
+        { x: 300, y: 165, w: 46, h: 62, label: '🏛️' },
+        { x: 300, y: 280, w: 46, h: 62, label: '🏛️' },
+        { x: 520, y: 215, w: 54, h: 54, label: '🧱' }
+      ]
     },
 
     mazmorra: {
       id: 'mazmorra',
       name: 'Mazmorra de la División (÷)',
-      subtitle: 'Divide sin resto hasta llevar cada espejo y al Dragón X a 1',
+      subtitle: 'Divide sin resto hasta llevar cada espejo y al Dragón X a 1 · usa muros para esquivar',
       isSafe: false,
       opKey: '÷',
       waterBg: '#0d0517',
@@ -95,7 +110,12 @@
       portals: [
         { to: 'ciudad', label: '🏠 Nexus', color: '#38bdf8', x: WORLD_W - 76, y: WORLD_H / 2, spawnX: 124, spawnY: WORLD_H / 2 }
       ],
-      npcs: []
+      npcs: [],
+      obstacles: [
+        { x: 295, y: 215, w: 56, h: 56, label: '🪨' },
+        { x: 520, y: 165, w: 48, h: 64, label: '🧱' },
+        { x: 520, y: 285, w: 48, h: 64, label: '🧱' }
+      ]
     }
   };
 
@@ -133,8 +153,7 @@
       this.time = 0;
       this.portalCooldown = 0;
       this.npcCooldown = 0;
-      this.respawnTimer = 0;
-      this.clericRegenTimer = 0;
+      this.zoneKillCounts = {};
 
       this.selectedToolIdx = 2; // Default to ±10 or ×4 / ÷4
       this.lockedNodeId = null;
@@ -285,7 +304,6 @@
       this.player.clickTarget = null;
       this.portalCooldown = 0.7;
       this.npcCooldown = 0.6;
-      this.respawnTimer = 0;
       this.lockedNodeId = null;
       this.orbs = [];
       this.d20Rolls = [];
@@ -325,14 +343,16 @@
       const isChest = slotIdx === 5;
       const isEnemy = slotIdx === 1 || slotIdx === 2 || (slotIdx === 4 && op === '÷');
       const isBoss = op === '÷' && slotIdx === 4;
+      const slotKey = `${zone.id}_${slotIdx}`;
+      const tierBoost = this.zoneKillCounts[slotKey] || 0;
 
       let emoji = '⛰️';
       let name = 'Roca';
       let color = zone.borderColor;
-      let baseGold = 18;
+      let baseGold = 18 + tierBoost * 4;
       let baseGems = 1;
-      let xp = 18;
-      let atkDmg = isEnemy ? (isBoss ? 18 : 11) : 0;
+      let xp = 18 + tierBoost * 4;
+      let atkDmg = isEnemy ? (isBoss ? 18 : 11) + tierBoost * 4 : 0;
 
       if (op === '-') {
         if (isChest) { emoji = '🎁'; name = 'Cofre Ígneo'; baseGold = 32; baseGems = 2; }
@@ -361,26 +381,30 @@
       let initial = 0;
 
       if (op === '-') {
-        initial = isEnemy || isChest ? randInt(42, 96) : randInt(23, 78);
+        initial = isEnemy || isChest ? randInt(42 + tierBoost * 8, Math.min(140, 96 + tierBoost * 12)) : randInt(23 + tierBoost * 4, Math.min(115, 78 + tierBoost * 10));
         current = initial;
         target = 0;
       } else if (op === '+') {
-        target = isEnemy || isChest ? randInt(42, 94) : randInt(24, 74);
+        target = isEnemy || isChest ? randInt(42 + tierBoost * 8, Math.min(140, 94 + tierBoost * 12)) : randInt(24 + tierBoost * 4, Math.min(115, 74 + tierBoost * 10));
         current = 0;
         initial = 0;
       } else if (op === '×') {
-        target = buildCompositeTarget(isEnemy || isChest ? 3 : 2);
+        target = buildCompositeTarget(isEnemy || isChest || tierBoost >= 2 ? 3 : 2);
         current = 1;
         initial = 1;
       } else {
-        initial = buildCompositeTarget(isBoss ? 3 : isEnemy || isChest ? 3 : 2);
+        initial = buildCompositeTarget(isBoss || isEnemy || isChest || tierBoost >= 2 ? 3 : 2);
         current = initial;
         target = 1;
       }
 
+      const hasCountdown = op === '+' || op === '-';
+      const countdownMax = hasCountdown ? Math.max(11, (isEnemy ? 16 : 20) - tierBoost * 1.2) : 0;
+
       return {
         id: `node_${slotIdx}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
         slotIdx,
+        tierBoost,
         opKey: op,
         name,
         emoji,
@@ -396,7 +420,16 @@
         y,
         homeX: x,
         homeY: y,
-        patrolR: isEnemy ? (isBoss ? 22 : 34) : 0,
+        patrolR: isEnemy ? (isBoss ? 26 : 42) : 0,
+        aggroRadius: isEnemy ? (isBoss ? 230 : 195) : 0,
+        chaseSpeed: isEnemy ? (isBoss ? 86 : 98) + Math.min(48, tierBoost * 8) : 0,
+        aggro: false,
+        attackCooldown: 0,
+        hasCountdown,
+        countdownMax,
+        countdownLeft: countdownMax,
+        countdownActive: false,
+        respawnLeft: 0,
         phase: slotIdx * 1.7,
         radius: isBoss ? 34 : 25,
         current,
@@ -514,6 +547,8 @@
       if (destroyed) {
         this._shatterNodeAndRollD20(node);
       } else if (hitSuccess) {
+        if (node.hasCountdown) node.countdownActive = true;
+        if (node.isEnemy) node.aggro = true;
         node.hitShake = 0.22;
         this._spawnParticles(node.x, node.y, node.color, 10);
         this._addFloating(node.x, node.y - 30, tool.label, '#4ade80');
@@ -542,29 +577,44 @@
 
     _shatterNodeAndRollD20(node) {
       node.alive = false;
+      node.aggro = false;
+      node.respawnLeft = 10.0;
+      const slotKey = `${this.zoneId}_${node.slotIdx}`;
+      this.zoneKillCounts[slotKey] = (this.zoneKillCounts[slotKey] || 0) + 1;
       this.lockedNodeId = null;
-      this.shakeTimer = 0.2;
-      this._spawnParticles(node.x, node.y, node.color, 26);
+      this.shakeTimer = 0.24;
+      this._spawnParticles(node.x, node.y, node.color, 28);
 
-      // Roll the live d20 to consolidate loot rarity (Uso A)!
+      // Roll the live d20 to consolidate loot rarity!
       const roll = this.store.rollD20Loot(node.baseGold, node.opKey, node.baseGems, node.xp);
       this.store.data.totalClearedNodes++;
       const zoneMissions = this.store.recordMissionEvent(`adv_clear_${node.opKey}`, 1);
       roll.completedMissions.push(...zoneMissions);
 
-      // Visual spinning d20 pop right on the canvas where the node shattered!
+      const isFumble = roll.rawRoll === 1;
+      const effectiveTier = isFumble
+        ? { key: 'fumble', label: 'PIFIA NATURAL', color: '#ef4444' }
+        : roll.tier;
+
+      // Prominent central dramatic d20 roll with easing slowdown!
       this.d20Rolls.push({
-        x: node.x,
-        y: node.y - 10,
+        x: WORLD_W / 2,
+        y: WORLD_H / 2 - 12,
+        originX: node.x,
+        originY: node.y,
         displayNum: randInt(1, 20),
-        finalNum: roll.effectiveRoll,
-        tier: roll.tier,
+        finalNum: isFumble ? 1 : roll.effectiveRoll,
+        rawRoll: roll.rawRoll,
+        isFumble,
+        tier: effectiveTier,
         goldGain: roll.goldGain,
         gemGain: roll.gemGain,
         opKey: node.opKey,
         timer: 0,
-        spinDuration: 0.58,
-        totalDuration: 2.1,
+        spinDuration: 1.25,
+        totalDuration: 3.15,
+        nextTickAt: 0.05,
+        tickCount: 0,
         settled: false
       });
 
@@ -639,18 +689,33 @@
         if (ft.life <= 0) this.floatingTexts.splice(i, 1);
       }
 
-      // Update live d20 die rolls
+      // Update live d20 die rolls with easing deceleration!
       for (let i = this.d20Rolls.length - 1; i >= 0; i--) {
         const d = this.d20Rolls[i];
         d.timer += safeDt;
         if (d.timer < d.spinDuration) {
-          if (Math.floor(d.timer * 24) !== Math.floor((d.timer - safeDt) * 24)) {
+          if (d.timer >= d.nextTickAt) {
+            const prog = d.timer / d.spinDuration;
             d.displayNum = randInt(1, 20);
+            d.tickCount++;
+            // Smooth suspense slowdown: fast at start, slower in the final 3-4 ticks
+            const interval = 0.045 + Math.pow(prog, 2.3) * 0.24;
+            d.nextTickAt = d.timer + interval;
+            if (this.callbacks.onD20Tick) this.callbacks.onD20Tick(d.tickCount);
           }
         } else if (!d.settled) {
           d.settled = true;
           d.displayNum = d.finalNum;
-          this._spawnParticles(d.x, d.y, d.tier.color, d.tier.key === 'legendary' ? 32 : 16);
+          if (d.isFumble) {
+            this.shakeTimer = 0.35;
+            this._spawnParticles(d.x, d.y, '#ef4444', 24);
+          } else if (d.tier.key === 'legendary') {
+            this.shakeTimer = 0.42;
+            this._spawnParticles(d.x, d.y, '#facc15', 46);
+            this._spawnParticles(d.x, d.y, '#38bdf8', 22);
+          } else {
+            this._spawnParticles(d.x, d.y, d.tier.color, d.tier.key === 'epic' ? 28 : 16);
+          }
           if (this.callbacks.onD20Settled) this.callbacks.onD20Settled(d);
         }
         if (d.timer >= d.totalDuration) {
@@ -683,16 +748,6 @@
       if (!this.paused) {
         if (this.portalCooldown > 0) this.portalCooldown = Math.max(0, this.portalCooldown - safeDt);
         if (this.npcCooldown > 0) this.npcCooldown = Math.max(0, this.npcCooldown - safeDt);
-
-        // Cleric gentle exploration HP regeneration
-        if (this.store.data.heroClass === 'clerigo' && this.store.data.hp < this.store.getMaxHp()) {
-          this.clericRegenTimer += safeDt;
-          if (this.clericRegenTimer >= 3.0) {
-            this.clericRegenTimer = 0;
-            this.store.data.hp = Math.min(this.store.getMaxHp(), this.store.data.hp + 3);
-            if (this.callbacks.onHudSync) this.callbacks.onHudSync();
-          }
-        }
 
         // Space triggers strike on locked target!
         if (input.jump && !this.getCurrentZone().isSafe) {
@@ -729,37 +784,89 @@
         this.player.x = Math.max(ISLAND_PAD_X + 20, Math.min(WORLD_W - ISLAND_PAD_X - 20, this.player.x + this.player.vx * safeDt));
         this.player.y = Math.max(ISLAND_PAD_Y + 20, Math.min(WORLD_H - ISLAND_PAD_Y - 20, this.player.y + this.player.vy * safeDt));
 
+        // Resolve player collision against solid arena obstacles
+        const zone = this.getCurrentZone();
+        if (zone.obstacles && zone.obstacles.length > 0) {
+          this._resolveObstaclesCollision(this.player, 16, zone.obstacles);
+        }
+
         if (len > 0.15) {
           this.player.facingX = dx;
           this.player.facingY = dy;
           this.player.walkCycle += safeDt * 13;
         }
 
-        // Update nodes (patrol + hit shakes + smooth Forager respawning!)
-        const zone = this.getCurrentZone();
+        // Update nodes: patrol, aggro/chase AI, contact damage (+ NPC heal), countdown (+/-), 10s per-slot respawn!
         if (!zone.isSafe) {
-          let deadSlot = null;
-          for (const n of this.nodes) {
+          for (let i = 0; i < this.nodes.length; i++) {
+            const n = this.nodes[i];
             if (!n.alive) {
-              if (deadSlot === null) deadSlot = n;
+              n.respawnLeft -= safeDt;
+              if (n.respawnLeft <= 0) {
+                this.nodes[i] = this._createNodeForZone(zone, n.homeX, n.homeY, n.slotIdx);
+                this._spawnParticles(n.homeX, n.homeY, zone.borderColor, 16);
+                this._addFloating(n.homeX, n.homeY - 28, `¡Reforzado! Nv.+${this.nodes[i].tierBoost}`, '#facc15');
+              }
               continue;
             }
+
             if (n.hitShake > 0) n.hitShake = Math.max(0, n.hitShake - safeDt);
             if (n.errorFlash > 0) n.errorFlash = Math.max(0, n.errorFlash - safeDt);
-            if (n.patrolR > 0) {
-              n.phase += safeDt * (n.isBoss ? 0.9 : 1.35);
-              n.x = n.homeX + Math.cos(n.phase) * n.patrolR;
-              n.y = n.homeY + Math.sin(n.phase * 0.85) * (n.patrolR * 0.6);
-            }
-          }
+            if (n.attackCooldown > 0) n.attackCooldown = Math.max(0, n.attackCooldown - safeDt);
 
-          if (deadSlot) {
-            this.respawnTimer += safeDt;
-            if (this.respawnTimer >= 3.2) {
-              this.respawnTimer = 0;
-              const idx = this.nodes.indexOf(deadSlot);
-              this.nodes[idx] = this._createNodeForZone(zone, deadSlot.homeX, deadSlot.homeY, deadSlot.slotIdx);
-              this._spawnParticles(deadSlot.homeX, deadSlot.homeY, zone.borderColor, 12);
+            const distToPlayer = Math.hypot(this.player.x - n.x, this.player.y - n.y);
+
+            // Aggro detection & chase
+            if (n.isEnemy) {
+              if (distToPlayer <= n.aggroRadius) {
+                n.aggro = true;
+                if (n.hasCountdown) n.countdownActive = true;
+              } else if (distToPlayer > n.aggroRadius * 1.65) {
+                n.aggro = false;
+              }
+
+              if (n.aggro) {
+                const vx = (this.player.x - n.x) / (distToPlayer || 1);
+                const vy = (this.player.y - n.y) / (distToPlayer || 1);
+                n.x += vx * n.chaseSpeed * safeDt;
+                n.y += vy * n.chaseSpeed * safeDt;
+                n.x = Math.max(ISLAND_PAD_X + n.radius, Math.min(WORLD_W - ISLAND_PAD_X - n.radius, n.x));
+                n.y = Math.max(ISLAND_PAD_Y + n.radius, Math.min(WORLD_H - ISLAND_PAD_Y - n.radius, n.y));
+                if (zone.obstacles && zone.obstacles.length > 0) {
+                  this._resolveObstaclesCollision(n, n.radius, zone.obstacles);
+                }
+
+                // Contact damage + NPC increases its own remaining life/value!
+                if (distToPlayer <= n.radius + 17 && n.attackCooldown <= 0) {
+                  n.attackCooldown = 1.65;
+                  this._applyNpcHitToPlayer(n, vx, vy, '¡Te alcanzó!');
+                }
+              } else if (n.patrolR > 0) {
+                n.phase += safeDt * (n.isBoss ? 0.9 : 1.35);
+                n.x = n.homeX + Math.cos(n.phase) * n.patrolR;
+                n.y = n.homeY + Math.sin(n.phase * 0.85) * (n.patrolR * 0.6);
+                if (zone.obstacles && zone.obstacles.length > 0) {
+                  this._resolveObstaclesCollision(n, n.radius, zone.obstacles);
+                }
+              }
+            }
+
+            // Countdown mechanic for + and - zones once engaged
+            if (n.hasCountdown && n.countdownActive) {
+              n.countdownLeft -= safeDt;
+              if (n.countdownLeft <= 0) {
+                n.countdownLeft = n.countdownMax;
+                n.errorFlash = 0.65;
+                if (n.isEnemy) {
+                  const dxp = (this.player.x - n.x) / (distToPlayer || 1);
+                  const dyp = (this.player.y - n.y) / (distToPlayer || 1);
+                  this._applyNpcHitToPlayer(n, dxp, dyp, '¡Tiempo agotado!');
+                } else {
+                  this._growNodeDifficulty(n);
+                  this._addFloating(n.x, n.y - 34, '¡Tiempo! +vida', '#f97316');
+                  if (this.callbacks.onError) this.callbacks.onError();
+                }
+              }
             }
           }
         }
@@ -768,6 +875,64 @@
       }
 
       this._render(playerSkin);
+    }
+
+    _resolveObstaclesCollision(ent, radius, obstacles) {
+      for (const ob of obstacles) {
+        const closestX = Math.max(ob.x, Math.min(ent.x, ob.x + ob.w));
+        const closestY = Math.max(ob.y, Math.min(ent.y, ob.y + ob.h));
+        const dx = ent.x - closestX;
+        const dy = ent.y - closestY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < radius * radius) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.001) {
+            const push = radius - dist;
+            ent.x += (dx / dist) * push;
+            ent.y += (dy / dist) * push;
+          } else {
+            ent.y = ob.y - radius;
+          }
+        }
+      }
+    }
+
+    _growNodeDifficulty(n) {
+      const bump = Math.min(20, 8 + (n.tierBoost || 0) * 3);
+      if (n.opKey === '-') {
+        n.current += bump;
+        n.initial = Math.max(n.initial, n.current);
+      } else if (n.opKey === '+') {
+        n.target += bump;
+      } else if (n.opKey === '×') {
+        n.current = 1;
+      } else if (n.opKey === '÷') {
+        n.current = Math.min(n.initial, n.current * 2);
+      }
+    }
+
+    _applyNpcHitToPlayer(node, dirX, dirY, reasonText) {
+      const dmg = node.atkDmg || 10;
+      const res = this.store.applyDamage(dmg);
+      this._growNodeDifficulty(node);
+      node.hitShake = 0.25;
+      this.shakeTimer = 0.25;
+
+      // Knock player back slightly so contact feels snappy and escapable
+      this.player.x = Math.max(ISLAND_PAD_X + 20, Math.min(WORLD_W - ISLAND_PAD_X - 20, this.player.x + dirX * 32));
+      this.player.y = Math.max(ISLAND_PAD_Y + 20, Math.min(WORLD_H - ISLAND_PAD_Y - 20, this.player.y + dirY * 32));
+
+      this._spawnParticles(this.player.x, this.player.y, '#ef4444', 12);
+      this._addFloating(this.player.x, this.player.y - 26, `-${res.dmg} HP`, '#fb7185');
+      this._addFloating(node.x, node.y - 36, `${reasonText} +vida`, '#f97316');
+      if (this.callbacks.onError) this.callbacks.onError();
+      if (this.callbacks.onHudSync) this.callbacks.onHudSync();
+
+      if (res.defeated) {
+        this.store.fullRestore();
+        this.enterZone('ciudad', WORLD_W / 2, WORLD_H / 2 + 88);
+        if (this.callbacks.onRespawnCity) this.callbacks.onRespawnCity();
+      }
     }
 
     _checkPortalAndNpcInteractions() {
@@ -870,6 +1035,25 @@
       this._roundRect(ctx, ix, iy, iw, ih, 24);
       ctx.stroke();
 
+      // Solid Obstacles (used to kite/trap pursuing NPCs!)
+      if (zone.obstacles && zone.obstacles.length > 0) {
+        for (const ob of zone.obstacles) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+          this._roundRect(ctx, ob.x + 3, ob.y + 6, ob.w, ob.h, 9);
+          ctx.fill();
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+          ctx.lineWidth = 2;
+          this._roundRect(ctx, ob.x, ob.y, ob.w, ob.h, 9);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '18px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ob.label || '🪨', ob.x + ob.w / 2, ob.y + ob.h / 2 + 1);
+        }
+      }
+
       // Portals & NPCs
       for (const p of zone.portals) this._drawPortal(ctx, p);
       for (const npc of zone.npcs) this._drawNpc(ctx, npc);
@@ -889,9 +1073,12 @@
         ctx.restore();
       }
 
-      // Interactive Forager Resource & Enemy Nodes
+      // Interactive Forager Resource & Enemy Nodes (plus 10s respawn timer ghost)
       for (const node of this.nodes) {
-        if (!node.alive) continue;
+        if (!node.alive) {
+          this._drawRespawnGhost(ctx, node);
+          continue;
+        }
         this._drawNode(ctx, node, locked && locked.id === node.id);
       }
 
@@ -938,6 +1125,27 @@
       ctx.restore();
     }
 
+    _drawRespawnGhost(ctx, node) {
+      ctx.save();
+      ctx.translate(node.homeX, node.homeY);
+      const frac = Math.max(0, Math.min(1, 1 - node.respawnLeft / 10.0));
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = node.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+      ctx.stroke();
+      ctx.font = '800 12px system-ui, sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${Math.ceil(node.respawnLeft)}s`, 0, 1);
+      ctx.restore();
+    }
+
     _drawNode(ctx, node, isLocked) {
       const bob = node.isEnemy ? Math.sin(this.time * 5 + node.phase) * 2.5 : 0;
       const shakeX = node.hitShake > 0 ? Math.sin(this.time * 60) * 4 : 0;
@@ -945,6 +1153,18 @@
 
       ctx.save();
       ctx.translate(node.x + shakeX, node.y + bob);
+
+      // Aggro pulse ring when chasing player
+      if (node.aggro && node.isEnemy) {
+        const pulse = 1 + Math.sin(this.time * 12) * 0.08;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, (r + 8) * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Selection reticle
       if (isLocked) {
@@ -1004,29 +1224,80 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(valueLabel, 0, py + pillH / 2 + 1);
 
+      // Aggro alert icon
+      if (node.aggro && node.isEnemy) {
+        ctx.font = '900 16px system-ui, sans-serif';
+        ctx.fillStyle = '#ef4444';
+        ctx.fillText('!', r + 9, -r - 4);
+      }
+
+      // Countdown bar for + and - nodes when engaged
+      if (node.hasCountdown && node.countdownActive) {
+        const ratio = Math.max(0, Math.min(1, node.countdownLeft / node.countdownMax));
+        const bw = 54;
+        const bh = 6;
+        const by = py - 11;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(-bw / 2, by, bw, bh);
+        ctx.fillStyle = ratio > 0.4 ? '#38bdf8' : ratio > 0.2 ? '#facc15' : '#ef4444';
+        ctx.fillRect(-bw / 2, by, bw * ratio, bh);
+        ctx.font = '800 11px system-ui, sans-serif';
+        ctx.fillStyle = ratio <= 0.25 ? '#f87171' : '#e2e8f0';
+        ctx.fillText(`⏱ ${Math.ceil(node.countdownLeft)}s`, 0, by - 8);
+      }
+
       ctx.restore();
     }
 
     _drawD20Roll(ctx, d) {
-      const lift = Math.min(28, d.timer * 42);
-      const scalePop = d.settled ? 1.15 : 0.95 + Math.sin(d.timer * 24) * 0.08;
-      const alpha = d.timer > d.totalDuration - 0.35 ? Math.max(0, (d.totalDuration - d.timer) / 0.35) : 1;
+      const fadeIn = Math.min(1, d.timer / 0.14);
+      const fadeOut = d.timer > d.totalDuration - 0.4 ? Math.max(0, (d.totalDuration - d.timer) / 0.4) : 1;
+      const alpha = fadeIn * fadeOut;
+
+      // Dramatic pop & bounce on settle (special shake on natural 1 / fumble!)
+      const sinceSettle = d.settled ? Math.max(0, d.timer - d.spinDuration) : 0;
+      const bouncePop = d.settled ? 1 + Math.exp(-sinceSettle * 7) * (d.tier.key === 'legendary' ? 0.42 : 0.26) : 0.96 + Math.sin(d.timer * 20) * 0.05;
+      const fumbleShake = d.settled && d.isFumble && sinceSettle < 0.45 ? Math.sin(sinceSettle * 55) * 10 * (1 - sinceSettle / 0.45) : 0;
+
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      ctx.restore();
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.translate(d.x, d.y - lift);
-      ctx.scale(scalePop, scalePop);
+      ctx.translate(d.x + fumbleShake, d.y);
+      ctx.scale(bouncePop, bouncePop);
 
-      // Draw hexagonal d20 silhouette
-      const r = 22;
+      // Shockwave ring on settle
+      if (d.settled && sinceSettle < 0.65) {
+        const ringR = 54 + sinceSettle * (d.tier.key === 'legendary' ? 190 : 120);
+        ctx.save();
+        ctx.globalAlpha = (1 - sinceSettle / 0.65) * 0.85;
+        ctx.strokeStyle = d.tier.color;
+        ctx.lineWidth = d.tier.key === 'legendary' ? 6 : 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw prominent icosahedron/d20 die with inner facets
+      const r = 56;
       ctx.save();
-      if (!d.settled) ctx.rotate(d.timer * 14);
-      ctx.fillStyle = '#0f172a';
+      const rot = d.settled ? Math.sin(sinceSettle * 3) * 0.06 : d.timer * (11 - Math.min(8, (d.timer / d.spinDuration) * 8));
+      ctx.rotate(rot);
+
+      ctx.shadowColor = d.settled ? d.tier.color : '#facc15';
+      ctx.shadowBlur = d.settled ? (d.tier.key === 'legendary' ? 38 : 24) : 16;
+
+      ctx.fillStyle = d.isFumble && d.settled ? '#450a0a' : '#0f172a';
       ctx.strokeStyle = d.settled ? d.tier.color : '#facc15';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI / 3) * i - Math.PI / 6;
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
         const px = Math.cos(ang) * r;
         const py = Math.sin(ang) * r;
         if (i === 0) ctx.moveTo(px, py);
@@ -1035,22 +1306,63 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      // Inner triangle facets for genuine d20 look
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = d.settled ? d.tier.color : 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const ir = r * 0.58;
+      for (let i = 0; i < 3; i++) {
+        const ang = (Math.PI * 2 / 3) * i - Math.PI / 2;
+        const px = Math.cos(ang) * ir;
+        const py = Math.sin(ang) * ir;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      for (let i = 0; i < 3; i++) {
+        const a1 = (Math.PI * 2 / 3) * i - Math.PI / 2;
+        const a2 = (Math.PI / 3) * (i * 2) - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a1) * ir, Math.sin(a1) * ir);
+        ctx.lineTo(Math.cos(a2) * r, Math.sin(a2) * r);
+        ctx.stroke();
+      }
       ctx.restore();
 
-      ctx.fillStyle = d.settled ? d.tier.color : '#ffffff';
-      ctx.font = '900 15px system-ui, sans-serif';
+      ctx.fillStyle = d.settled ? (d.tier.key === 'legendary' ? '#fef08a' : d.tier.color) : '#ffffff';
+      ctx.font = '900 40px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(d.displayNum), 0, 1);
+      ctx.fillText(String(d.displayNum), 0, 2);
 
-      if (d.settled) {
-        ctx.font = '900 12px system-ui, sans-serif';
-        ctx.strokeStyle = 'rgba(7, 11, 18, 0.95)';
-        ctx.lineWidth = 3.5;
-        const banner = `d20: ${d.tier.label}! +${d.goldGain}💰 +${d.gemGain}${d.opKey}`;
-        ctx.strokeText(banner, 0, -29);
+      // Header / Result Banner
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(2, 6, 23, 0.96)';
+      ctx.lineWidth = 5;
+      if (!d.settled) {
+        ctx.font = '900 18px system-ui, sans-serif';
+        ctx.strokeText('🎲 TIRANDO DADO D20...', 0, -r - 22);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText('🎲 TIRANDO DADO D20...', 0, -r - 22);
+      } else {
+        const title = d.isFumble
+          ? '💥 ¡PIFIA NATURAL (1)!'
+          : d.tier.key === 'legendary'
+            ? '🌟 ¡20 NATURAL LEGENDARIO!'
+            : `🎲 D20: ${d.tier.label}`;
+        ctx.font = '900 22px system-ui, sans-serif';
+        ctx.strokeText(title, 0, -r - 24);
         ctx.fillStyle = d.tier.color;
-        ctx.fillText(banner, 0, -29);
+        ctx.fillText(title, 0, -r - 24);
+
+        const lootTxt = `💰 +${d.goldGain}   💎 +${d.gemGain} (${d.opKey})`;
+        ctx.font = '900 18px system-ui, sans-serif';
+        ctx.strokeText(lootTxt, 0, r + 26);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(lootTxt, 0, r + 26);
       }
 
       ctx.restore();
@@ -1119,7 +1431,6 @@
 
     _drawPlayer(ctx, playerSkin) {
       const p = this.player;
-      const cls = this.store.getClassInfo();
       const speedMag = Math.hypot(p.vx, p.vy);
       const bounce = speedMag > 10 ? Math.abs(Math.sin(p.walkCycle)) * 2.5 : 0;
 
@@ -1129,7 +1440,7 @@
       ctx.ellipse(p.x, p.y + 13, 15, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = cls.color;
+      ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.ellipse(p.x, p.y + 11, 20, 10, 0, 0, Math.PI * 2);
@@ -1155,8 +1466,8 @@
       ctx.fillStyle = '#fde047';
       ctx.strokeStyle = 'rgba(7, 11, 18, 0.92)';
       ctx.lineWidth = 3;
-      ctx.strokeText(`${cls.icon} Nv.${this.store.data.level}`, 0, -30);
-      ctx.fillText(`${cls.icon} Nv.${this.store.data.level}`, 0, -30);
+      ctx.strokeText(`Nv.${this.store.data.level}`, 0, -30);
+      ctx.fillText(`Nv.${this.store.data.level}`, 0, -30);
       ctx.restore();
     }
 

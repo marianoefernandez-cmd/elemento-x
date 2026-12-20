@@ -255,7 +255,7 @@
         let problem;
         if (customOperands && customOperands[i]) {
           const op = customOperands[i];
-          problem = this.math.createCustomProblem(op.a, op.b, op.opKey, config.obstacleTier || 1);
+          problem = this.math.createCustomProblem(op.a, op.b, op.opKey, config.obstacleTier ?? 1);
         } else {
           problem = this.math.generateProblem({ isRecovery });
         }
@@ -275,7 +275,7 @@
           isPractice: Boolean(config.isPractice),
           problem,
           portals: [],
-          obstacles: this._buildObstacles(config.theme, i, startX, config.obstacleTier || 1),
+          obstacles: this._buildObstacles(config.theme, i, startX, config.obstacleTier ?? 1),
           humanEntered: false,
           humanCognitiveTimer: 0,
           humanErrorsHere: 0,
@@ -312,7 +312,7 @@
       const midY = ARENA_HEIGHT / 2;
 
       if (theme === 'practice') {
-        // Snappy, non-competitive timed practice track scaled by panel complexity
+        // Gradual practice track: tier 0 = no hazards (boost only), slower speeds across tiers 1-3
         obstacles.push({
           type: 'boost',
           x: startX + 135,
@@ -320,16 +320,19 @@
           w: 72,
           h: 80
         });
+        if (obstacleTier === 0) {
+          return obstacles;
+        }
         if (obstacleTier === 1) {
           obstacles.push({
             type: 'bumper',
             x: startX + 310,
             y: midY,
             baseY: midY,
-            w: 26,
-            h: 85,
-            amp: 110,
-            speed: 1.15,
+            w: 24,
+            h: 78,
+            amp: 98,
+            speed: 0.72,
             phase: stageIndex * 0.9
           });
         } else if (obstacleTier === 2) {
@@ -338,10 +341,10 @@
               type: 'sweeper',
               cx: startX + 305,
               cy: midY,
-              length: 115,
-              thickness: 16,
+              length: 108,
+              thickness: 15,
               angle: stageIndex * 0.8,
-              speed: (stageIndex % 4 === 0 ? 1 : -1) * 1.45
+              speed: (stageIndex % 4 === 0 ? 1 : -1) * 0.88
             });
           } else {
             obstacles.push({
@@ -349,10 +352,10 @@
               x: startX + 310,
               y: midY,
               baseY: midY,
-              w: 28,
-              h: 105,
-              amp: 125,
-              speed: 1.65,
+              w: 26,
+              h: 95,
+              amp: 112,
+              speed: 0.98,
               phase: stageIndex * 1.2
             });
           }
@@ -361,19 +364,19 @@
             obstacles.push({
               type: 'slime',
               x: startX + 265,
-              y: midY - 75,
-              w: 66,
-              h: 150
+              y: midY - 70,
+              w: 62,
+              h: 140
             });
           } else {
             obstacles.push({
               type: 'sweeper',
               cx: startX + 305,
               cy: midY,
-              length: 130,
-              thickness: 16,
+              length: 120,
+              thickness: 15,
               angle: stageIndex,
-              speed: (stageIndex % 4 === 1 ? 1 : -1) * 1.8
+              speed: (stageIndex % 4 === 1 ? 1 : -1) * 1.12
             });
           }
         }
@@ -598,14 +601,38 @@
           invulnTimer: 0.5,
           walkCycle: Math.random() * 6,
           boostTimer: 0,
-          // Bot personality traits for controllers layer
-          botProfile: {
-            accuracy: 0.66 + Math.random() * 0.24,
-            thinkDelay: 0.8 + Math.random() * 1.4,
-            currentTargetPortalIdx: null,
-            thinkTimer: 0.5 + Math.random() * 1.0,
-            hesitateAngle: Math.random() * Math.PI * 2
-          }
+          // Bot archetypes scaled by current math level (fairer variance for learners)
+          botProfile: (() => {
+            const lvl = this.math && this.math.level ? this.math.level : 1;
+            const archetypes = ['fast_reckless', 'slow_precise', 'balanced'];
+            const archetype = archetypes[i % archetypes.length];
+            const baseRange =
+              lvl <= 1
+                ? { accMin: 0.45, accMax: 0.78, delayMin: 1.15, delayMax: 2.65 }
+                : lvl === 2
+                  ? { accMin: 0.58, accMax: 0.86, delayMin: 0.9, delayMax: 2.15 }
+                  : { accMin: 0.68, accMax: 0.92, delayMin: 0.7, delayMax: 1.75 };
+
+            let accuracy = baseRange.accMin + Math.random() * (baseRange.accMax - baseRange.accMin);
+            let thinkDelay = baseRange.delayMin + Math.random() * (baseRange.delayMax - baseRange.delayMin);
+
+            if (archetype === 'fast_reckless') {
+              accuracy = Math.max(0.35, accuracy - 0.14);
+              thinkDelay *= 0.68;
+            } else if (archetype === 'slow_precise') {
+              accuracy = Math.min(0.95, accuracy + 0.12);
+              thinkDelay *= 1.38;
+            }
+
+            return {
+              archetype,
+              accuracy,
+              thinkDelay,
+              currentTargetPortalIdx: null,
+              thinkTimer: 0.55 + Math.random() * thinkDelay * 0.7,
+              hesitateAngle: Math.random() * Math.PI * 2
+            };
+          })()
         });
       }
 

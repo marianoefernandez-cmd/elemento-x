@@ -642,6 +642,21 @@
           ctx.fill();
         }
         ctx.restore();
+      } else if (cosmetics.aura === 'aura_frost') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -2, 22, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          const ang = time * 2.5 + (Math.PI / 3) * i;
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * 22, -2 + Math.sin(ang) * 22, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       } else if (cosmetics.aura === 'aura_arcane') {
         ctx.save();
         ctx.rotate(time * 2.2);
@@ -664,7 +679,9 @@
             ? { main: '#ea580c', edge: '#fde047' }
             : cosmetics.cape === 'cape_royal'
               ? { main: '#7e22ce', edge: '#facc15' }
-              : { main: '#0284c7', edge: '#7dd3fc' };
+              : cosmetics.cape === 'cape_emerald'
+                ? { main: '#16a34a', edge: '#fde047' }
+                : { main: '#0284c7', edge: '#7dd3fc' };
         ctx.save();
         ctx.fillStyle = capePal.main;
         ctx.strokeStyle = capePal.edge;
@@ -869,6 +886,72 @@
         ctx.fill();
       }
 
+      // 7b. Forged Hats / Helms (new slot)
+      if (cosmetics.hat) {
+        ctx.save();
+        if (cosmetics.hat === 'hat_bandana') {
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-12, -9);
+          ctx.quadraticCurveTo(0, -12, 12, -9);
+          ctx.stroke();
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(-faceDir * 11, -9);
+          ctx.lineTo(-faceDir * 19, -12);
+          ctx.lineTo(-faceDir * 17, -5);
+          ctx.closePath();
+          ctx.fill();
+        } else if (cosmetics.hat === 'hat_wizard') {
+          ctx.fillStyle = '#581c87';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(0, -13, 14, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-8, -13);
+          ctx.lineTo(2, -30);
+          ctx.lineTo(8, -13);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(0, -20, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (cosmetics.hat === 'hat_viking') {
+          ctx.fillStyle = '#64748b';
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(0, -10, 11.5, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Horns
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-9, -15);
+          ctx.quadraticCurveTo(-17, -18, -14, -26);
+          ctx.moveTo(9, -15);
+          ctx.quadraticCurveTo(17, -18, 14, -26);
+          ctx.stroke();
+        } else if (cosmetics.hat === 'hat_halo') {
+          const hover = Math.sin(time * 4.5) * 1.8;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(0, -23 + hover, 10, 3.2, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       // 8. Floating Master Crown (forged aura_crown)
       if (cosmetics.aura === 'aura_crown') {
         const hover = Math.sin(time * 5) * 2;
@@ -915,6 +998,20 @@
           ctx.moveTo(-8, -11);
           ctx.quadraticCurveTo(0, -17, 8, -11);
           ctx.stroke();
+        } else if (cosmetics.weapon === 'hammer_titan') {
+          // Prisma Titan Hammer
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 6);
+          ctx.lineTo(0, -14);
+          ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(-8, -19, 16, 9);
+          ctx.strokeRect(-8, -19, 16, 9);
         } else if (cosmetics.weapon === 'sword_gold') {
           // Radiant Gold X-Blade
           ctx.strokeStyle = '#facc15';

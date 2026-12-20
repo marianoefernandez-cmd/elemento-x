@@ -4,40 +4,10 @@
   const EX = (global.ElementoX = global.ElementoX || {});
   const STORAGE_KEY = 'elementoX_adventure_v2';
 
-  const HERO_CLASSES = {
-    guerrero: {
-      id: 'guerrero',
-      name: 'Guerrero',
-      icon: '⚔️',
-      desc: 'Alta resistencia y golpes fuertes en el mapa.',
-      baseHp: 120,
-      baseMp: 50,
-      d20Bonus: 0,
-      color: '#f97316'
-    },
-    mago: {
-      id: 'mago',
-      name: 'Mago',
-      icon: '🔮',
-      desc: '+1 de suerte en el dado d20 al consolidar botín.',
-      baseHp: 95,
-      baseMp: 90,
-      d20Bonus: 1,
-      color: '#c084fc'
-    },
-    clerigo: {
-      id: 'clerigo',
-      name: 'Clérigo',
-      icon: '✨',
-      desc: 'Regenera HP lentamente al explorar y reduce daño por pasarse.',
-      baseHp: 110,
-      baseMp: 75,
-      d20Bonus: 0,
-      color: '#38bdf8'
-    }
-  };
+  const BASE_MAX_HP = 120;
 
   const FORGE_COSMETICS = [
+    // WEAPONS
     {
       id: 'pick_lava',
       slot: 'weapon',
@@ -46,6 +16,17 @@
       desc: 'Visible en todos los modos · +1 suerte d20 y desbloquea golpe ±25.',
       costGold: 55,
       costGems: { '-': 3 },
+      d20Bonus: 1,
+      unlocksHeavy25: true
+    },
+    {
+      id: 'hammer_titan',
+      slot: 'weapon',
+      name: 'Martillo Prisma',
+      icon: '🔨',
+      desc: 'Martillo elemental pesado · +1 suerte d20 y golpe ±25.',
+      costGold: 85,
+      costGems: { '+': 3, '-': 2 },
       d20Bonus: 1,
       unlocksHeavy25: true
     },
@@ -71,6 +52,48 @@
       d20Bonus: 3,
       unlocksHeavy25: true
     },
+    // HATS / HELMS (NEW SLOT)
+    {
+      id: 'hat_bandana',
+      slot: 'hat',
+      name: 'Bandana Veloz',
+      icon: '🎀',
+      desc: 'Cinta roja de corredor visible en los 3 modos.',
+      costGold: 45,
+      costGems: { '+': 2 },
+      d20Bonus: 0
+    },
+    {
+      id: 'hat_wizard',
+      slot: 'hat',
+      name: 'Sombrero Estelar',
+      icon: '🎩',
+      desc: 'Sombrero puntiagudo con estrella dorada · +1 suerte d20.',
+      costGold: 80,
+      costGems: { '×': 2, '÷': 2 },
+      d20Bonus: 1
+    },
+    {
+      id: 'hat_viking',
+      slot: 'hat',
+      name: 'Casco Elemental',
+      icon: '🪖',
+      desc: 'Yelmo blindado con cuernos brillantes · +1 suerte d20.',
+      costGold: 105,
+      costGems: { '-': 3, '×': 2 },
+      d20Bonus: 1
+    },
+    {
+      id: 'hat_halo',
+      slot: 'hat',
+      name: 'Diadema Solar',
+      icon: '💫',
+      desc: 'Anillo luminoso flotante sobre tu cabeza · +2 suerte d20.',
+      costGold: 145,
+      costGems: { '+': 2, '÷': 3 },
+      d20Bonus: 2
+    },
+    // CAPES
     {
       id: 'cape_cyan',
       slot: 'cape',
@@ -80,6 +103,16 @@
       costGold: 60,
       costGems: { '+': 3 },
       d20Bonus: 0
+    },
+    {
+      id: 'cape_emerald',
+      slot: 'cape',
+      name: 'Capa Bosque',
+      icon: '🍃',
+      desc: 'Capa verde esmeralda ligera con ribete dorado.',
+      costGold: 75,
+      costGems: { '+': 2, '×': 2 },
+      d20Bonus: 1
     },
     {
       id: 'cape_flame',
@@ -101,6 +134,7 @@
       costGems: { '+': 2, '-': 2, '×': 2, '÷': 2 },
       d20Bonus: 1
     },
+    // AURAS
     {
       id: 'aura_spark',
       slot: 'aura',
@@ -110,6 +144,16 @@
       costGold: 75,
       costGems: { '×': 3 },
       d20Bonus: 0
+    },
+    {
+      id: 'aura_frost',
+      slot: 'aura',
+      name: 'Aura Glacial',
+      icon: '❄️',
+      desc: 'Anillo celeste cristalino con destellos orbitales.',
+      costGold: 95,
+      costGems: { '+': 2, '÷': 2 },
+      d20Bonus: 1
     },
     {
       id: 'aura_arcane',
@@ -172,15 +216,14 @@
 
   function createDefaultProfile() {
     return {
-      heroClass: 'guerrero',
       level: 1,
       xp: 0,
       gold: 60,
       gems: { '+': 0, '-': 0, '×': 0, '÷': 0 },
       potionsHp: 2,
-      hp: 120,
+      hp: BASE_MAX_HP,
       ownedCosmetics: [],
-      equipped: { weapon: null, cape: null, aura: null },
+      equipped: { weapon: null, cape: null, aura: null, hat: null },
       missions: createInitialMissions(),
       completedMissionsCount: 0,
       totalClearedNodes: 0
@@ -203,7 +246,7 @@
             ...def,
             ...parsed,
             gems: { '+': 0, '-': 0, '×': 0, '÷': 0, ...(parsed.gems || {}) },
-            equipped: { weapon: null, cape: null, aura: null, ...(parsed.equipped || {}) },
+            equipped: { weapon: null, cape: null, aura: null, hat: null, ...(parsed.equipped || {}) },
             ownedCosmetics: Array.isArray(parsed.ownedCosmetics) ? parsed.ownedCosmetics : [],
             missions:
               Array.isArray(parsed.missions) && parsed.missions.length === 3
@@ -237,13 +280,8 @@
       }
     }
 
-    getClassInfo() {
-      return HERO_CLASSES[this.data.heroClass] || HERO_CLASSES.guerrero;
-    }
-
     getMaxHp() {
-      const cls = this.getClassInfo();
-      return cls.baseHp + (this.data.level - 1) * 14;
+      return BASE_MAX_HP + (this.data.level - 1) * 14;
     }
 
     getXpForNextLevel() {
@@ -262,8 +300,8 @@
     }
 
     getD20LuckBonus() {
-      let bonus = this.getClassInfo().d20Bonus || 0;
-      ['weapon', 'cape', 'aura'].forEach((slot) => {
+      let bonus = 0;
+      ['weapon', 'cape', 'aura', 'hat'].forEach((slot) => {
         const id = this.data.equipped[slot];
         if (!id) return;
         const item = FORGE_COSMETICS.find((c) => c.id === id);
@@ -280,12 +318,6 @@
     fullRestore() {
       this.data.hp = this.getMaxHp();
       this._save();
-    }
-
-    setHeroClass(classId) {
-      if (!HERO_CLASSES[classId]) return;
-      this.data.heroClass = classId;
-      this.fullRestore();
     }
 
     // Unified d20 Variable Reinforcement Roll across all 3 modes!
@@ -458,8 +490,7 @@
     }
 
     applyDamage(amount) {
-      const mult = this.data.heroClass === 'clerigo' ? 0.75 : 1.0;
-      const dmg = Math.max(4, Math.round(amount * mult));
+      const dmg = Math.max(4, Math.round(amount));
       this.data.hp = Math.max(0, this.data.hp - dmg);
       this._save();
       return { dmg, defeated: this.data.hp <= 0 };
@@ -470,7 +501,6 @@
     }
   }
 
-  EX.HERO_CLASSES = HERO_CLASSES;
   EX.FORGE_COSMETICS = FORGE_COSMETICS;
   EX.SHOP_ITEMS = SHOP_ITEMS;
   EX.AdventureStore = AdventureStore;
