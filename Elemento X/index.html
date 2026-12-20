@@ -2,10 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#020617" />
   <title>Elemento: X — Operaciones en Carrera · Math Arena</title>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/intro.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
 </head>
 <body>
   <!-- CINEMATIC 4-SLIDE INTRO PRESENTATION -->
@@ -686,6 +690,17 @@
     </div>
   </div>
 
+  <!-- FLOATING MULTI-TOUCH CONTROLS (shown only during gameplay on touch/mobile screens) -->
+  <div id="mobile-controls" class="mobile-controls" aria-label="Controles táctiles">
+    <div id="touch-joystick" class="touch-joystick" role="application" aria-label="Joystick de movimiento">
+      <div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+    </div>
+    <button id="touch-jump-btn" class="touch-jump-btn" type="button" aria-label="Saltar o atacar">
+      <span class="touch-jump-icon" aria-hidden="true">⬆</span>
+      <span id="touch-jump-label">SALTAR</span>
+    </button>
+  </div>
+
   <!-- 3-Layer Modular Architecture (classic scripts for file:// + http:// compatibility) -->
   <script defer src="js/mathEngine.js"></script>
   <script defer src="js/practiceCatalog.js"></script>
@@ -695,6 +710,7 @@
   <script defer src="js/gameEngine.js"></script>
   <script defer src="js/adventureEngine.js"></script>
   <script defer src="js/controllers.js"></script>
+  <script defer src="js/mobileControls.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/intro.js"></script>
   <script defer src="js/renderer.js"></script>

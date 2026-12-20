@@ -10,6 +10,8 @@
     const adventureStore = new EX.AdventureStore();
     const engine = new EX.GameEngine(mathEngine);
     const humanCtrl = new EX.HumanController();
+    const mobileControls = EX.MobileControls ? new EX.MobileControls(humanCtrl) : null;
+    if (mobileControls) mobileControls.init();
     const botCtrl = new EX.BotController();
     const audio = new EX.AudioSFX();
     const intro = EX.IntroPresentation ? new EX.IntroPresentation(audio) : null;
