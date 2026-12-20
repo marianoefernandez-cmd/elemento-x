@@ -174,16 +174,67 @@ html, body {
     flex: 0 0 auto;
   }
 
-  /* Game HUD compact */
+  /* Game HUD compact — ensure PUNTOS, TIEMPO, CLASIFICADOS, 🔊 and 🏠 ALL fit cleanly */
   #screen-game .hud {
-    padding: 6px 10px !important;
+    padding: 6px 8px !important;
     gap: 6px !important;
     flex-wrap: wrap;
+  }
+
+  #screen-game .hud-right {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  #screen-game .hud-right .stat-chip {
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+    padding: 4px 6px !important;
+  }
+
+  #screen-game .hud-right .stat-chip small {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.03em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  #screen-game .hud-right .stat-chip strong {
+    font-size: 0.9rem !important;
+  }
+
+  #screen-game .hud-right .btn-icon {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: 0 0 34px !important;
+    padding: 0 !important;
+    font-size: 1rem !important;
+  }
+
+  #screen-game .hud-math-box {
+    width: 100% !important;
+    padding: 6px 10px !important;
+  }
+
+  #screen-game .op-equation {
+    font-size: 1.5rem !important;
   }
 
   #screen-game .op-center-callout {
     top: 10px !important;
     transform: translateX(-50%) scale(0.86) !important;
+  }
+
+  /* Reserve space at bottom of Adventure world so hotbar + joystick NEVER cover the board */
+  #screen-adventure .adv-world-wrap {
+    padding-bottom: calc(182px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #040914;
   }
 
   /* Adventure HUD compact */
@@ -197,15 +248,15 @@ html, body {
     display: none !important;
   }
 
-  /* Place Adventure hotbar cleanly ABOVE the joystick & ATACAR buttons on mobile */
+  /* Place Adventure hotbar cleanly BETWEEN the board and the joystick/ATACAR buttons */
   .adv-hotbar-wrap {
     position: fixed !important;
     left: 50% !important;
-    bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
     transform: translateX(-50%) !important;
     max-width: 96vw !important;
-    padding: 5px 8px !important;
-    border-radius: 14px !important;
+    padding: 4px 7px !important;
+    border-radius: 13px !important;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     z-index: 910;
@@ -216,9 +267,18 @@ html, body {
   }
 
   .hotbar-btn {
-    min-width: 58px !important;
-    padding: 6px 7px !important;
-    font-size: 0.76rem !important;
+    min-width: 54px !important;
+    padding: 5px 8px !important;
+  }
+
+  .hotbar-btn strong {
+    font-size: 1rem !important;
+  }
+
+  .hotbar-btn small,
+  .hotbar-btn span {
+    font-size: 0.62rem !important;
+    line-height: 1.1 !important;
   }
 
   /* Modals fit mobile viewport cleanly */
@@ -271,12 +331,16 @@ html, body {
   }
 
   .adv-hotbar-wrap {
-    bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(114px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  #screen-adventure .adv-world-wrap {
+    padding-bottom: calc(174px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .hotbar-btn {
-    min-width: 54px !important;
-    padding: 5px 6px !important;
+    min-width: 50px !important;
+    padding: 4px 6px !important;
   }
 
   /* Smaller intro controls on phones */
@@ -306,6 +370,10 @@ html, body {
   }
 
   /* In landscape, tuck hotbar cleanly centered BETWEEN joystick and ATACAR button */
+  #screen-adventure .adv-world-wrap {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
   .adv-hotbar-wrap {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
     max-width: calc(100vw - 230px) !important;
