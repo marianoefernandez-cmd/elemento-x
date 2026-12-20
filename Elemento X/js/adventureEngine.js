@@ -27,9 +27,7 @@
         { to: 'mazmorra', label: '÷ Mazmorra', color: '#c084fc', x: 76, y: WORLD_H / 2, spawnX: WORLD_W - 124, spawnY: WORLD_H / 2 }
       ],
       npcs: [
-        { id: 'forge', name: 'Forja y Tienda', icon: '🔨', x: 235, y: 170, color: '#facc15', action: 'forge' },
-        { id: 'fountain', name: 'Fuente (+HP)', icon: '💠', x: WORLD_W / 2, y: WORLD_H / 2, color: '#38bdf8', action: 'heal' },
-        { id: 'missions', name: 'Misiones', icon: '🎯', x: WORLD_W - 235, y: 170, color: '#34d399', action: 'missions' }
+        { id: 'fountain', name: 'Fuente (+HP)', icon: '💠', x: WORLD_W / 2, y: WORLD_H / 2, color: '#38bdf8', action: 'heal' }
       ],
       obstacles: []
     },
