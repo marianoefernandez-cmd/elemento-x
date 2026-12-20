@@ -180,6 +180,10 @@
     bodyColor: '#f8fafc',
     trimColor: '#cbd5e1',
     visorColor: '#e2e8f0',
+    outlineColor: '#0f172a',
+    outlineWidth: 2.6,
+    patternStyle: 'solid',
+    faceShape: 'circle',
     handStyle: 'normal',
     handColor: '#f8fafc',
     footStyle: 'boots',
@@ -740,6 +744,26 @@
       { id: 'ears', label: 'Orejas' },
       { id: 'spikes', label: 'Púas' },
       { id: 'antenna', label: 'Antena' }
+    ],
+    patternStyle: [
+      { id: 'solid', label: 'Sólido' },
+      { id: 'halves', label: 'Mitad' },
+      { id: 'stripe_v', label: 'Franja |' },
+      { id: 'stripe_h', label: 'Franja —' },
+      { id: 'dots', label: 'Lunares' },
+      { id: 'star', label: 'Estrella' },
+      { id: 'heart', label: 'Corazón' },
+      { id: 'bolt', label: 'Rayo' }
+    ],
+    faceShape: [
+      { id: 'circle', label: 'Circular' },
+      { id: 'oval', label: 'Ovalada' },
+      { id: 'visor', label: 'Visera' }
+    ],
+    outlineWidth: [
+      { id: 1.6, label: 'Fino' },
+      { id: 2.6, label: 'Medio' },
+      { id: 3.8, label: 'Grueso' }
     ]
   };
 

@@ -25,23 +25,59 @@
 
           <div class="skin-picker">
             <div class="studio-head-row">
-              <span class="picker-label">Escoje tu avatar</span>
+              <span class="picker-label">Personaliza tu avatar (silueta frijol)</span>
               <button id="btn-reset-journey" class="btn-reset-journey" type="button" title="Borrar progreso guardado y reiniciar como nuevo ingresante">↺ Reiniciar recorrido</button>
             </div>
-            <div class="avatar-carousel" role="group" aria-label="Selector de avatar">
-              <button id="btn-avatar-prev" class="carousel-arrow" type="button" aria-label="Avatar anterior">◀</button>
-              <div class="carousel-center">
+            <div class="bean-studio" role="group" aria-label="Estudio de personalización de avatar">
+              <div class="studio-preview-col">
                 <div class="carousel-canvas-wrap">
                   <canvas id="avatar-preview-canvas" width="168" height="168" class="avatar-preview-canvas"></canvas>
-                  <span id="avatar-lock-badge" class="avatar-lock-badge hidden">🔒</span>
                 </div>
-                <div class="carousel-meta">
-                  <strong id="avatar-name" class="carousel-name">Avatar Base</strong>
-                  <small id="avatar-gear-summary" class="avatar-gear-summary">1 / 38 · Disponible</small>
-                  <button id="btn-avatar-unlock" class="btn-avatar-unlock hidden" type="button">Desbloquear</button>
+                <div class="studio-preset-row">
+                  <button id="btn-avatar-prev" class="carousel-arrow-sm" type="button" aria-label="Plantilla anterior">◀</button>
+                  <div class="studio-preset-meta">
+                    <strong id="avatar-name" class="carousel-name">Avatar Base</strong>
+                    <small id="avatar-gear-summary" class="avatar-gear-summary">Plantilla 1 / 38</small>
+                  </div>
+                  <button id="btn-avatar-next" class="carousel-arrow-sm" type="button" aria-label="Siguiente plantilla">▶</button>
+                </div>
+                <button id="btn-avatar-reset" class="btn-reset-avatar" type="button">↺ Restablecer frijol</button>
+              </div>
+
+              <div class="studio-palette-col">
+                <div class="color-target-tabs" role="tablist" aria-label="Zona de color">
+                  <button type="button" class="color-target-btn active" data-target="bodyColor">Cuerpo</button>
+                  <button type="button" class="color-target-btn" data-target="trimColor">Patrón</button>
+                  <button type="button" class="color-target-btn" data-target="visorColor">Rostro</button>
+                  <button type="button" class="color-target-btn" data-target="outlineColor">Contorno</button>
+                  <button type="button" class="color-target-btn" data-target="footColor">Pies</button>
+                </div>
+                <div class="wheel-row">
+                  <canvas id="color-wheel-canvas" width="156" height="156" class="color-wheel-canvas" title="Elige un color de la rueda cromática"></canvas>
+                  <div class="studio-shapes-col">
+                    <label class="studio-select-row">
+                      <span>Forma / Patrón</span>
+                      <select id="sel-pattern-style" aria-label="Forma o patrón del torso"></select>
+                    </label>
+                    <label class="studio-select-row">
+                      <span>Rostro</span>
+                      <select id="sel-face-shape" aria-label="Forma del rostro"></select>
+                    </label>
+                    <label class="studio-select-row">
+                      <span>Contorno</span>
+                      <select id="sel-outline-width" aria-label="Grosor del contorno"></select>
+                    </label>
+                    <label class="studio-select-row">
+                      <span>Accesorio</span>
+                      <select id="sel-head-item" aria-label="Accesorio superior"></select>
+                    </label>
+                    <label class="studio-select-row">
+                      <span>Gesto / Boca</span>
+                      <select id="sel-mouth-style" aria-label="Gesto o boca"></select>
+                    </label>
+                  </div>
                 </div>
               </div>
-              <button id="btn-avatar-next" class="carousel-arrow" type="button" aria-label="Siguiente avatar">▶</button>
             </div>
           </div>
 

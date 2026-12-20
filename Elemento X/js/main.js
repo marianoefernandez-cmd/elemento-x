@@ -663,54 +663,225 @@
     }
 
     function renderSkinPicker() {
-      if (!skinButtonsWrap || !EX.CHARACTER_SKINS) return;
-      skinButtonsWrap.innerHTML = '';
+      const previewCanvas = document.getElementById('avatar-preview-canvas');
+      const wheelCanvas = document.getElementById('color-wheel-canvas');
+      const nameEl = document.getElementById('avatar-name');
+      const summaryEl = document.getElementById('avatar-gear-summary');
+      const btnPrev = document.getElementById('btn-avatar-prev');
+      const btnNext = document.getElementById('btn-avatar-next');
+      const btnReset = document.getElementById('btn-avatar-reset');
+      const btnResetJourney = document.getElementById('btn-reset-journey');
+      const targetBtns = Array.from(document.querySelectorAll('.color-target-btn'));
+      const selPattern = document.getElementById('sel-pattern-style');
+      const selFace = document.getElementById('sel-face-shape');
+      const selOutline = document.getElementById('sel-outline-width');
+      const selHead = document.getElementById('sel-head-item');
+      const selMouth = document.getElementById('sel-mouth-style');
 
-      EX.CHARACTER_SKINS.forEach((skin) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `skin-btn ${skin.id === selectedSkinId ? 'active' : ''}`.trim();
-        btn.dataset.skin = skin.id;
+      if (!previewCanvas || !EX.AVATAR_PART_OPTIONS) return;
 
-        const prevCanvas = document.createElement('canvas');
-        prevCanvas.className = 'skin-preview-canvas';
-        prevCanvas.width = 100;
-        prevCanvas.height = 104;
-        const pctx = prevCanvas.getContext('2d');
-        pctx.save();
-        pctx.translate(50, 62);
-        pctx.scale(1.55, 1.55);
-        EX.CanvasRenderer.drawCharacterShape(pctx, skin, {
-          walkCycle: 0.5,
-          facingX: 0.7,
+      const presets = EX.ALL_AVATAR_PRESETS || [];
+      let activeColorTarget = 'bodyColor';
+      let currentPresetIdx = 0;
+
+      // Always drive the player with the unified customizable bean silhouette
+      selectedSkinId = 'custom';
+      engine.setPlayerSkin('custom');
+
+      function getCurrentCfg() {
+        return EX.loadCustomAvatar();
+      }
+
+      const foundIdx = presets.findIndex((p) => p.id === getCurrentCfg().presetId);
+      if (foundIdx >= 0) currentPresetIdx = foundIdx;
+
+      function populateSelect(sel, options, selectedVal) {
+        if (!sel || !options) return;
+        sel.innerHTML = '';
+        options.forEach((opt) => {
+          const o = document.createElement('option');
+          o.value = String(opt.id);
+          o.textContent = opt.label;
+          if (String(opt.id) === String(selectedVal)) o.selected = true;
+          sel.appendChild(o);
+        });
+      }
+
+      function drawAvatarPreview() {
+        const ctx = previewCanvas.getContext('2d');
+        const skin = EX.getCustomAvatarSkin();
+        ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+        ctx.save();
+        ctx.translate(previewCanvas.width / 2, previewCanvas.height / 2 + 16);
+        ctx.scale(2.55, 2.55);
+        EX.CanvasRenderer.drawCharacterShape(ctx, skin, {
+          walkCycle: 0.4,
+          facingX: 0.35,
           facingY: 0,
           isJumping: false,
-          isHuman: skin.id === selectedSkinId,
+          isHuman: true,
           cosmetics: adventureStore.getEquippedCosmetics(),
           time: 0.6
         });
-        pctx.restore();
+        ctx.restore();
+      }
 
-        const label = document.createElement('span');
-        label.textContent = skin.name;
+      function syncStudioControls() {
+        const cfg = getCurrentCfg();
+        populateSelect(selPattern, EX.AVATAR_PART_OPTIONS.patternStyle, cfg.patternStyle || 'solid');
+        populateSelect(selFace, EX.AVATAR_PART_OPTIONS.faceShape, cfg.faceShape || 'circle');
+        populateSelect(selOutline, EX.AVATAR_PART_OPTIONS.outlineWidth, cfg.outlineWidth || 2.6);
+        populateSelect(selHead, EX.AVATAR_PART_OPTIONS.headItem, cfg.headItem || 'none');
+        populateSelect(selMouth, EX.AVATAR_PART_OPTIONS.mouthStyle, cfg.mouthStyle || 'smile');
 
-        btn.appendChild(prevCanvas);
-        btn.appendChild(label);
-        btn.addEventListener('click', () => {
-          selectedSkinId = skin.id;
-          engine.setPlayerSkin(selectedSkinId);
-          try {
-            localStorage.setItem(PLAYER_SKIN_KEY, selectedSkinId);
-          } catch (_) {
-            // Ignore storage errors
+        if (presets[currentPresetIdx]) {
+          if (nameEl) nameEl.textContent = presets[currentPresetIdx].name;
+          if (summaryEl) summaryEl.textContent = `Plantilla ${currentPresetIdx + 1} / ${presets.length}`;
+        }
+        drawAvatarPreview();
+      }
+
+      function updateCfg(patch) {
+        const next = { ...getCurrentCfg(), ...patch };
+        if (patch.bodyColor && !patch.handColor) next.handColor = patch.bodyColor;
+        EX.saveCustomAvatar(next);
+        selectedSkinId = 'custom';
+        engine.setPlayerSkin('custom');
+        try {
+          localStorage.setItem(PLAYER_SKIN_KEY, 'custom');
+        } catch (_) {
+          // Ignore storage errors
+        }
+        drawAvatarPreview();
+      }
+
+      function drawColorWheel() {
+        if (!wheelCanvas) return;
+        const ctx = wheelCanvas.getContext('2d');
+        const w = wheelCanvas.width;
+        const h = wheelCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(cx, cy) - 2;
+        const rings = 9;
+        const segs = 28;
+        ctx.clearRect(0, 0, w, h);
+
+        for (let rIdx = rings; rIdx >= 1; rIdx--) {
+          const rOuter = (rIdx / rings) * maxR;
+          const rInner = ((rIdx - 1) / rings) * maxR;
+          const light = rIdx === 1 ? 94 : 20 + (rIdx / rings) * 46;
+          const sat = rIdx === 1 ? 0 : 88;
+          for (let s = 0; s < segs; s++) {
+            const a0 = ((s + (rIdx % 2) * 0.5) / segs) * Math.PI * 2;
+            const a1 = ((s + 1 + (rIdx % 2) * 0.5) / segs) * Math.PI * 2;
+            const hue = ((s / segs) * 360) % 360;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOuter, a0, a1);
+            ctx.arc(cx, cy, rInner, a1, a0, true);
+            ctx.closePath();
+            ctx.fillStyle = `hsl(${hue}, ${sat}%, ${light}%)`;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
           }
-          audio.unlock();
-          audio.playCountdown(1);
-          renderSkinPicker();
+        }
+        // Dark crisp center dot for black/charcoal selection
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR * 0.09, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+      }
+
+      function pickWheelColor(evt) {
+        if (!wheelCanvas) return;
+        const rect = wheelCanvas.getBoundingClientRect();
+        const x = (evt.clientX - rect.left) * (wheelCanvas.width / rect.width);
+        const y = (evt.clientY - rect.top) * (wheelCanvas.height / rect.height);
+        const ctx = wheelCanvas.getContext('2d');
+        const px = ctx.getImageData(Math.max(0, Math.min(wheelCanvas.width - 1, Math.round(x))), Math.max(0, Math.min(wheelCanvas.height - 1, Math.round(y))), 1, 1).data;
+        if (px[3] < 20) return;
+        const hex = `#${[px[0], px[1], px[2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+        updateCfg({ [activeColorTarget]: hex });
+      }
+
+      if (!previewCanvas.dataset.studioBound) {
+        previewCanvas.dataset.studioBound = '1';
+        drawColorWheel();
+
+        let draggingWheel = false;
+        if (wheelCanvas) {
+          wheelCanvas.addEventListener('pointerdown', (e) => {
+            draggingWheel = true;
+            audio.unlock();
+            pickWheelColor(e);
+          });
+          window.addEventListener('pointermove', (e) => {
+            if (draggingWheel) pickWheelColor(e);
+          });
+          window.addEventListener('pointerup', () => {
+            draggingWheel = false;
+          });
+        }
+
+        targetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeColorTarget = btn.dataset.target || 'bodyColor';
+            targetBtns.forEach((b) => b.classList.toggle('active', b === btn));
+            audio.unlock();
+            audio.playCountdown(1);
+          });
         });
 
-        skinButtonsWrap.appendChild(btn);
-      });
+        if (selPattern) selPattern.addEventListener('change', () => updateCfg({ patternStyle: selPattern.value }));
+        if (selFace) selFace.addEventListener('change', () => updateCfg({ faceShape: selFace.value }));
+        if (selOutline) selOutline.addEventListener('change', () => updateCfg({ outlineWidth: Number(selOutline.value) }));
+        if (selHead) selHead.addEventListener('change', () => updateCfg({ headItem: selHead.value }));
+        if (selMouth) selMouth.addEventListener('change', () => updateCfg({ mouthStyle: selMouth.value }));
+
+        const applyPreset = (idx) => {
+          if (!presets.length) return;
+          currentPresetIdx = (idx + presets.length) % presets.length;
+          const p = presets[currentPresetIdx];
+          EX.saveCustomAvatar({
+            ...EX.DEFAULT_CUSTOM_AVATAR,
+            ...p,
+            presetId: p.id,
+            archetype: 'base',
+            outlineColor: p.outlineColor || '#0f172a',
+            outlineWidth: p.outlineWidth || 2.6,
+            patternStyle: p.patternStyle || 'solid',
+            faceShape: p.faceShape || 'circle'
+          });
+          audio.unlock();
+          audio.playCountdown(1);
+          syncStudioControls();
+        };
+
+        if (btnPrev) btnPrev.addEventListener('click', () => applyPreset(currentPresetIdx - 1));
+        if (btnNext) btnNext.addEventListener('click', () => applyPreset(currentPresetIdx + 1));
+        if (btnReset) {
+          btnReset.addEventListener('click', () => {
+            EX.resetCustomAvatar();
+            currentPresetIdx = 0;
+            audio.unlock();
+            audio.playCountdown(1);
+            syncStudioControls();
+          });
+        }
+        if (btnResetJourney) {
+          btnResetJourney.addEventListener('click', () => {
+            if (!window.confirm('¿Borrar progreso guardado (récords, práctica, aventura y avatar)?')) return;
+            (EX.RESET_STORAGE_KEYS || []).forEach((k) => {
+              try { localStorage.removeItem(k); } catch (_) {}
+            });
+            window.location.reload();
+          });
+        }
+      }
+
+      syncStudioControls();
     }
 
     selectedSkinId = loadSavedSkinId();

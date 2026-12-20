@@ -755,12 +755,14 @@
       drawFoot(-9 + stride * 0.4, leftLegY);
       drawFoot(2 - stride * 0.4, rightLegY);
 
-      // 3. Animated arms (modular handStyle)
+      // 3. Animated arms (unified bean silhouette with 4 fingers!)
+      const outlineColor = isCustom && skin.outlineColor ? skin.outlineColor : (isHuman ? '#ffffff' : '#0f172a');
+      const outlineWidth = isCustom && skin.outlineWidth ? Number(skin.outlineWidth) : (isHuman ? 2.4 : 2.1);
       const armColor = isCustom ? (skin.handColor || skin.bodyColor) : (skin.archetype === 'parrot' ? skin.trimColor : skin.bodyColor);
       const handStyle = skin.handStyle || 'normal';
       ctx.fillStyle = armColor;
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = Math.max(1.2, outlineWidth * 0.72);
 
       const drawArm = (tx, rot) => {
         ctx.save();
@@ -770,10 +772,20 @@
           ctx.fillRect(-3.6, -2, 7.2, 12);
           ctx.strokeRect(-3.6, -2, 7.2, 12);
         } else {
-          roundRectPath(-3.5, -2, 7, 12, 3.5);
+          roundRectPath(-3.5, -2, 7, 11.5, 3.5);
           ctx.fill();
           ctx.stroke();
-          if (handStyle === 'gloves') {
+          if (handStyle === 'normal') {
+            // 4 short bean fingers at tip
+            ctx.fillStyle = armColor;
+            [-2.4, -0.8, 0.8, 2.4].forEach((fxF, idxF) => {
+              const fyF = idxF === 0 || idxF === 3 ? 9.5 : 10.6;
+              ctx.beginPath();
+              ctx.ellipse(fxF, fyF, 1.05, 1.65, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            });
+          } else if (handStyle === 'gloves') {
             ctx.fillStyle = skin.handColor || '#f8fafc';
             ctx.beginPath();
             ctx.arc(0, 9.5, 4.3, 0, Math.PI * 2);
@@ -788,8 +800,8 @@
             ctx.moveTo(0, 9.5); ctx.lineTo(0, 14.2);
             ctx.moveTo(2, 9); ctx.lineTo(3, 13.5);
             ctx.stroke();
-            ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
-            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = outlineColor;
+            ctx.lineWidth = Math.max(1.2, outlineWidth * 0.72);
           }
         }
         ctx.restore();
@@ -797,12 +809,67 @@
       drawArm(-12, isJumping ? -0.9 : 0.35 + armSwing);
       drawArm(12, isJumping ? 0.9 : -0.35 - armSwing);
 
-      // 4. Bean / Capsule torso
+      // 4. Bean / Capsule torso + clipped basic shape patterns respecting the origin silhouette
       ctx.fillStyle = skin.bodyColor;
-      ctx.strokeStyle = isHuman ? '#ffffff' : '#0f172a';
-      ctx.lineWidth = isHuman ? 2.4 : 2.1;
       roundRectPath(-12.5, -17, 25, 29, 12.5);
       ctx.fill();
+
+      const patternStyle = isCustom && skin.patternStyle ? skin.patternStyle : 'solid';
+      if (patternStyle !== 'solid') {
+        ctx.save();
+        roundRectPath(-12.5, -17, 25, 29, 12.5);
+        ctx.clip();
+        ctx.fillStyle = skin.trimColor || '#facc15';
+        if (patternStyle === 'halves') {
+          ctx.fillRect(-13, 0, 26, 14);
+        } else if (patternStyle === 'stripe_v') {
+          ctx.fillRect(-4, -18, 8, 32);
+        } else if (patternStyle === 'stripe_h') {
+          ctx.fillRect(-14, -4, 28, 7);
+          ctx.fillRect(-14, 5, 28, 4);
+        } else if (patternStyle === 'dots') {
+          [[-6, -12], [6, -11], [-7, 2], [0, 7], [7, 3]].forEach(([dx, dy]) => {
+            ctx.beginPath();
+            ctx.arc(dx, dy, 2.7, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (patternStyle === 'star') {
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const sr = i % 2 === 0 ? 5.6 : 2.5;
+            const sa = (Math.PI / 5) * i - Math.PI / 2;
+            const sx = Math.cos(sa) * sr;
+            const sy = 4.5 + Math.sin(sa) * sr;
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else if (patternStyle === 'heart') {
+          ctx.beginPath();
+          ctx.moveTo(0, 9.5);
+          ctx.bezierCurveTo(-6.5, 4.5, -6, 0.2, 0, 3.2);
+          ctx.bezierCurveTo(6, 0.2, 6.5, 4.5, 0, 9.5);
+          ctx.closePath();
+          ctx.fill();
+        } else if (patternStyle === 'bolt') {
+          ctx.beginPath();
+          ctx.moveTo(1.5, -1);
+          ctx.lineTo(-4, 5);
+          ctx.lineTo(0, 5);
+          ctx.lineTo(-1.5, 10.5);
+          ctx.lineTo(4.5, 3.8);
+          ctx.lineTo(0.4, 3.8);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Draw silhouette outline on top of body + pattern
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = outlineWidth;
+      roundRectPath(-12.5, -17, 25, 29, 12.5);
       ctx.stroke();
 
       // Subtle specular highlight on top-left of capsule
@@ -811,19 +878,22 @@
       ctx.ellipse(-4.5, -11, 5, 3, -0.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // 5. Belt / Waistband with buckle
-      ctx.fillStyle = skin.trimColor;
-      ctx.fillRect(-11.5, 2.5, 23, 4.2);
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(-3, 2, 6, 5.2);
+      // 5. Belt / Waistband with buckle (only on non-patterned solid/classic look)
+      if (!isCustom || patternStyle === 'solid') {
+        ctx.fillStyle = skin.trimColor;
+        ctx.fillRect(-11.5, 2.5, 23, 4.2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-3, 2, 6, 5.2);
+      }
 
       // 6. Faceplate / Visor, Eyes, Mouth & Eye Accessories
       const faceX = fx * 3.6;
       const faceY = -6 + fy * 2.0;
+      const faceShape = isCustom && skin.faceShape ? skin.faceShape : (skin.archetype === 'cyber' ? 'visor' : 'oval');
       const eyeStyle = skin.eyeStyle || (skin.archetype === 'cyber' ? 'cyber' : 'oval');
       const eyeColor = skin.eyeColor || '#0f172a';
 
-      if (eyeStyle === 'cyber' || (!isCustom && skin.archetype === 'cyber')) {
+      if (faceShape === 'visor' || eyeStyle === 'cyber' || (!isCustom && skin.archetype === 'cyber')) {
         ctx.fillStyle = skin.visorColor;
         roundRectPath(faceX - 9.5, faceY - 4.2, 19, 8.5, 4);
         ctx.fill();
@@ -835,9 +905,16 @@
         ctx.fillRect(faceX + 1.8, faceY - 1.5, 4.2, 3);
       } else {
         ctx.fillStyle = skin.visorColor;
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = Math.max(0.8, outlineWidth * 0.45);
         ctx.beginPath();
-        ctx.ellipse(faceX, faceY, 8.6, 5.8, 0, 0, Math.PI * 2);
+        if (faceShape === 'circle') {
+          ctx.arc(faceX, faceY, 7.6, 0, Math.PI * 2);
+        } else {
+          ctx.ellipse(faceX, faceY, 8.6, 5.8, 0, 0, Math.PI * 2);
+        }
         ctx.fill();
+        ctx.stroke();
 
         if (eyeStyle === 'fierce') {
           ctx.fillStyle = eyeColor;

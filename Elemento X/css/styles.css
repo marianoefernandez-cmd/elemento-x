@@ -2995,3 +2995,167 @@ input:focus-visible,
 .btn-avatar-unlock.hidden {
   display: none;
 }
+
+/* ===== BEAN AVATAR CUSTOMIZER STUDIO (COLOR WHEEL + SHAPES + OUTLINE) ===== */
+.bean-studio {
+  display: grid;
+  grid-template-columns: 186px 1fr;
+  gap: 16px;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.studio-preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.carousel-arrow-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  background: rgba(30, 41, 59, 0.9);
+  color: #facc15;
+  font-size: 0.78rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.carousel-arrow-sm:hover {
+  background: rgba(250, 204, 21, 0.18);
+}
+
+.studio-preset-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.studio-preset-meta .carousel-name {
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 108px;
+}
+
+.btn-reset-avatar {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.75);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-reset-avatar:hover {
+  border-color: #facc15;
+  color: #f8fafc;
+}
+
+.studio-palette-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.color-target-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.color-target-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.color-target-btn.active {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+  color: #fef08a;
+  transform: translateY(-1px);
+}
+
+.wheel-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.color-wheel-canvas {
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  cursor: crosshair;
+  flex-shrink: 0;
+}
+
+.studio-shapes-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-width: 150px;
+}
+
+.studio-select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.studio-select-row select {
+  width: 126px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 680px) {
+  .bean-studio {
+    grid-template-columns: 1fr;
+  }
+  .wheel-row {
+    flex-direction: column;
+  }
+  .studio-shapes-col {
+    width: 100%;
+  }
+}
