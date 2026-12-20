@@ -25,15 +25,13 @@
     const lvlButtons = Array.from(document.querySelectorAll('.lvl-btn'));
     const avatarPreviewCanvas = document.getElementById('avatar-preview-canvas');
     const avatarGearSummary = document.getElementById('avatar-gear-summary');
+    const avatarLockBadge = document.getElementById('avatar-lock-badge');
+    const avatarCatPill = document.getElementById('avatar-cat-pill');
+    const avatarNameEl = document.getElementById('avatar-name');
+    const btnAvatarPrev = document.getElementById('btn-avatar-prev');
+    const btnAvatarNext = document.getElementById('btn-avatar-next');
+    const btnAvatarUnlock = document.getElementById('btn-avatar-unlock');
     const btnResetJourney = document.getElementById('btn-reset-journey');
-    const studioTabStyles = document.getElementById('studio-tab-styles');
-    const studioTabParts = document.getElementById('studio-tab-parts');
-    const studioPanelStyles = document.getElementById('studio-panel-styles');
-    const studioPanelParts = document.getElementById('studio-panel-parts');
-    const avatarCatTabs = document.getElementById('avatar-cat-tabs');
-    const avatarPresetGrid = document.getElementById('avatar-preset-grid');
-    const avatarPartTabs = document.getElementById('avatar-part-tabs');
-    const avatarPartEditor = document.getElementById('avatar-part-editor');
     const btnStart = document.getElementById('btn-start');
     const btnPractice = document.getElementById('btn-practice');
     const btnAdventure = document.getElementById('btn-adventure');
@@ -659,200 +657,116 @@
       return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
     }
 
-    // Customizable Avatar Studio (categories + part-by-part editor + live equipped gear)
+    // Simplified Avatar Carousel ("Escoje tu avatar") with left/right browsing & progression unlocks
+    const allPresets = EX.ALL_AVATAR_PRESETS || [];
     let customAvatarCfg = EX.loadCustomAvatar
       ? EX.loadCustomAvatar()
       : { ...(EX.DEFAULT_CUSTOM_AVATAR || {}) };
-    let activeStudioTab = 'styles';
-    let activePresetCatId = 'base';
-    let activePartTabId = 'body';
+    let carouselIdx = Math.max(0, allPresets.findIndex((p) => p.id === customAvatarCfg.presetId));
 
-    const PART_TABS = [
-      { id: 'body', label: 'Cuerpo', colorKey: 'bodyColor', extraColorKey: 'trimColor', extraLabel: 'Detalle / Cinturón', extra2ColorKey: 'visorColor', extra2Label: 'Cara / Visor' },
-      { id: 'hands', label: 'Manos', styleKey: 'handStyle', colorKey: 'handColor' },
-      { id: 'feet', label: 'Pies', styleKey: 'footStyle', colorKey: 'footColor' },
-      { id: 'eyes', label: 'Ojos', styleKey: 'eyeStyle', colorKey: 'eyeColor' },
-      { id: 'mouth', label: 'Boca', styleKey: 'mouthStyle', colorKey: 'mouthColor' },
-      { id: 'eyeItem', label: 'Elem. Ojos', styleKey: 'eyeItem', colorKey: 'eyeItemColor' },
-      { id: 'handItem', label: 'Elem. Manos', styleKey: 'handItem', colorKey: 'handItemColor' },
-      { id: 'headItem', label: 'Cabeza', styleKey: 'headItem', colorKey: 'headItemColor' }
-    ];
-
-    function applyCustomAvatarUpdate(patch) {
-      customAvatarCfg = { ...customAvatarCfg, ...patch };
-      EX.saveCustomAvatar(customAvatarCfg);
-      engine.setPlayerSkin('custom');
-      audio.unlock();
-      audio.playCountdown(1);
-      renderSkinPicker();
+    function formatUnlockReq(u) {
+      if (!u) return 'Disponible';
+      const parts = [];
+      if (u.gold) parts.push(`💰 ${u.gold}`);
+      if (u.gems) {
+        Object.entries(u.gems).forEach(([op, qty]) => parts.push(`💎 ${qty} (${op})`));
+      }
+      if (u.missions) {
+        parts.push(`🎯 ${adventureStore.data.completedMissionsCount}/${u.missions} misiones`);
+      }
+      return parts.join(' · ');
     }
 
-    function drawAvatarStudioPreview() {
-      if (!avatarPreviewCanvas || !EX.CanvasRenderer) return;
-      const pctx = avatarPreviewCanvas.getContext('2d');
-      pctx.clearRect(0, 0, avatarPreviewCanvas.width, avatarPreviewCanvas.height);
-      const skin = EX.getSkinById('custom');
+    function renderSkinPicker() {
+      if (!allPresets.length || !avatarPreviewCanvas || !EX.CanvasRenderer) return;
+      const preset = allPresets[carouselIdx] || allPresets[0];
+      const unlocked = adventureStore.isAvatarUnlocked(preset);
+      const canUnlock = adventureStore.canUnlockAvatar(preset);
       const cosmetics = adventureStore.getEquippedCosmetics();
 
+      // Draw preview of the currently viewed model (locked models appear dimmed with lock badge)
+      const previewSkin = {
+        id: 'custom',
+        name: preset.name,
+        ...preset.cfg,
+        bellyColor: '#f1f5f9',
+        accentColor: preset.cfg.trimColor,
+        bootColor: preset.cfg.footColor
+      };
+
+      const pctx = avatarPreviewCanvas.getContext('2d');
+      pctx.clearRect(0, 0, avatarPreviewCanvas.width, avatarPreviewCanvas.height);
       pctx.save();
+      if (!unlocked) pctx.globalAlpha = 0.42;
       pctx.translate(avatarPreviewCanvas.width / 2, avatarPreviewCanvas.height / 2 + 18);
-      pctx.scale(2.45, 2.45);
-      EX.CanvasRenderer.drawCharacterShape(pctx, skin, {
+      pctx.scale(2.5, 2.5);
+      EX.CanvasRenderer.drawCharacterShape(pctx, previewSkin, {
         walkCycle: 0.45,
         facingX: 0.7,
         facingY: 0,
         isJumping: false,
-        isHuman: true,
+        isHuman: unlocked,
         cosmetics,
         time: 0.65
       });
       pctx.restore();
 
+      if (avatarLockBadge) avatarLockBadge.classList.toggle('hidden', unlocked);
+      if (avatarCatPill) avatarCatPill.textContent = preset.categoryLabel || '';
+      if (avatarNameEl) avatarNameEl.textContent = preset.name;
+
       if (avatarGearSummary) {
-        const equippedCount = Object.values(cosmetics).filter(Boolean).length;
-        avatarGearSummary.textContent =
-          equippedCount > 0
-            ? `${equippedCount} mejora${equippedCount === 1 ? '' : 's'} equipada${equippedCount === 1 ? '' : 's'}`
-            : 'Avatar base · sin mejoras aún';
-      }
-    }
-
-    function buildSwatchRow(labelText, currentVal, onPick) {
-      const row = document.createElement('div');
-      row.className = 'avatar-row';
-      const lbl = document.createElement('span');
-      lbl.className = 'avatar-row-lbl';
-      lbl.textContent = labelText;
-      const wrap = document.createElement('div');
-      wrap.className = 'avatar-swatches';
-      (EX.AVATAR_PALETTE || []).forEach((hex) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `swatch-btn ${currentVal === hex ? 'active' : ''}`.trim();
-        btn.style.background = hex;
-        btn.setAttribute('aria-label', `Color ${hex}`);
-        btn.addEventListener('click', () => onPick(hex));
-        wrap.appendChild(btn);
-      });
-      row.append(lbl, wrap);
-      return row;
-    }
-
-    function renderSkinPicker() {
-      if (!studioPanelStyles || !studioPanelParts) return;
-
-      studioTabStyles.classList.toggle('active', activeStudioTab === 'styles');
-      studioTabParts.classList.toggle('active', activeStudioTab === 'parts');
-      studioPanelStyles.classList.toggle('hidden', activeStudioTab !== 'styles');
-      studioPanelParts.classList.toggle('hidden', activeStudioTab !== 'parts');
-
-      if (activeStudioTab === 'styles') {
-        const cats = EX.AVATAR_PRESET_CATEGORIES || [];
-        avatarCatTabs.innerHTML = '';
-        cats.forEach((cat) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `cat-tab-btn ${activePresetCatId === cat.id ? 'active' : ''}`.trim();
-          b.textContent = cat.label;
-          b.addEventListener('click', () => {
-            activePresetCatId = cat.id;
-            renderSkinPicker();
-          });
-          avatarCatTabs.appendChild(b);
-        });
-
-        const currentCat = cats.find((c) => c.id === activePresetCatId) || cats[0];
-        avatarPresetGrid.innerHTML = '';
-        if (currentCat) {
-          currentCat.items.forEach((preset) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `preset-btn ${customAvatarCfg.presetId === preset.id ? 'active' : ''}`.trim();
-            btn.title = preset.desc || '';
-            const strong = document.createElement('strong');
-            strong.textContent = preset.name;
-            const small = document.createElement('small');
-            small.textContent = preset.desc || '';
-            btn.append(strong, small);
-            btn.addEventListener('click', () => {
-              applyCustomAvatarUpdate({ ...preset.cfg });
-            });
-            avatarPresetGrid.appendChild(btn);
-          });
-        }
-      } else {
-        avatarPartTabs.innerHTML = '';
-        PART_TABS.forEach((pt) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `cat-tab-btn ${activePartTabId === pt.id ? 'active' : ''}`.trim();
-          b.textContent = pt.label;
-          b.addEventListener('click', () => {
-            activePartTabId = pt.id;
-            renderSkinPicker();
-          });
-          avatarPartTabs.appendChild(b);
-        });
-
-        const tab = PART_TABS.find((t) => t.id === activePartTabId) || PART_TABS[0];
-        avatarPartEditor.innerHTML = '';
-
-        if (tab.styleKey && EX.AVATAR_PART_OPTIONS && EX.AVATAR_PART_OPTIONS[tab.styleKey]) {
-          const optRow = document.createElement('div');
-          optRow.className = 'avatar-row';
-          const lbl = document.createElement('span');
-          lbl.className = 'avatar-row-lbl';
-          lbl.textContent = 'Forma';
-          const btns = document.createElement('div');
-          btns.className = 'avatar-arch-btns';
-          EX.AVATAR_PART_OPTIONS[tab.styleKey].forEach((opt) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = `arch-btn ${customAvatarCfg[tab.styleKey] === opt.id ? 'active' : ''}`.trim();
-            b.textContent = opt.label;
-            b.addEventListener('click', () => applyCustomAvatarUpdate({ [tab.styleKey]: opt.id, presetId: 'custom' }));
-            btns.appendChild(b);
-          });
-          optRow.append(lbl, btns);
-          avatarPartEditor.appendChild(optRow);
-        }
-
-        if (tab.colorKey) {
-          avatarPartEditor.appendChild(
-            buildSwatchRow('Color', customAvatarCfg[tab.colorKey], (hex) =>
-              applyCustomAvatarUpdate({ [tab.colorKey]: hex, presetId: 'custom' })
-            )
-          );
-        }
-        if (tab.extraColorKey) {
-          avatarPartEditor.appendChild(
-            buildSwatchRow(tab.extraLabel, customAvatarCfg[tab.extraColorKey], (hex) =>
-              applyCustomAvatarUpdate({ [tab.extraColorKey]: hex, presetId: 'custom' })
-            )
-          );
-        }
-        if (tab.extra2ColorKey) {
-          avatarPartEditor.appendChild(
-            buildSwatchRow(tab.extra2Label, customAvatarCfg[tab.extra2ColorKey], (hex) =>
-              applyCustomAvatarUpdate({ [tab.extra2ColorKey]: hex, presetId: 'custom' })
-            )
-          );
+        const pos = `${carouselIdx + 1} / ${allPresets.length}`;
+        if (unlocked) {
+          const equippedCount = Object.values(cosmetics).filter(Boolean).length;
+          avatarGearSummary.textContent = equippedCount > 0
+            ? `${pos} · ✓ Seleccionado (${equippedCount} mejora${equippedCount === 1 ? '' : 's'})`
+            : `${pos} · ✓ Disponible`;
+        } else {
+          avatarGearSummary.textContent = `${pos} · 🔒 ${formatUnlockReq(preset.unlock)}`;
         }
       }
 
-      drawAvatarStudioPreview();
+      if (btnAvatarUnlock) {
+        if (unlocked) {
+          btnAvatarUnlock.classList.add('hidden');
+        } else {
+          btnAvatarUnlock.classList.remove('hidden');
+          btnAvatarUnlock.disabled = !canUnlock;
+          btnAvatarUnlock.textContent = canUnlock
+            ? `🔓 Desbloquear (${formatUnlockReq(preset.unlock)})`
+            : `🔒 Bloqueado · ${formatUnlockReq(preset.unlock)}`;
+        }
+      }
+
+      // If unlocked, automatically apply it as the player's active avatar
+      if (unlocked) {
+        customAvatarCfg = { ...preset.cfg };
+        EX.saveCustomAvatar(customAvatarCfg);
+        engine.setPlayerSkin('custom');
+      }
     }
 
-    if (studioTabStyles) {
-      studioTabStyles.addEventListener('click', () => {
-        activeStudioTab = 'styles';
-        renderSkinPicker();
-      });
+    function stepCarousel(delta) {
+      if (!allPresets.length) return;
+      carouselIdx = (carouselIdx + delta + allPresets.length) % allPresets.length;
+      audio.unlock();
+      audio.playCountdown(1);
+      renderSkinPicker();
     }
-    if (studioTabParts) {
-      studioTabParts.addEventListener('click', () => {
-        activeStudioTab = 'parts';
-        renderSkinPicker();
+
+    if (btnAvatarPrev) btnAvatarPrev.addEventListener('click', () => stepCarousel(-1));
+    if (btnAvatarNext) btnAvatarNext.addEventListener('click', () => stepCarousel(1));
+    if (btnAvatarUnlock) {
+      btnAvatarUnlock.addEventListener('click', () => {
+        const preset = allPresets[carouselIdx];
+        const res = adventureStore.unlockAvatar(preset);
+        if (res.ok) {
+          audio.unlock();
+          audio.playQualified();
+          syncAdventureHUD();
+          renderSkinPicker();
+        }
       });
     }
     if (btnResetJourney) {

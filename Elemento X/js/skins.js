@@ -550,11 +550,51 @@
     return CHARACTER_SKINS.find((s) => s.id === id) || getCustomAvatarSkin();
   }
 
+  // Unlock rules: free starter models + progressive unlocks via gold, gems, or completed missions
+  const FREE_AVATAR_IDS = new Set([
+    'base_white',
+    'cls_fontanero',
+    'cls_velocista',
+    'dino_trex',
+    'dino_tricera',
+    'dino_galli',
+    'tv_mago'
+  ]);
+
+  const ALL_AVATAR_PRESETS = [];
+  let lockIdx = 0;
+  AVATAR_PRESET_CATEGORIES.forEach((cat) => {
+    cat.items.forEach((item) => {
+      let unlock = null;
+      if (!FREE_AVATAR_IDS.has(item.id)) {
+        const mod = lockIdx % 4;
+        if (mod === 0) {
+          unlock = { gold: 45 + Math.floor(lockIdx / 4) * 15, gems: {}, missions: 0 };
+        } else if (mod === 1) {
+          const ops = ['+', '-', '×', '÷'];
+          const op = ops[Math.floor(lockIdx / 4) % ops.length];
+          unlock = { gold: 35, gems: { [op]: 2 + (lockIdx % 2) }, missions: 0 };
+        } else if (mod === 2) {
+          unlock = { gold: 0, gems: {}, missions: 1 + Math.min(5, Math.floor(lockIdx / 5)) };
+        } else {
+          unlock = { gold: 65, gems: { '+': 1, '-': 1 }, missions: 1 };
+        }
+        lockIdx++;
+      }
+      ALL_AVATAR_PRESETS.push({
+        ...item,
+        categoryLabel: cat.label,
+        unlock
+      });
+    });
+  });
+
   EX.CHARACTER_SKINS = CHARACTER_SKINS;
   EX.BOT_SKIN_POOL = BOT_SKIN_POOL;
   EX.RESET_STORAGE_KEYS = RESET_STORAGE_KEYS;
   EX.AVATAR_PALETTE = AVATAR_PALETTE;
   EX.AVATAR_PRESET_CATEGORIES = AVATAR_PRESET_CATEGORIES;
+  EX.ALL_AVATAR_PRESETS = ALL_AVATAR_PRESETS;
   EX.AVATAR_PART_OPTIONS = AVATAR_PART_OPTIONS;
   EX.DEFAULT_CUSTOM_AVATAR = DEFAULT_CUSTOM_AVATAR;
   EX.loadCustomAvatar = loadCustomAvatar;

@@ -25,28 +25,24 @@
 
           <div class="skin-picker">
             <div class="studio-head-row">
-              <span class="picker-label">Diseña tu avatar (se mejora con tus objetos y efectos en los 3 modos):</span>
+              <span class="picker-label">Escoje tu avatar</span>
               <button id="btn-reset-journey" class="btn-reset-journey" type="button" title="Borrar progreso guardado y reiniciar como nuevo ingresante">↺ Reiniciar recorrido</button>
             </div>
-            <div class="avatar-studio" role="group" aria-label="Creador de avatar">
-              <div class="avatar-preview-box">
-                <canvas id="avatar-preview-canvas" width="164" height="164" class="avatar-preview-canvas"></canvas>
-                <small id="avatar-gear-summary" class="avatar-gear-summary">Avatar Base</small>
-              </div>
-              <div class="avatar-controls">
-                <div class="studio-mode-tabs" role="tablist">
-                  <button id="studio-tab-styles" class="studio-tab active" type="button">🎨 Estilos base</button>
-                  <button id="studio-tab-parts" class="studio-tab" type="button">🧩 Detalles por parte</button>
+            <div class="avatar-carousel" role="group" aria-label="Selector de avatar">
+              <button id="btn-avatar-prev" class="carousel-arrow" type="button" aria-label="Avatar anterior">◀</button>
+              <div class="carousel-center">
+                <div class="carousel-canvas-wrap">
+                  <canvas id="avatar-preview-canvas" width="168" height="168" class="avatar-preview-canvas"></canvas>
+                  <span id="avatar-lock-badge" class="avatar-lock-badge hidden">🔒</span>
                 </div>
-                <div id="studio-panel-styles" class="studio-panel">
-                  <div id="avatar-cat-tabs" class="avatar-cat-tabs"></div>
-                  <div id="avatar-preset-grid" class="avatar-preset-grid"></div>
-                </div>
-                <div id="studio-panel-parts" class="studio-panel hidden">
-                  <div id="avatar-part-tabs" class="avatar-cat-tabs"></div>
-                  <div id="avatar-part-editor" class="avatar-part-editor"></div>
+                <div class="carousel-meta">
+                  <span id="avatar-cat-pill" class="avatar-cat-pill">⚪ Base</span>
+                  <strong id="avatar-name" class="carousel-name">Avatar Base</strong>
+                  <small id="avatar-gear-summary" class="avatar-gear-summary">1 / 38 · Disponible</small>
+                  <button id="btn-avatar-unlock" class="btn-avatar-unlock hidden" type="button">Desbloquear</button>
                 </div>
               </div>
+              <button id="btn-avatar-next" class="carousel-arrow" type="button" aria-label="Siguiente avatar">▶</button>
             </div>
           </div>
 

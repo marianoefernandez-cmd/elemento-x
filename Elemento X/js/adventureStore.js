@@ -223,6 +223,7 @@
       potionsHp: 2,
       hp: BASE_MAX_HP,
       ownedCosmetics: [],
+      ownedAvatars: [],
       equipped: { weapon: null, cape: null, aura: null, hat: null },
       missions: createInitialMissions(),
       completedMissionsCount: 0,
@@ -248,6 +249,7 @@
             gems: { '+': 0, '-': 0, '×': 0, '÷': 0, ...(parsed.gems || {}) },
             equipped: { weapon: null, cape: null, aura: null, hat: null, ...(parsed.equipped || {}) },
             ownedCosmetics: Array.isArray(parsed.ownedCosmetics) ? parsed.ownedCosmetics : [],
+            ownedAvatars: Array.isArray(parsed.ownedAvatars) ? parsed.ownedAvatars : [],
             missions:
               Array.isArray(parsed.missions) && parsed.missions.length === 3
                 ? parsed.missions
@@ -494,6 +496,40 @@
       this.data.hp = Math.max(0, this.data.hp - dmg);
       this._save();
       return { dmg, defeated: this.data.hp <= 0 };
+    }
+
+    isAvatarUnlocked(preset) {
+      if (!preset || !preset.unlock) return true;
+      if (this.data.ownedAvatars.includes(preset.id)) return true;
+      // Mission-only unlocks automatically open once completedMissionsCount reaches requirement
+      const u = preset.unlock;
+      if (!u.gold && (!u.gems || Object.keys(u.gems).length === 0) && u.missions > 0) {
+        return this.data.completedMissionsCount >= u.missions;
+      }
+      return false;
+    }
+
+    canUnlockAvatar(preset) {
+      if (this.isAvatarUnlocked(preset)) return true;
+      const u = preset.unlock;
+      if (u.missions && this.data.completedMissionsCount < u.missions) return false;
+      return this.canAfford(u.gold || 0, u.gems || {});
+    }
+
+    unlockAvatar(preset) {
+      if (!preset || !preset.unlock) return { ok: true };
+      if (this.isAvatarUnlocked(preset)) return { ok: true };
+      if (!this.canUnlockAvatar(preset)) return { ok: false };
+      const u = preset.unlock;
+      if (u.gold) this.data.gold -= u.gold;
+      if (u.gems) {
+        for (const [op, qty] of Object.entries(u.gems)) {
+          this.data.gems[op] = (this.data.gems[op] || 0) - qty;
+        }
+      }
+      this.data.ownedAvatars.push(preset.id);
+      this._save();
+      return { ok: true };
     }
 
     save() {

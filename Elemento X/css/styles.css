@@ -2876,3 +2876,122 @@ input:focus-visible,
   flex-direction: column;
   gap: 8px;
 }
+
+/* ===== SIMPLIFIED AVATAR CAROUSEL ===== */
+.avatar-carousel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  border-radius: 16px;
+  padding: 14px 18px;
+}
+
+.carousel-arrow {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid rgba(250, 204, 21, 0.45);
+  background: rgba(30, 41, 59, 0.9);
+  color: #fde047;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.carousel-arrow:hover {
+  transform: scale(1.08);
+  background: rgba(250, 204, 21, 0.18);
+  border-color: #facc15;
+}
+
+.carousel-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.carousel-canvas-wrap {
+  position: relative;
+  width: 142px;
+  height: 142px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 55%, rgba(56, 189, 248, 0.18), rgba(2, 6, 23, 0.88));
+  border: 2px solid rgba(250, 204, 21, 0.48);
+  border-radius: 16px;
+}
+
+.avatar-lock-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 1.2rem;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(239, 68, 68, 0.6);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-lock-badge.hidden {
+  display: none;
+}
+
+.carousel-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 190px;
+}
+
+.avatar-cat-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.carousel-name {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.btn-avatar-unlock {
+  margin-top: 4px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 2px solid #facc15;
+  background: rgba(250, 204, 21, 0.2);
+  color: #fef08a;
+  font-size: 0.82rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-avatar-unlock:disabled {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.65);
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.btn-avatar-unlock.hidden {
+  display: none;
+}
