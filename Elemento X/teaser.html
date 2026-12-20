@@ -111,29 +111,46 @@
       animation: studioHit 1.6s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
     }
 
-    /* SLIDE 2: Tagline */
+    /* SLIDE 2: Star Wars crawl tagline */
+    #slide-2 {
+      perspective: 420px;
+      overflow: hidden;
+    }
+
+    #slide-2 .crawl-wrap {
+      transform-style: preserve-3d;
+      transform: rotateX(24deg) translateY(38vh);
+      opacity: 0;
+    }
+
+    #slide-2.playing .crawl-wrap {
+      animation: starWarsCrawl 4.75s linear forwards;
+    }
+
+    @keyframes starWarsCrawl {
+      0%   { opacity: 0; transform: rotateX(24deg) translateY(36vh) scale(1.06); }
+      12%  { opacity: 1; }
+      82%  { opacity: 1; }
+      100% { opacity: 0; transform: rotateX(28deg) translateY(-42vh) scale(0.58); }
+    }
+
     #slide-2 .tagline-main {
-      max-width: 960px;
-      font-size: clamp(1.85rem, 4.2vw, 3.6rem);
-      font-weight: 800;
-      line-height: 1.28;
-      letter-spacing: -0.015em;
-      text-shadow: 0 8px 34px rgba(0, 0, 0, 0.85);
+      max-width: 920px;
+      font-size: clamp(2.1rem, 4.8vw, 4.1rem);
+      font-weight: 900;
+      line-height: 1.32;
+      letter-spacing: 0.02em;
+      color: #fde047;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.92), 0 0 24px rgba(250, 204, 21, 0.22);
     }
 
-    #slide-2 .tagline-main .accent {
-      background: linear-gradient(90deg, #38bdf8, #facc15, #c084fc);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    #slide-2 .tagline-sub {
-      margin-top: 2rem;
-      font-size: clamp(0.85rem, 1.4vw, 1.15rem);
-      font-weight: 800;
-      letter-spacing: 0.36em;
-      color: rgba(226, 232, 240, 0.72);
+    #slide-2 .tagline-sign {
+      margin-top: 1.6rem;
+      font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+      font-weight: 900;
+      letter-spacing: 0.28em;
+      color: #e2e8f0;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
     }
 
     /* Placeholder cue label when no video uploaded */
@@ -298,11 +315,13 @@
 
     <!-- FILMINA 2 -->
     <section id="slide-2" class="slide">
-      <p class="tagline-main">
-        No es un juego de matemáticas.<br />
-        <span class="accent">Es una arena donde el conocimiento te equipa para ganar.</span>
-      </p>
-      <div class="tagline-sub">EPISODIOS &nbsp;·&nbsp; PRÁCTICA &nbsp;·&nbsp; AVENTURA</div>
+      <div class="crawl-wrap">
+        <p class="tagline-main">
+          Es una Arena<br />
+          donde el conocimiento te equipa para ganar.
+        </p>
+        <div class="tagline-sign">MF.</div>
+      </div>
     </section>
 
     <div id="clip-cue" class="clip-cue"></div>
@@ -387,16 +406,17 @@
         END: 24.5
       };
 
-      // Floating particles for Slide 2
-      const particles = Array.from({ length: 48 }, (_, i) => ({
+      // Very slow monochrome particles (white, gray, dark) for Slide 2
+      const MONO_COLORS = ['#f8fafc', '#cbd5e1', '#94a3b8', '#64748b', '#334155', '#111827'];
+      const particles = Array.from({ length: 52 }, () => ({
         x: Math.random(),
         y: Math.random(),
-        r: 2 + Math.random() * 4,
-        vy: -0.015 - Math.random() * 0.025,
-        vx: (Math.random() - 0.5) * 0.01,
-        color: ELEM_COLORS[i % 4],
-        sym: ELEM_SYMS[i % 4],
-        alpha: 0.2 + Math.random() * 0.55
+        r: 1.5 + Math.random() * 3.8,
+        vy: -0.004 - Math.random() * 0.007,
+        vx: (Math.random() - 0.5) * 0.003,
+        color: MONO_COLORS[Math.floor(Math.random() * MONO_COLORS.length)],
+        sym: ELEM_SYMS[Math.floor(Math.random() * 4)],
+        alpha: 0.16 + Math.random() * 0.42
       }));
 
       // Neural network nodes converging to center
@@ -472,7 +492,7 @@
       function resetFlags() {
         fired = {};
         slide1.classList.remove('active', 'playing');
-        slide2.classList.remove('active');
+        slide2.classList.remove('active', 'playing');
         slideLogo.classList.remove('active', 'revealed');
         clipEp.classList.remove('visible');
         clipAdv.classList.remove('visible');
@@ -622,12 +642,16 @@
           slide1.classList.remove('active');
         }
 
-        // SLIDE 2: Tagline + Elemental particles
+        // SLIDE 2: Star Wars crawl + very slow monochrome particles
         if (t >= T.S2_START && t < T.S2_END) {
           slide2.classList.add('active');
+          if (playing && !fired.s2) {
+            fired.s2 = true;
+            slide2.classList.add('playing');
+          }
           particles.forEach((p) => {
-            p.x = (p.x + p.vx * dt * 6 + 1) % 1;
-            p.y = (p.y + p.vy * dt * 6 + 1) % 1;
+            p.x = (p.x + p.vx * dt * 3 + 1) % 1;
+            p.y = (p.y + p.vy * dt * 3 + 1) % 1;
             ctx.save();
             ctx.globalAlpha = p.alpha;
             ctx.fillStyle = p.color;
@@ -636,7 +660,7 @@
             ctx.restore();
           });
         } else {
-          slide2.classList.remove('active');
+          slide2.classList.remove('active', 'playing');
         }
 
         // EPISODE FINAL CLIP (8.5 - 13.0)
