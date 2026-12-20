@@ -3,376 +3,515 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Elemento: X — Teaser Grabable (MF Ed-Games)</title>
+  <title>Elemento: X — Teaser de Presentación</title>
   <style>
+    :root {
+      --bg: #050811;
+      --add: #38bdf8;
+      --sub: #ff5722;
+      --mul: #facc15;
+      --div: #c084fc;
+      --text: #f8fafc;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     html, body {
       width: 100%;
       height: 100%;
-      background: #050811;
-      color: #f8fafc;
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      user-select: none;
     }
+
     #stage {
+      position: relative;
       width: 100vw;
       height: 100vh;
-      max-width: calc(100vh * 16 / 9);
-      max-height: calc(100vw * 9 / 16);
-      display: block;
-      background: #050811;
+      background: var(--bg);
+      overflow: hidden;
     }
-    #controls {
-      position: fixed;
-      bottom: 16px;
+
+    canvas#fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    video.clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s linear;
+    }
+
+    video.clip-layer.visible {
+      opacity: 1;
+    }
+
+    /* Overlay text layers */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6vw;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    /* SLIDE 1: MF Ed-Games */
+    #slide-1 .dev-eyebrow {
+      font-size: clamp(0.95rem, 1.8vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      color: rgba(226, 232, 240, 0.72);
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    #slide-1 .dev-title {
+      font-size: clamp(2.8rem, 7.6vw, 6.2rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(120deg, #ffffff 10%, #fde047 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.25));
+      transform-origin: center;
+    }
+
+    @keyframes studioHit {
+      0%   { transform: scale(0.94); opacity: 0; }
+      18%  { transform: scale(1.03); opacity: 1; }
+      24%  { transform: translate(-4px, 2px) scale(1.01); }
+      30%  { transform: translate(4px, -2px) scale(1.0); }
+      36%  { transform: translate(-2px, 1px) scale(1.0); }
+      44%  { transform: translate(0, 0) scale(1.0); }
+      100% { transform: scale(1.0); opacity: 1; }
+    }
+
+    #slide-1.playing .dev-title {
+      animation: studioHit 1.6s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    /* SLIDE 2: Tagline */
+    #slide-2 .tagline-main {
+      max-width: 960px;
+      font-size: clamp(1.85rem, 4.2vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      text-shadow: 0 8px 34px rgba(0, 0, 0, 0.85);
+    }
+
+    #slide-2 .tagline-main .accent {
+      background: linear-gradient(90deg, #38bdf8, #facc15, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    #slide-2 .tagline-sub {
+      margin-top: 2rem;
+      font-size: clamp(0.85rem, 1.4vw, 1.15rem);
+      font-weight: 800;
+      letter-spacing: 0.36em;
+      color: rgba(226, 232, 240, 0.72);
+    }
+
+    /* Placeholder cue label when no video uploaded */
+    .clip-cue {
+      position: absolute;
+      bottom: 8vh;
       left: 50%;
       transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
+      padding: 8px 18px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      backdrop-filter: blur(8px);
-      z-index: 20;
-      transition: opacity 0.25s ease;
-      font-size: 13px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #fde047;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
     }
+
+    .clip-cue.visible { opacity: 1; }
+
+    /* WHITE FLASH */
+    #flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* FINAL LOGO REVEAL */
+    #slide-logo {
+      gap: 1.2rem;
+    }
+
+    #slide-logo .logo-wrap {
+      width: clamp(130px, 20vw, 220px);
+      height: clamp(130px, 20vw, 220px);
+      border-radius: 28px;
+      overflow: hidden;
+      border: 3px solid rgba(250, 204, 21, 0.75);
+      box-shadow: 0 0 65px rgba(250, 204, 21, 0.4), 0 0 110px rgba(56, 189, 248, 0.25);
+      opacity: 0;
+      transform: scale(0.88);
+      transition: opacity 1.6s ease, transform 1.8s cubic-bezier(0.18, 0.9, 0.2, 1);
+    }
+
+    #slide-logo .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #slide-logo .logo-title {
+      font-size: clamp(2.8rem, 7vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 42px rgba(250, 204, 21, 0.45), 0 6px 24px rgba(0, 0, 0, 0.9);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.7s ease 0.25s, transform 1.7s ease 0.25s;
+    }
+
+    #slide-logo .logo-title .x-gold {
+      color: #facc15;
+    }
+
+    #slide-logo .logo-sub {
+      font-size: clamp(0.85rem, 1.5vw, 1.15rem);
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      color: rgba(203, 213, 225, 0.8);
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 1.4s ease 0.75s;
+    }
+
+    #slide-logo.revealed .logo-wrap,
+    #slide-logo.revealed .logo-title,
+    #slide-logo.revealed .logo-sub {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* CONTROLS BAR (hide with H for clean OBS / Win+G recording) */
+    #controls {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 96vw;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      backdrop-filter: blur(10px);
+      font-size: 0.78rem;
+      transition: opacity 0.2s ease;
+    }
+
     #controls.hidden {
       opacity: 0;
       pointer-events: none;
     }
-    .ctrl-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(250, 204, 21, 0.5);
+
+    #controls button,
+    #controls label.file-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
       background: rgba(30, 41, 59, 0.9);
       color: #f8fafc;
+      font-size: 0.76rem;
       font-weight: 700;
-      font-size: 12px;
       cursor: pointer;
     }
-    .ctrl-btn:hover {
-      background: rgba(250, 204, 21, 0.2);
-      color: #fef08a;
+
+    #controls button.primary {
+      background: #facc15;
+      color: #0f172a;
+      border-color: #facc15;
     }
-    .ctrl-time {
+
+    #controls button:hover,
+    #controls label.file-btn:hover {
+      border-color: #facc15;
+    }
+
+    #controls input[type="file"] {
+      display: none;
+    }
+
+    #timer-readout {
       font-variant-numeric: tabular-nums;
-      color: #cbd5e1;
+      color: #94a3b8;
       font-weight: 700;
-      min-width: 82px;
+      min-width: 48px;
       text-align: center;
     }
-    .ctrl-hint {
-      color: #94a3b8;
-      font-size: 11px;
-    }
-    #audio-input { display: none; }
   </style>
 </head>
 <body>
-  <canvas id="stage" width="1920" height="1080"></canvas>
+  <div id="stage">
+    <canvas id="fx"></canvas>
+    <video id="clip-episode" class="clip-layer" muted playsinline></video>
+    <video id="clip-adventure" class="clip-layer" muted playsinline></video>
 
-  <div id="controls">
-    <button id="btn-play" class="ctrl-btn" type="button">▶ Play</button>
-    <button id="btn-restart" class="ctrl-btn" type="button">↺</button>
-    <button id="btn-audio" class="ctrl-btn" type="button">🔊 Cargar audio</button>
-    <button id="btn-fs" class="ctrl-btn" type="button">⛶ Pantalla completa</button>
-    <span id="time-label" class="ctrl-time">00.0 / 23.5s</span>
-    <span class="ctrl-hint">Espacio · R · 1-4 · H ocultar barra</span>
-    <input id="audio-input" type="file" accept="audio/*,video/mp4" />
+    <!-- FILMINA 1 -->
+    <section id="slide-1" class="slide">
+      <div class="dev-eyebrow">DESARROLLADO POR</div>
+      <div class="dev-title">MF Ed-Games</div>
+    </section>
+
+    <!-- FILMINA 2 -->
+    <section id="slide-2" class="slide">
+      <p class="tagline-main">
+        No es un juego de matemáticas.<br />
+        <span class="accent">Es una arena donde el conocimiento te equipa para ganar.</span>
+      </p>
+      <div class="tagline-sub">EPISODIOS &nbsp;·&nbsp; PRÁCTICA &nbsp;·&nbsp; AVENTURA</div>
+    </section>
+
+    <div id="clip-cue" class="clip-cue"></div>
+
+    <!-- FLASH -->
+    <div id="flash"></div>
+
+    <!-- LOGO REVEAL -->
+    <section id="slide-logo" class="slide">
+      <div class="logo-wrap">
+        <img src="assets/logo.jpg" alt="Elemento: X" />
+      </div>
+      <div class="logo-title">ELEMENTO: <span class="x-gold">X</span></div>
+      <div class="logo-sub">Operaciones en Carrera</div>
+    </section>
+
+    <!-- HIDDEN AUDIO PLAYERS (user picks local mp4/mp3/wav files) -->
+    <audio id="audio-intro"></audio>
+    <audio id="audio-outro"></audio>
+
+    <!-- CONTROL BAR -->
+    <div id="controls">
+      <button id="btn-play" class="primary" type="button">▶ Reproducir</button>
+      <button id="btn-restart" type="button">↺ Reiniciar</button>
+      <button id="btn-fs" type="button">⛶ Fullscreen</button>
+      <button id="btn-jump-neural" type="button">Ir a Red + Logo</button>
+      <label class="file-btn">🎵 Audio 1<input id="in-audio-1" type="file" accept="audio/*,video/*" /></label>
+      <label class="file-btn">🎵 Audio 2 (cierre)<input id="in-audio-2" type="file" accept="audio/*,video/*" /></label>
+      <label class="file-btn">🎬 Clip Episodio<input id="in-clip-ep" type="file" accept="video/*" /></label>
+      <label class="file-btn">🎬 Clip Aventura<input id="in-clip-adv" type="file" accept="video/*" /></label>
+      <button id="btn-hide" type="button" title="Atajo: tecla H">Ocultar (H)</button>
+      <span id="timer-readout">0.0s</span>
+    </div>
   </div>
 
   <script>
     (function () {
       'use strict';
 
-      // Texto de cierre editable:
-      const CLOSING_LINE = 'OPERACIONES EN CARRERA · MATH ARENA';
-      const TOTAL_DURATION = 23.5;
-
-      const W = 1920;
-      const H = 1080;
-      const canvas = document.getElementById('stage');
+      const canvas = document.getElementById('fx');
       const ctx = canvas.getContext('2d');
+      const slide1 = document.getElementById('slide-1');
+      const slide2 = document.getElementById('slide-2');
+      const slideLogo = document.getElementById('slide-logo');
+      const flashEl = document.getElementById('flash');
+      const clipEp = document.getElementById('clip-episode');
+      const clipAdv = document.getElementById('clip-adventure');
+      const clipCue = document.getElementById('clip-cue');
+      const audioIntro = document.getElementById('audio-intro');
+      const audioOutro = document.getElementById('audio-outro');
       const controls = document.getElementById('controls');
-      const btnPlay = document.getElementById('btn-play');
-      const btnRestart = document.getElementById('btn-restart');
-      const btnAudio = document.getElementById('btn-audio');
-      const btnFs = document.getElementById('btn-fs');
-      const timeLabel = document.getElementById('time-label');
-      const audioInput = document.getElementById('audio-input');
+      const timerReadout = document.getElementById('timer-readout');
 
-      const COLORS = ['#38bdf8', '#ff5722', '#facc15', '#c084fc'];
-      const SYMBOLS = ['+', '−', '×', '÷'];
+      const ELEM_COLORS = ['#38bdf8', '#ff5722', '#facc15', '#c084fc'];
+      const ELEM_SYMS = ['+', '−', '×', '÷'];
 
-      // Optional logo load
-      const logoImg = new Image();
-      let logoLoaded = false;
-      logoImg.onload = () => { logoLoaded = true; };
-      logoImg.src = 'assets/logo.jpg';
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W;
+        canvas.height = H;
+      }
+      window.addEventListener('resize', resize);
+      resize();
 
-      // Optional user audio (e.g. "Uep sopaposo")
-      let audioEl = null;
+      // Timeline marks (seconds)
+      const T = {
+        S1_END: 3.5,       // Slide 1 ends (with 0.25s black air)
+        S2_START: 3.75,
+        S2_END: 8.5,
+        EP_START: 8.5,     // Final por la Corona clip
+        EP_END: 13.0,
+        ADV_START: 13.0,   // NPC duel + spinning d20 -> 20
+        ADV_FREEZE: 16.2,
+        FLASH_START: 16.5, // White burst
+        BLACK_START: 17.0, // Total black silence
+        NEURAL_START: 17.5,
+        LOGO_REVEAL: 19.3,
+        OUTRO_AUDIO: 19.6,
+        END: 24.5
+      };
 
-      // Ambient particles for Filmina 2
-      const particles = Array.from({ length: 64 }, (_, i) => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 38,
-        vy: -18 - Math.random() * 34,
-        r: 3 + Math.random() * 6,
-        color: COLORS[i % 4],
-        sym: SYMBOLS[i % 4],
-        isSym: i % 5 === 0
+      // Floating particles for Slide 2
+      const particles = Array.from({ length: 48 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 2 + Math.random() * 4,
+        vy: -0.015 - Math.random() * 0.025,
+        vx: (Math.random() - 0.5) * 0.01,
+        color: ELEM_COLORS[i % 4],
+        sym: ELEM_SYMS[i % 4],
+        alpha: 0.2 + Math.random() * 0.55
       }));
 
-      // Deterministic neural network graph around center
-      const neuralNodes = [];
-      const neuralEdges = [];
-      {
-        const cx = W / 2;
-        const cy = H / 2 - 40;
-        neuralNodes.push({ x: cx, y: cy, color: '#facc15', layer: 0, r: 10 });
+      // Neural network nodes converging to center
+      let neuralNodes = [];
+      let neuralEdges = [];
+      function buildNeuralNet() {
+        neuralNodes = [{ x: W / 2, y: H / 2, color: '#facc15', depth: 0, angle: 0, dist: 0 }];
+        neuralEdges = [];
         const rings = [
-          { count: 8, rad: 165, layer: 1 },
-          { count: 16, rad: 330, layer: 2 },
-          { count: 22, rad: 540, layer: 3 }
+          { count: 8, dist: Math.min(W, H) * 0.16 },
+          { count: 16, dist: Math.min(W, H) * 0.30 },
+          { count: 24, dist: Math.min(W, H) * 0.44 }
         ];
         rings.forEach((ring, ri) => {
-          const baseIdx = neuralNodes.length;
           for (let i = 0; i < ring.count; i++) {
-            const ang = (Math.PI * 2 * i) / ring.count + ri * 0.25;
-            const jitter = ((i * 73) % 45) - 22;
-            const rr = ring.rad + jitter;
+            const ang = (Math.PI * 2 * i) / ring.count + ri * 0.22;
+            const jitter = (Math.random() - 0.5) * 28;
             neuralNodes.push({
-              x: cx + Math.cos(ang) * rr * 1.18,
-              y: cy + Math.sin(ang) * rr * 0.72,
-              color: COLORS[(i + ri) % 4],
-              layer: ring.layer,
-              r: 4.5 + (2 - ri) * 1.6
+              x: W / 2 + Math.cos(ang) * (ring.dist + jitter),
+              y: H / 2 + Math.sin(ang) * (ring.dist + jitter),
+              color: ELEM_COLORS[i % 4],
+              depth: ri + 1,
+              angle: ang,
+              dist: ring.dist + jitter
             });
           }
-          // Connect to previous layer
-          const prevStart = ri === 0 ? 0 : baseIdx - rings[ri - 1].count;
-          const prevCount = ri === 0 ? 1 : rings[ri - 1].count;
-          for (let i = 0; i < ring.count; i++) {
-            const curr = baseIdx + i;
-            const p1 = prevStart + (i % prevCount);
-            neuralEdges.push({ a: p1, b: curr, color: neuralNodes[curr].color, phase: (i * 0.13) % 1 });
-            if (ri > 0 && i % 2 === 0) {
-              const p2 = prevStart + ((i + 1) % prevCount);
-              neuralEdges.push({ a: p2, b: curr, color: neuralNodes[p2].color, phase: (i * 0.29) % 1 });
-            }
-          }
         });
+        for (let i = 1; i < neuralNodes.length; i++) {
+          const n = neuralNodes[i];
+          const prevRing = neuralNodes.filter((p) => p.depth === n.depth - 1);
+          prevRing.sort((a, b) => Math.hypot(a.x - n.x, a.y - n.y) - Math.hypot(b.x - n.x, b.y - n.y));
+          neuralEdges.push({ from: prevRing[0], to: n, color: n.color, delay: (n.depth - 1) * 0.28 + Math.random() * 0.22 });
+          if (prevRing[1] && Math.random() < 0.6) {
+            neuralEdges.push({ from: prevRing[1], to: n, color: prevRing[1].color, delay: (n.depth - 1) * 0.3 + Math.random() * 0.25 });
+          }
+        }
+      }
+      buildNeuralNet();
+      window.addEventListener('resize', buildNeuralNet);
+
+      // Web Audio synthesized tension/flash SFX
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       }
 
-      // Playback state
-      let t = 0;
+      function playTone(freq, dur, type, vol, endFreq) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      }
+
       let playing = false;
+      let t = 0;
       let lastTs = 0;
+      let fired = {};
 
-      function easeOutCubic(x) {
-        return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+      function resetFlags() {
+        fired = {};
+        slide1.classList.remove('active', 'playing');
+        slide2.classList.remove('active');
+        slideLogo.classList.remove('active', 'revealed');
+        clipEp.classList.remove('visible');
+        clipAdv.classList.remove('visible');
+        clipCue.classList.remove('visible');
+        flashEl.style.opacity = '0';
+        [audioIntro, audioOutro].forEach((a) => { a.pause(); a.currentTime = 0; });
+        [clipEp, clipAdv].forEach((v) => { v.pause(); v.currentTime = 0; });
       }
 
-      function clamp01(x) {
-        return Math.max(0, Math.min(1, x));
+      function startPlayback(fromSec = 0) {
+        ensureAudio();
+        resetFlags();
+        t = fromSec;
+        playing = true;
+        lastTs = performance.now();
       }
 
-      function drawBackground() {
-        ctx.fillStyle = '#050811';
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      // FILMINA 1: 0.00 - 3.50s
-      function drawFilmina1(localT) {
-        drawBackground();
-        if (localT > 3.25) return; // 0.25s clean black air
-
-        const impactAt = 0.55;
-        let scale = 0.94;
-        let shakeX = 0;
-        let shakeY = 0;
-        if (localT >= impactAt) {
-          const p = easeOutCubic((localT - impactAt) / 0.18);
-          scale = 0.94 + 0.06 * p;
-          if (localT - impactAt < 0.09) {
-            shakeX = (Math.random() - 0.5) * 14;
-            shakeY = (Math.random() - 0.5) * 10;
-          }
-        }
-        const fadeOut = localT > 2.85 ? 1 - clamp01((localT - 2.85) / 0.35) : 1;
-
+      function drawD20(num, prog, settled) {
+        const cx = W / 2;
+        const cy = H / 2;
+        const r = Math.min(W, H) * 0.14;
+        const scale = settled ? 1.16 : 0.94 + Math.sin(prog * 14) * 0.05;
         ctx.save();
-        ctx.globalAlpha = fadeOut;
-        ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
+        ctx.translate(cx, cy);
         ctx.scale(scale, scale);
 
-        // Subtle studio glow
-        const g = ctx.createRadialGradient(0, 0, 40, 0, 0, 420);
-        g.addColorStop(0, 'rgba(250, 204, 21, 0.16)');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
+        const glow = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 2.1);
+        glow.addColorStop(0, settled ? 'rgba(250,204,21,0.55)' : 'rgba(56,189,248,0.28)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(0, 0, 420, 0, Math.PI * 2);
+        ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '800 32px system-ui, sans-serif';
-        ctx.fillText('DESARROLLADO POR', 0, -68);
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '900 118px system-ui, sans-serif';
-        ctx.shadowColor = 'rgba(250, 204, 21, 0.42)';
-        ctx.shadowBlur = 32;
-        ctx.fillText('MF Ed-Games', 0, 26);
-        ctx.restore();
-      }
-
-      // FILMINA 2: 3.50 - 8.50s
-      function drawFilmina2(localT, dt) {
-        drawBackground();
-        const alphaIn = clamp01(localT / 0.55);
-        const alphaOut = localT > 4.4 ? 1 - clamp01((localT - 4.4) / 0.55) : 1;
-        const a = Math.min(alphaIn, alphaOut);
-
-        // Ambient elemental particles
-        particles.forEach((p) => {
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          if (p.y < -40) { p.y = H + 40; p.x = Math.random() * W; }
-          if (p.x < -40) p.x = W + 40;
-          if (p.x > W + 40) p.x = -40;
-          ctx.save();
-          ctx.globalAlpha = 0.28 * a;
-          ctx.fillStyle = p.color;
-          if (p.isSym) {
-            ctx.font = `900 ${Math.round(p.r * 5)}px system-ui, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.fillText(p.sym, p.x, p.y);
-          } else {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        });
-
         ctx.save();
-        ctx.globalAlpha = a;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        const yShift = (1 - easeOutCubic(localT / 0.7)) * 28;
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '800 56px system-ui, sans-serif';
-        ctx.fillText('No es un juego de matemáticas.', W / 2, H / 2 - 58 + yShift);
-
-        const grad = ctx.createLinearGradient(W / 2 - 560, 0, W / 2 + 560, 0);
-        grad.addColorStop(0, '#38bdf8');
-        grad.addColorStop(0.5, '#facc15');
-        grad.addColorStop(1, '#c084fc');
-        ctx.fillStyle = grad;
-        ctx.font = '900 68px system-ui, sans-serif';
-        ctx.fillText('Es una arena donde el conocimiento', W / 2, H / 2 + 28 + yShift);
-        ctx.fillText('te equipa para ganar.', W / 2, H / 2 + 108 + yShift);
-
-        // Subtle modes bar
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '800 28px system-ui, sans-serif';
-        ctx.fillText('EPISODIOS   ·   PRÁCTICA   ·   AVENTURA', W / 2, H - 115);
-        ctx.restore();
-      }
-
-      // FILMINA 3A: 8.50 - 13.00s (cue card / slot for Episodios Final clip)
-      function drawFilmina3A(localT) {
-        drawBackground();
-        const prog = clamp01(localT / 4.5);
-
-        // Subtle animated speed grid
-        ctx.save();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-        ctx.lineWidth = 2;
-        const offset = (localT * 180) % 80;
-        for (let x = -offset; x < W; x += 80) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-        }
-        for (let y = 0; y < H; y += 80) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-        }
-        ctx.restore();
-
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#facc15';
-        ctx.font = '800 32px system-ui, sans-serif';
-        ctx.fillText('CLIP DE GAMEPLAY · REEMPLAZAR EN EDITOR', W / 2, H / 2 - 72);
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '900 84px system-ui, sans-serif';
-        ctx.fillText('FINAL POR LA CORONA', W / 2, H / 2 + 10);
-        ctx.fillStyle = '#38bdf8';
-        ctx.font = '700 30px system-ui, sans-serif';
-        ctx.fillText('EPISODIOS · 1.2x → 0.6x en el salto final', W / 2, H / 2 + 88);
-
-        // Minimal progress line
-        ctx.fillStyle = 'rgba(148,163,184,0.25)';
-        ctx.fillRect(W / 2 - 300, H - 110, 600, 6);
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(W / 2 - 300, H - 110, 600 * prog, 6);
-        ctx.restore();
-      }
-
-      // FILMINA 3B: 13.00 - 16.50s (d20 spinning -> 14 -> 7 -> 20 freeze!)
-      function drawD20Scene(localT) {
-        drawBackground();
-        const spinEnd = 3.0;
-        const settled = localT >= spinEnd;
-
-        let displayNum = 20;
-        if (!settled) {
-          if (localT < 1.8) {
-            const seq = [3, 19, 8, 12, 16, 4, 18, 9, 15, 6, 11, 2];
-            displayNum = seq[Math.floor(localT * 10) % seq.length];
-          } else if (localT < 2.25) {
-            displayNum = 14;
-          } else if (localT < 2.75) {
-            displayNum = 7;
-          } else {
-            displayNum = 20;
-          }
-        }
-
-        const glowR = settled ? 420 : 280;
-        const g = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, glowR);
-        g.addColorStop(0, settled ? 'rgba(250, 204, 21, 0.55)' : 'rgba(56, 189, 248, 0.28)');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(W / 2, H / 2, glowR, 0, Math.PI * 2);
-        ctx.fill();
-
-        const rot = settled ? 0 : (1 - easeOutCubic(localT / spinEnd)) * 18;
-        const scale = settled ? 1.16 : 0.92 + 0.16 * easeOutCubic(localT / spinEnd);
-        const r = 185;
-
-        ctx.save();
-        ctx.translate(W / 2, H / 2);
-        ctx.scale(scale, scale);
-
-        ctx.save();
-        ctx.rotate(rot);
+        if (!settled) ctx.rotate(prog * (1 - prog * 0.72) * 18);
         ctx.fillStyle = '#0f172a';
         ctx.strokeStyle = settled ? '#facc15' : '#38bdf8';
-        ctx.lineWidth = settled ? 14 : 10;
+        ctx.lineWidth = 5;
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
           const ang = (Math.PI / 3) * i - Math.PI / 2;
@@ -385,9 +524,8 @@
         ctx.fill();
         ctx.stroke();
 
-        // Inner facets
-        ctx.strokeStyle = settled ? 'rgba(250, 204, 21, 0.6)' : 'rgba(56, 189, 248, 0.4)';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = settled ? 'rgba(250,204,21,0.65)' : 'rgba(56,189,248,0.35)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
         for (let i = 0; i < 3; i++) {
           const ang = ((Math.PI * 2) / 3) * i - Math.PI / 2;
@@ -400,225 +538,209 @@
         ctx.stroke();
         ctx.restore();
 
+        ctx.fillStyle = settled ? '#facc15' : '#ffffff';
+        ctx.font = `900 ${Math.round(r * 0.72)}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = settled ? '#facc15' : '#ffffff';
-        ctx.font = '900 132px system-ui, sans-serif';
-        ctx.fillText(String(displayNum), 0, 8);
+        ctx.fillText(String(num), 0, 4);
         ctx.restore();
+      }
 
-        if (settled) {
+      function drawNeuralNetwork(elapsed) {
+        const converge = Math.max(0, Math.min(1, (elapsed - 1.55) / 1.4));
+        // Edges
+        neuralEdges.forEach((edge) => {
+          const local = (elapsed - edge.delay) / 0.55;
+          if (local <= 0) return;
+          const p = Math.min(1, local);
+          const x1 = edge.from.x + (W / 2 - edge.from.x) * converge * 0.45;
+          const y1 = edge.from.y + (H / 2 - edge.from.y) * converge * 0.45;
+          const x2 = edge.to.x + (W / 2 - edge.to.x) * converge * 0.45;
+          const y2 = edge.to.y + (H / 2 - edge.to.y) * converge * 0.45;
+          const cx2 = x1 + (x2 - x1) * p;
+          const cy2 = y1 + (y2 - y1) * p;
+
           ctx.save();
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#facc15';
-          ctx.font = '900 54px system-ui, sans-serif';
-          ctx.fillText('¡20! CRÍTICO LEGENDARIO', W / 2, H / 2 - 275);
-          ctx.restore();
-        }
-      }
-
-      // ESTALLIDO + NEGRO: 16.50 - 17.50s
-      function drawFlashAndBlack(localT) {
-        if (localT < 0.28) {
-          const whiteAlpha = localT < 0.14 ? 1 : 1 - (localT - 0.14) / 0.14;
-          ctx.fillStyle = '#050811';
-          ctx.fillRect(0, 0, W, H);
-          ctx.fillStyle = `rgba(255,255,255,${clamp01(whiteAlpha)})`;
-          ctx.fillRect(0, 0, W, H);
-        } else {
-          ctx.fillStyle = '#000000';
-          ctx.fillRect(0, 0, W, H);
-        }
-      }
-
-      // RED NEURONAL -> LOGO ELEMENTO: X (17.50 - 23.50s)
-      function drawNeuralReveal(localT) {
-        ctx.fillStyle = '#03060d';
-        ctx.fillRect(0, 0, W, H);
-
-        const netGrow = easeOutCubic(localT / 2.2);
-        const logoFade = clamp01((localT - 1.6) / 1.8);
-        const netFade = 1 - clamp01((localT - 3.6) / 1.2) * 0.55;
-
-        // Draw synaptic edges
-        ctx.save();
-        ctx.globalAlpha = netFade;
-        neuralEdges.forEach((e, idx) => {
-          const nA = neuralNodes[e.a];
-          const nB = neuralNodes[e.b];
-          const layerDelay = (nB.layer - 1) * 0.24;
-          const p = clamp01((netGrow - layerDelay) / 0.5);
-          if (p <= 0) return;
-
-          const ex = nA.x + (nB.x - nA.x) * p;
-          const ey = nA.y + (nB.y - nA.y) * p;
-
-          ctx.strokeStyle = e.color;
-          ctx.globalAlpha = 0.28 * netFade;
-          ctx.lineWidth = 2.6;
+          ctx.globalAlpha = (1 - converge * 0.55) * 0.75;
+          ctx.strokeStyle = edge.color;
+          ctx.lineWidth = p < 1 ? 2.4 : 1.5;
           ctx.beginPath();
-          ctx.moveTo(nA.x, nA.y);
-          ctx.lineTo(ex, ey);
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(cx2, cy2);
           ctx.stroke();
 
-          // Traveling impulse spark
-          const sp = (localT * 0.85 + e.phase) % 1;
-          if (p >= 1 && idx % 2 === 0) {
-            const sx = nA.x + (nB.x - nA.x) * sp;
-            const sy = nA.y + (nB.y - nA.y) * sp;
-            ctx.globalAlpha = 0.88 * netFade;
-            ctx.fillStyle = e.color;
+          if (p >= 1 && converge < 0.95) {
+            const pulseT = ((elapsed * 1.4 + edge.delay * 2) % 1);
+            const px = x1 + (x2 - x1) * pulseT;
+            const py = y1 + (y2 - y1) * pulseT;
+            ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+            ctx.arc(px, py, 2.5, 0, Math.PI * 2);
             ctx.fill();
           }
-        });
-
-        // Draw nodes
-        neuralNodes.forEach((n) => {
-          const delay = n.layer * 0.22;
-          const p = clamp01((netGrow - delay) / 0.4);
-          if (p <= 0) return;
-          ctx.globalAlpha = 0.9 * p * netFade;
-          ctx.fillStyle = n.color;
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, n.r * (0.6 + 0.4 * p), 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.restore();
-
-        // Reveal Logo & ELEMENTO: X title
-        if (logoFade > 0) {
-          ctx.save();
-          ctx.globalAlpha = logoFade;
-          const cx = W / 2;
-          const cy = H / 2 - 48;
-
-          const halo = ctx.createRadialGradient(cx, cy, 40, cx, cy, 340);
-          halo.addColorStop(0, 'rgba(250, 204, 21, 0.34)');
-          halo.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 340, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (logoLoaded) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(cx, cy, 148, 0, Math.PI * 2);
-            ctx.clip();
-            ctx.drawImage(logoImg, cx - 148, cy - 148, 296, 296);
-            ctx.restore();
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.arc(cx, cy, 148, 0, Math.PI * 2);
-            ctx.stroke();
-          } else {
-            ctx.fillStyle = '#facc15';
-            ctx.font = '900 180px system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('X', cx, cy);
-          }
-
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = '900 108px system-ui, sans-serif';
-          ctx.shadowColor = 'rgba(56, 189, 248, 0.45)';
-          ctx.shadowBlur = 28;
-          ctx.fillText('ELEMENTO: X', cx, cy + 225);
-
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#facc15';
-          ctx.font = '800 32px system-ui, sans-serif';
-          ctx.fillText(CLOSING_LINE, cx, cy + 305);
           ctx.restore();
-        }
+        });
+
+        // Nodes
+        neuralNodes.forEach((n, idx) => {
+          const delay = idx === 0 ? 0 : (n.depth - 1) * 0.28;
+          if (elapsed < delay) return;
+          const nx = n.x + (W / 2 - n.x) * converge * 0.45;
+          const ny = n.y + (H / 2 - n.y) * converge * 0.45;
+          ctx.save();
+          ctx.globalAlpha = idx === 0 ? 1 : (1 - converge * 0.65);
+          ctx.fillStyle = n.color;
+          ctx.shadowColor = n.color;
+          ctx.shadowBlur = idx === 0 ? 28 : 12;
+          ctx.beginPath();
+          ctx.arc(nx, ny, idx === 0 ? 7 + Math.sin(elapsed * 8) * 2 : 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
       }
 
-      function renderFrame(dt) {
-        if (t < 3.5) drawFilmina1(t);
-        else if (t < 8.5) drawFilmina2(t - 3.5, dt);
-        else if (t < 13.0) drawFilmina3A(t - 8.5);
-        else if (t < 16.5) drawD20Scene(t - 13.0);
-        else if (t < 17.5) drawFlashAndBlack(t - 16.5);
-        else drawNeuralReveal(t - 17.5);
-
-        timeLabel.textContent = `${t.toFixed(1).padStart(4, '0')} / ${TOTAL_DURATION.toFixed(1)}s`;
-      }
-
-      function loop(ts) {
-        if (!lastTs) lastTs = ts;
-        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
         lastTs = ts;
-
         if (playing) {
           t += dt;
-          if (t >= TOTAL_DURATION) {
-            t = TOTAL_DURATION;
-            playing = false;
-            btnPlay.textContent = '▶ Play';
-            if (audioEl) audioEl.pause();
-          }
+          timerReadout.textContent = `${t.toFixed(1)}s`;
         }
 
-        renderFrame(playing ? dt : 0);
-        requestAnimationFrame(loop);
-      }
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(0, 0, W, H);
 
-      function togglePlay() {
-        if (t >= TOTAL_DURATION) t = 0;
-        playing = !playing;
-        btnPlay.textContent = playing ? '⏸ Pausa' : '▶ Play';
-        if (audioEl) {
-          if (playing) {
-            audioEl.currentTime = Math.min(audioEl.duration || 0, t);
-            audioEl.play().catch(() => {});
+        // SLIDE 1: MF Ed-Games
+        if (t < T.S1_END) {
+          slide1.classList.add('active');
+          if (playing && !fired.s1) {
+            fired.s1 = true;
+            slide1.classList.add('playing');
+            if (audioIntro.src) audioIntro.play().catch(() => {});
+          }
+        } else {
+          slide1.classList.remove('active');
+        }
+
+        // SLIDE 2: Tagline + Elemental particles
+        if (t >= T.S2_START && t < T.S2_END) {
+          slide2.classList.add('active');
+          particles.forEach((p) => {
+            p.x = (p.x + p.vx * dt * 6 + 1) % 1;
+            p.y = (p.y + p.vy * dt * 6 + 1) % 1;
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.font = `900 ${Math.round(p.r * 5)}px system-ui, sans-serif`;
+            ctx.fillText(p.sym, p.x * W, p.y * H);
+            ctx.restore();
+          });
+        } else {
+          slide2.classList.remove('active');
+        }
+
+        // EPISODE FINAL CLIP (8.5 - 13.0)
+        if (t >= T.EP_START && t < T.EP_END) {
+          if (clipEp.src) {
+            if (!fired.ep) {
+              fired.ep = true;
+              clipEp.classList.add('visible');
+              clipEp.play().catch(() => {});
+            }
           } else {
-            audioEl.pause();
+            clipCue.textContent = 'FINAL POR LA CORONA · EPISODIOS';
+            clipCue.classList.add('visible');
           }
+        } else {
+          clipEp.classList.remove('visible');
+          if (t < T.ADV_START || t >= T.FLASH_START) clipCue.classList.remove('visible');
         }
+
+        // ADVENTURE DUEL + D20 -> 20 (13.0 - 16.5)
+        if (t >= T.ADV_START && t < T.FLASH_START) {
+          if (clipAdv.src && !fired.adv) {
+            fired.adv = true;
+            clipAdv.classList.add('visible');
+            clipAdv.play().catch(() => {});
+          } else if (!clipAdv.src) {
+            clipCue.textContent = 'DUELO FINAL · MODO AVENTURA';
+            clipCue.classList.add('visible');
+          }
+          const d20Prog = Math.min(1, (t - T.ADV_START) / (T.ADV_FREEZE - T.ADV_START));
+          const seq = [3, 18, 9, 12, 5, 19, 14, 7, 20];
+          const idx = d20Prog >= 1 ? seq.length - 1 : Math.min(seq.length - 2, Math.floor(Math.pow(d20Prog, 0.72) * (seq.length - 1)));
+          const settled = t >= T.ADV_FREEZE;
+          if (settled && !fired.d20Lock) {
+            fired.d20Lock = true;
+            playTone(440, 0.28, 'triangle', 0.2, 880);
+          }
+          drawD20(seq[idx], d20Prog, settled);
+        } else {
+          clipAdv.classList.remove('visible');
+        }
+
+        // WHITE FLASH (16.5 - 17.0)
+        if (t >= T.FLASH_START && t < T.BLACK_START) {
+          if (!fired.flash) {
+            fired.flash = true;
+            playTone(180, 0.45, 'sawtooth', 0.24, 48);
+          }
+          const fp = (t - T.FLASH_START) / (T.BLACK_START - T.FLASH_START);
+          flashEl.style.opacity = fp < 0.25 ? '1' : String(Math.max(0, 1 - (fp - 0.25) / 0.75));
+        } else {
+          flashEl.style.opacity = '0';
+        }
+
+        // NEURAL NETWORK -> ELEMENTO: X LOGO (17.5+)
+        if (t >= T.NEURAL_START) {
+          drawNeuralNetwork(t - T.NEURAL_START);
+        }
+        if (t >= T.LOGO_REVEAL) {
+          slideLogo.classList.add('active', 'revealed');
+        }
+        if (t >= T.OUTRO_AUDIO && !fired.outro) {
+          fired.outro = true;
+          if (audioOutro.src) audioOutro.play().catch(() => {});
+        }
+        if (playing && t >= T.END) {
+          playing = false;
+        }
+
+        requestAnimationFrame(tick);
       }
 
-      function restart() {
-        t = 0;
-        playing = true;
-        btnPlay.textContent = '⏸ Pausa';
-        if (audioEl) {
-          audioEl.currentTime = 0;
-          audioEl.play().catch(() => {});
-        }
+      // Wire controls & local media pickers
+      function bindLocalFile(inputId, mediaEl) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const f = el.files && el.files[0];
+          if (f) {
+            mediaEl.src = URL.createObjectURL(f);
+            mediaEl.load();
+          }
+        });
       }
+      bindLocalFile('in-audio-1', audioIntro);
+      bindLocalFile('in-audio-2', audioOutro);
+      bindLocalFile('in-clip-ep', clipEp);
+      bindLocalFile('in-clip-adv', clipAdv);
 
-      btnPlay.addEventListener('click', togglePlay);
-      btnRestart.addEventListener('click', restart);
-      btnAudio.addEventListener('click', () => audioInput.click());
-      btnFs.addEventListener('click', () => {
+      document.getElementById('btn-play').addEventListener('click', () => startPlayback(0));
+      document.getElementById('btn-restart').addEventListener('click', () => startPlayback(0));
+      document.getElementById('btn-jump-neural').addEventListener('click', () => startPlayback(T.FLASH_START));
+      document.getElementById('btn-fs').addEventListener('click', () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
         else document.exitFullscreen().catch(() => {});
       });
-      audioInput.addEventListener('change', () => {
-        const file = audioInput.files && audioInput.files[0];
-        if (!file) return;
-        if (audioEl) audioEl.pause();
-        audioEl = new Audio(URL.createObjectURL(file));
-        btnAudio.textContent = `🔊 ${file.name.slice(0, 14)}`;
-      });
+      document.getElementById('btn-hide').addEventListener('click', () => controls.classList.toggle('hidden'));
 
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-        else if (e.code === 'KeyR') restart();
-        else if (e.code === 'KeyH') controls.classList.toggle('hidden');
-        else if (e.code === 'KeyF') btnFs.click();
-        else if (e.code === 'Digit1') t = 0;
-        else if (e.code === 'Digit2') t = 3.5;
-        else if (e.code === 'Digit3') t = 13.0;
-        else if (e.code === 'Digit4') t = 17.5;
+        if (e.code === 'KeyH') controls.classList.toggle('hidden');
+        if (e.code === 'Space') { e.preventDefault(); startPlayback(0); }
       });
 
-      requestAnimationFrame(loop);
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
