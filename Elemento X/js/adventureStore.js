@@ -220,6 +220,116 @@
       costGold: 150,
       costGems: { '+': 2, '-': 2, '×': 2, '÷': 2 },
       d20Bonus: 1
+    },
+
+    // ===== MODERNOS / URBANOS / DEPORTIVOS (Gorras, Guantes, Zapatillas, Mochila, Auriculares) =====
+    {
+      id: 'hat_cap',
+      workshop: 'sastreria',
+      reqLevel: 1,
+      slot: 'hat',
+      name: 'Gorra Urbana',
+      icon: '🧢',
+      desc: 'Gorra con visera clásica · obtenida con gemas de Suma (+).',
+      costGold: 40,
+      costGems: { '+': 2 },
+      d20Bonus: 0
+    },
+    {
+      id: 'hat_headphones',
+      workshop: 'forja',
+      reqLevel: 2,
+      slot: 'hat',
+      name: 'Auriculares Pro',
+      icon: '🎧',
+      desc: 'Estilo gamer moderno · +1 suerte d20 con gemas (×) y (+).',
+      costGold: 75,
+      costGems: { '+': 1, '×': 2 },
+      d20Bonus: 1
+    },
+    {
+      id: 'hat_shades',
+      workshop: 'carpinteria',
+      reqLevel: 2,
+      slot: 'hat',
+      name: 'Gafas de Sol',
+      icon: '🕶️',
+      desc: 'Look relajado urbano · gemas de Resta (−) y Multiplicación (×).',
+      costGold: 65,
+      costGems: { '-': 2, '×': 1 },
+      d20Bonus: 0
+    },
+    {
+      id: 'gloves_sport',
+      workshop: 'sastreria',
+      reqLevel: 1,
+      slot: 'gloves',
+      name: 'Guantes Deportivos',
+      icon: '🧤',
+      desc: 'Guantes rojos y blancos · gemas de Suma (+) y Resta (−).',
+      costGold: 50,
+      costGems: { '+': 2, '-': 1 },
+      d20Bonus: 0
+    },
+    {
+      id: 'gloves_cyber',
+      workshop: 'forja',
+      reqLevel: 3,
+      slot: 'gloves',
+      name: 'Guantes Neón',
+      icon: '🥊',
+      desc: 'Guantes luminosos cian · +1 suerte d20 con (×) y (÷).',
+      costGold: 95,
+      costGems: { '×': 2, '÷': 2 },
+      d20Bonus: 1
+    },
+    {
+      id: 'shoes_sneakers',
+      workshop: 'sastreria',
+      reqLevel: 1,
+      slot: 'shoes',
+      name: 'Zapatillas Turbo',
+      icon: '👟',
+      desc: 'Zapatillas urbanas con suela blanca · gemas de Suma (+).',
+      costGold: 55,
+      costGems: { '+': 3 },
+      d20Bonus: 0
+    },
+    {
+      id: 'shoes_skates',
+      workshop: 'forja',
+      reqLevel: 3,
+      slot: 'shoes',
+      name: 'Patines Rayo',
+      icon: '🛼',
+      desc: 'Patines deportivos de velocidad · +1 suerte d20 con (×) y (−).',
+      costGold: 110,
+      costGems: { '-': 2, '×': 3 },
+      d20Bonus: 1
+    },
+    {
+      id: 'cape_backpack',
+      workshop: 'carpinteria',
+      reqLevel: 1,
+      slot: 'cape',
+      name: 'Mochila Urbana',
+      icon: '🎒',
+      desc: 'Mochila escolar/exploradora · gemas de Suma (+) y Resta (−).',
+      costGold: 60,
+      costGems: { '+': 2, '-': 2 },
+      d20Bonus: 0
+    },
+    {
+      id: 'aura_music',
+      workshop: 'carpinteria',
+      reqLevel: 3,
+      slot: 'aura',
+      name: 'Aura Musical',
+      icon: '🎵',
+      desc: 'Notas y ondas orbitales · +1 suerte d20 con División (÷).',
+      costGold: 100,
+      costGems: { '÷': 3 },
+      d20Bonus: 1
     }
   ];
 
@@ -349,7 +459,7 @@
 
     getD20LuckBonus() {
       let bonus = 0;
-      ['weapon', 'cape', 'aura', 'hat'].forEach((slot) => {
+      ['weapon', 'cape', 'aura', 'hat', 'gloves', 'shoes'].forEach((slot) => {
         const id = this.data.equipped[slot];
         if (!id) return;
         const item = FORGE_COSMETICS.find((c) => c.id === id);

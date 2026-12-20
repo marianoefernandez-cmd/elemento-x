@@ -657,6 +657,18 @@
           ctx.fill();
         }
         ctx.restore();
+      } else if (cosmetics.aura === 'aura_music') {
+        ctx.save();
+        for (let i = 0; i < 4; i++) {
+          const ang = time * 2.6 + (Math.PI / 2) * i;
+          const sx = Math.cos(ang) * 23;
+          const sy = Math.sin(ang) * 16 - 4;
+          ctx.fillStyle = i % 2 === 0 ? '#f472b6' : '#38bdf8';
+          ctx.font = 'bold 9px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('♪', sx, sy);
+        }
+        ctx.restore();
       } else if (cosmetics.aura === 'aura_arcane') {
         ctx.save();
         ctx.rotate(time * 2.2);
@@ -670,8 +682,20 @@
         ctx.restore();
       }
 
-      // 0b. Forged Cape (drawn behind body)
-      if (cosmetics.cape) {
+      // 0b. Forged Cape / Backpack (drawn behind body)
+      if (cosmetics.cape === 'cape_backpack') {
+        const backX = -faceDir * 11;
+        ctx.save();
+        ctx.fillStyle = '#0ea5e9';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.6;
+        roundRectPath(backX - 6, -9, 12, 18, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(backX - 4, -2, 8, 5);
+        ctx.restore();
+      } else if (cosmetics.cape) {
         const tailDir = -faceDir;
         const flutter = Math.sin(time * 9 + walk) * 3.5;
         const capePal =
@@ -715,8 +739,16 @@
 
       // 2. Animated boots / legs (modular footStyle)
       const isCustom = skin.id === 'custom';
-      const footStyle = skin.footStyle || 'boots';
-      const footColor = skin.footColor || skin.bootColor || '#0f172a';
+      const footStyle = cosmetics.shoes === 'shoes_skates'
+        ? 'wheels'
+        : cosmetics.shoes === 'shoes_sneakers'
+          ? 'sneakers'
+          : (skin.footStyle || 'boots');
+      const footColor = cosmetics.shoes === 'shoes_skates'
+        ? '#facc15'
+        : cosmetics.shoes === 'shoes_sneakers'
+          ? '#ef4444'
+          : (skin.footColor || skin.bootColor || '#0f172a');
       ctx.fillStyle = footColor;
       ctx.strokeStyle = 'rgba(0,0,0,0.65)';
       ctx.lineWidth = 1.4;
@@ -798,7 +830,12 @@
       const outlineColor = isCustom && skin.outlineColor ? skin.outlineColor : (isHuman ? '#ffffff' : '#0f172a');
       const outlineWidth = isCustom && skin.outlineWidth ? Number(skin.outlineWidth) : (isHuman ? 2.4 : 2.1);
       const armColor = isCustom ? (skin.handColor || skin.bodyColor) : (skin.archetype === 'parrot' ? skin.trimColor : skin.bodyColor);
-      const handStyle = skin.handStyle || 'normal';
+      const handStyle = cosmetics.gloves ? 'gloves' : (skin.handStyle || 'normal');
+      const gloveColorOverride = cosmetics.gloves === 'gloves_cyber'
+        ? '#22d3ee'
+        : cosmetics.gloves === 'gloves_sport'
+          ? '#ef4444'
+          : null;
       ctx.fillStyle = armColor;
       ctx.strokeStyle = outlineColor;
       ctx.lineWidth = Math.max(1.2, outlineWidth * 0.72);
@@ -846,7 +883,7 @@
             ctx.strokeRect(-3.8, 5.2, 7.6, 2.4);
             ctx.fillStyle = armColor;
           } else if (handStyle === 'gloves') {
-            ctx.fillStyle = skin.handColor || '#f8fafc';
+            ctx.fillStyle = gloveColorOverride || skin.handColor || '#f8fafc';
             ctx.beginPath();
             ctx.arc(0, 9.5, 4.3, 0, Math.PI * 2);
             ctx.fill();
@@ -1516,6 +1553,35 @@
           ctx.lineTo(-faceDir * 17, -5);
           ctx.closePath();
           ctx.fill();
+        } else if (cosmetics.hat === 'hat_cap') {
+          ctx.fillStyle = '#2563eb';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, -14, 11, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillRect(faceDir > 0 ? 0 : -15, -14.5, 15, 3.2);
+          ctx.strokeRect(faceDir > 0 ? 0 : -15, -14.5, 15, 3.2);
+        } else if (cosmetics.hat === 'hat_headphones') {
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, -9, 13, Math.PI, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          roundRectPath(-15, -10, 5.5, 9, 2.5); ctx.fill(); ctx.stroke();
+          roundRectPath(9.5, -10, 5.5, 9, 2.5); ctx.fill(); ctx.stroke();
+        } else if (cosmetics.hat === 'hat_shades') {
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 1.1;
+          roundRectPath(faceX - 7.5, faceY - 2.6, 6.5, 4.4, 1.5); ctx.fill(); ctx.stroke();
+          roundRectPath(faceX + 1, faceY - 2.6, 6.5, 4.4, 1.5); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(faceX - 1, faceY - 0.8); ctx.lineTo(faceX + 1, faceY - 0.8); ctx.stroke();
         } else if (cosmetics.hat === 'hat_wizard') {
           ctx.fillStyle = '#581c87';
           ctx.strokeStyle = '#facc15';
