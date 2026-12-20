@@ -1119,7 +1119,6 @@
       const items = EX.FORGE_COSMETICS.filter(
         (it) => activeWorkshop === 'all' || it.workshop === activeWorkshop
       );
-      const slotNames = { weapon: 'ARMA', hat: 'GORRA/CASCO', cape: 'CAPA/MOCHILA', aura: 'AURA', gloves: 'GUANTES', shoes: 'ZAPATILLAS' };
       const playerLvl = adventureStore.data.level || 1;
 
       items.forEach((item) => {
@@ -1146,7 +1145,7 @@
           <div class="shop-item-top">
             <span class="shop-icon">${item.icon}</span>
             <div>
-              <strong>${item.name} <small style="color:#94a3b8;font-weight:700">[${slotNames[item.slot] || item.slot}]</small>${lvlBadge}</strong>
+              <strong>${item.name}${lvlBadge}</strong>
               <small>${item.desc}</small>
             </div>
           </div>
