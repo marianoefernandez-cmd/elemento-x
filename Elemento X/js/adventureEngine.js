@@ -1351,8 +1351,8 @@
         const title = d.isFumble
           ? '💥 ¡PIFIA NATURAL (1)!'
           : d.tier.key === 'legendary'
-            ? '🌟 ¡20 NATURAL LEGENDARIO!'
-            : `🎲 D20: ${d.tier.label}`;
+            ? '🌟 ¡LEGENDARIO!'
+            : `🎲 ${d.tier.label}`;
         ctx.font = '900 22px system-ui, sans-serif';
         ctx.strokeText(title, 0, -r - 24);
         ctx.fillStyle = d.tier.color;

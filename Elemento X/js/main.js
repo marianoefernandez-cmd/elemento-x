@@ -1107,7 +1107,7 @@
         } else if (d.tier.key === 'legendary') {
           if (audio.playD20Legend) audio.playD20Legend();
           else audio.playCrown();
-          showAdvToast(`🌟 ¡20 NATURAL LEGENDARIO! 💰 +${d.goldGain} · 💎 +${d.gemGain} (+1 de cada gema)`, '#facc15', 3400);
+          showAdvToast(`🌟 ¡LEGENDARIO! 💰 +${d.goldGain} · 💎 +${d.gemGain} (+1 de cada gema)`, '#facc15', 3400);
         } else if (d.tier.key === 'epic') {
           if (audio.playD20Rare) audio.playD20Rare(true);
           else audio.playQualified();
