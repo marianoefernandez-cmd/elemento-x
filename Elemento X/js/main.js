@@ -12,6 +12,7 @@
     const humanCtrl = new EX.HumanController();
     const botCtrl = new EX.BotController();
     const audio = new EX.AudioSFX();
+    const intro = EX.IntroPresentation ? new EX.IntroPresentation(audio) : null;
     const canvas = document.getElementById('game-canvas');
     const renderer = new EX.CanvasRenderer(canvas);
 
@@ -1738,5 +1739,25 @@
     }
 
     requestAnimationFrame(frame);
+
+    // Collapsible "Personaliza tu avatar" studio toggle (starts collapsed)
+    const btnToggleAvatarStudio = document.getElementById('btn-toggle-avatar-studio');
+    const beanStudioPanel = document.getElementById('bean-studio-panel');
+    if (btnToggleAvatarStudio && beanStudioPanel) {
+      btnToggleAvatarStudio.addEventListener('click', () => {
+        const isOpen = btnToggleAvatarStudio.getAttribute('aria-expanded') === 'true';
+        btnToggleAvatarStudio.setAttribute('aria-expanded', String(!isOpen));
+        beanStudioPanel.hidden = isOpen;
+      });
+    }
+
+    // Launch cinematic 4-slide presentation on startup (with audio gate)
+    if (intro) {
+      intro.init();
+      const btnReplayIntro = document.getElementById('btn-replay-intro');
+      if (btnReplayIntro) {
+        btnReplayIntro.addEventListener('click', () => intro.replay());
+      }
+    }
   });
 })(window);

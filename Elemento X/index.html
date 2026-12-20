@@ -5,8 +5,137 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Elemento: X — Operaciones en Carrera · Math Arena</title>
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/intro.css" />
 </head>
 <body>
+  <!-- CINEMATIC 4-SLIDE INTRO PRESENTATION -->
+  <div id="screen-intro" class="intro-overlay" role="dialog" aria-label="Presentación de Elemento X">
+    <div class="intro-controls">
+      <button id="intro-btn-sound" class="intro-ctrl-btn" type="button" title="Activar/silenciar sonido">🔊 Sonido</button>
+      <button id="intro-btn-skip" class="intro-ctrl-btn" type="button" title="Saltar presentación (ESC)">Saltar ✕</button>
+    </div>
+
+    <!-- PANTALLA MÍNIMA DE ENTRADA (habilita todo el audio desde el segundo 0) -->
+    <div id="intro-gate" class="intro-slide active" aria-label="Iniciar presentación de Elemento X">
+      <div class="intro-gate-inner">
+        <div class="intro-gate-eyebrow">ELEMENTO : X</div>
+        <button id="intro-btn-enter" class="intro-gate-btn" type="button">
+          <span class="intro-gate-play" aria-hidden="true">▶</span>
+          <span>INICIAR</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- FILMINA 1: Mar rompiendo en la orilla -> captura de foto -> difuminado B&N -->
+    <div id="intro-slide-1" class="intro-slide" aria-label="Mar rompiendo en la orilla">
+      <div class="intro-photo-stage">
+        <div class="intro-photo-frame">
+          <video id="intro-sea-video" class="intro-sea-video" src="assets/intro/mar.mp4" autoplay muted playsinline preload="auto"></video>
+          <div class="intro-sea-vignette"></div>
+          <div class="intro-sea-grain"></div>
+        </div>
+      </div>
+      <div class="intro-shutter-flash" aria-hidden="true"></div>
+    </div>
+
+    <!-- FILMINA 2: Desarrollado por MF / Ed Games en 3D con cámara frontal izq -> der -->
+    <div id="intro-slide-2" class="intro-slide" aria-label="Desarrollado por MF y Ed Games">
+      <div class="intro-horizon-glow"></div>
+      <div class="intro-infinity-floor"></div>
+
+      <div class="intro-3d-camera">
+        <div class="intro-dev-kicker">Desarrollado por</div>
+
+        <div class="intro-3d-lockup">
+          <div class="intro-mf-3d" aria-label="MF">
+            <img class="intro-mf-layer intro-mf-d8" src="assets/intro/mf-logo-alpha.png" alt="" aria-hidden="true" />
+            <img class="intro-mf-layer intro-mf-d7" src="assets/intro/mf-logo-alpha.png" alt="" aria-hidden="true" />
+            <img class="intro-mf-layer intro-mf-d6" src="assets/intro/mf-logo-alpha.png" alt="" aria-hidden="true" />
+            <img class="intro-mf-layer intro-mf-d5" src="assets/intro/mf-logo-alpha.png" alt="" aria-hidden="true" />
+            <img class="intro-mf-layer intro-mf-d4" src="assets/intro/mf-logo-alpha.png" alt="" aria-hidden="true" />
+            <img class="intro-mf-layer intro-mf-d3" src="assets/intro/mf-logo-alpha.png" alt="" aria-hidden="true" />
+            <img class="intro-mf-layer intro-mf-d2" src="assets/intro/mf-logo-alpha.png" alt="" aria-hidden="true" />
+            <img class="intro-mf-layer intro-mf-d1" src="assets/intro/mf-logo-alpha.png" alt="" aria-hidden="true" />
+            <img class="intro-mf-layer intro-mf-front" src="assets/intro/mf-logo-alpha.png" alt="Logo MF" />
+          </div>
+
+          <div class="intro-3d-divider" aria-hidden="true"></div>
+
+          <div class="intro-edgames-3d">
+            <div class="intro-edgames-text">Ed Games</div>
+          </div>
+
+          <!-- Long soft shadow silhouette matching the user's bald + goatee reference -->
+          <div class="intro-infinity-shadow" aria-hidden="true">
+            <svg class="intro-bald-profile-svg" viewBox="0 0 280 340" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin meet">
+              <defs>
+                <linearGradient id="baldShadowGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+                  <stop offset="0%" stop-color="#0f172a" stop-opacity="0.54" />
+                  <stop offset="48%" stop-color="#0f172a" stop-opacity="0.3" />
+                  <stop offset="86%" stop-color="#0f172a" stop-opacity="0.09" />
+                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <!-- Clean frontal silhouette: elongated bald dome, subtle ears, defined pointed goatee/beard, neck & shoulders -->
+              <path d="M 18 340
+                       C 22 292, 48 264, 96 250
+                       C 100 236, 102 220, 102 206
+                       C 92 198, 86 184, 83 170
+                       C 78 164, 73 158, 70 144
+                       C 67 131, 69 116, 76 112
+                       C 78 111, 80 112, 81 114
+                       C 79 84, 86 52, 106 34
+                       C 118 23, 130 18, 140 18
+                       C 150 18, 162 23, 174 34
+                       C 194 52, 201 84, 199 114
+                       C 200 112, 202 111, 204 112
+                       C 211 116, 213 131, 210 144
+                       C 207 158, 202 164, 197 170
+                       C 194 184, 188 198, 178 206
+                       C 178 220, 180 236, 184 250
+                       C 232 264, 258 292, 262 340 Z"
+                    fill="url(#baldShadowGrad)" />
+              <!-- Subtle darker core for the pointed goatee/beard contour -->
+              <path d="M 106 196
+                       C 112 216, 125 230, 140 232
+                       C 155 230, 168 216, 174 196
+                       C 164 206, 152 212, 140 212
+                       C 128 212, 116 206, 106 196 Z"
+                    fill="#0f172a"
+                    fill-opacity="0.24" />
+            </svg>
+          </div>
+
+          <!-- Subtle floor reflection -->
+          <div class="intro-floor-reflection" aria-hidden="true">
+            <img src="assets/intro/mf-logo-alpha.png" alt="" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILMINA 3: Expedientes Secretos X + Dado D20 (saca 20) + acople 2s + apagado TV tubo -->
+    <div id="intro-slide-3" class="intro-slide" aria-label="Expediente Elemento X">
+      <div class="intro-crt-screen">
+        <div class="intro-crt-scanlines"></div>
+        <div id="intro-xfiles-phrase" class="intro-xfiles-phrase"></div>
+        <canvas id="intro-d20-canvas" class="intro-d20-canvas" width="440" height="300" aria-label="Animación de dado de 20 caras"></canvas>
+      </div>
+      <div class="intro-crt-flash"></div>
+    </div>
+
+    <!-- FILMINA 4: Red neuronal con sinapsis -> Logo del juego + Pulsar letra para continuar -->
+    <div id="intro-slide-4" class="intro-slide" aria-label="Red neuronal y título de Elemento X">
+      <canvas id="intro-neural-canvas" class="intro-neural-canvas"></canvas>
+      <div id="intro-game-reveal" class="intro-game-reveal">
+        <div class="intro-game-logo-ring">
+          <img src="assets/logo.jpg" alt="Elemento X" class="intro-game-logo" />
+        </div>
+        <div class="intro-press-prompt">Pulsar una letra para continuar</div>
+      </div>
+    </div>
+  </div>
+
   <div id="app">
     <!-- START / MENU SCREEN -->
     <section id="screen-menu" class="screen active">
@@ -17,18 +146,25 @@
         </div>
 
         <div class="menu-body">
-          <div class="menu-intro">
+          <div class="menu-intro menu-intro-featured">
             <p class="brand-sub">
-              Entrena el cálculo mental y los reflejos en <strong>3 modos conectados</strong>: compite por la Corona y el Top 10 en <strong>Episodios</strong> de 3 rondas con obstáculos, domina cada operación paso a paso en <strong>Práctica</strong> contra reloj, y usa tus gemas y baúles para equiparte y vencer guardianes en <strong>Modo Aventura</strong>.
+              Entrena el cálculo mental y los reflejos en <strong class="hl-core">3 modos conectados</strong>: compite por la Corona y el Top 10 en <strong class="hl-ep">Episodios</strong> de 3 rondas con obstáculos, domina cada operación paso a paso en <strong class="hl-pr">Práctica</strong> contra reloj, y usa tus gemas y baúles para equiparte y vencer guardianes en <strong class="hl-av">Modo Aventura</strong>.
             </p>
           </div>
 
-          <div class="skin-picker">
+          <div class="skin-picker avatar-collapsible">
             <div class="studio-head-row">
-              <span class="picker-label">Personaliza tu avatar</span>
-              <button id="btn-reset-journey" class="btn-reset-journey" type="button" title="Borrar progreso guardado y reiniciar como nuevo ingresante">↺ Reiniciar recorrido</button>
+              <button id="btn-toggle-avatar-studio" class="btn-avatar-toggle" type="button" aria-expanded="false" aria-controls="bean-studio-panel">
+                <span>🎨 Personaliza tu avatar</span>
+                <span class="avatar-toggle-caret" aria-hidden="true">▾</span>
+              </button>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button id="btn-replay-intro" class="btn-replay-intro" type="button" title="Volver a ver la presentación de Elemento X">▶ Ver intro</button>
+                <button id="btn-reset-journey" class="btn-reset-journey" type="button" title="Borrar progreso guardado y reiniciar como nuevo ingresante">↺ Reiniciar recorrido</button>
+              </div>
             </div>
-            <div class="bean-studio" role="group" aria-label="Estudio de personalización de avatar">
+            <div id="bean-studio-panel" class="bean-studio-collapse" hidden>
+              <div class="bean-studio" role="group" aria-label="Estudio de personalización de avatar">
               <div class="studio-preview-col">
                 <div class="carousel-canvas-wrap">
                   <canvas id="avatar-preview-canvas" width="168" height="168" class="avatar-preview-canvas"></canvas>
@@ -62,6 +198,7 @@
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
             </div>
           </div>
@@ -166,7 +303,7 @@
           </div>
           <div class="stat-chip">
             <small id="hud-qual-label">CLASIFICADOS</small>
-            <strong id="hud-qualified">0 / 8</strong>
+            <strong id="hud-qualified">0 / 4</strong>
           </div>
           <button id="btn-mute" class="btn-icon" title="Silenciar / Activar sonido">🔊</button>
           <button id="btn-menu-back" class="btn-icon" title="Volver al menú">🏠</button>
@@ -203,7 +340,7 @@
           <div class="overlay-card end-card">
             <div id="end-badge" class="end-badge">¡CLASIFICADO!</div>
             <h2 id="end-title">1.º LUGAR — MEDALLA DE ORO</h2>
-            <p id="end-reason">Clasificaste en 1.º lugar de 8 cupos.</p>
+            <p id="end-reason">Clasificaste en 1.º lugar de 4 cupos.</p>
             <div id="end-score-bonus" class="end-score-bonus hidden"></div>
             <div class="end-actions">
               <button id="btn-next-round" class="btn-primary">SIGUIENTE RONDA</button>
@@ -559,6 +696,7 @@
   <script defer src="js/adventureEngine.js"></script>
   <script defer src="js/controllers.js"></script>
   <script defer src="js/audio.js"></script>
+  <script defer src="js/intro.js"></script>
   <script defer src="js/renderer.js"></script>
   <script defer src="js/main.js"></script>
 </body>
