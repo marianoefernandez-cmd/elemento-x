@@ -729,7 +729,7 @@
       { id: 'glasses', label: 'Con gafas' }
     ],
     handStyle: [
-      { id: 'bean4', label: 'Frijol (4 dedos)' },
+      { id: 'bean4', label: 'Base (4 dedos)' },
       { id: 'normal', label: 'Redondas' },
       { id: 'gloves', label: 'Guantes' },
       { id: 'mittens', label: 'Mitones' },

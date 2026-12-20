@@ -25,7 +25,7 @@
 
           <div class="skin-picker">
             <div class="studio-head-row">
-              <span class="picker-label">Personaliza tu avatar (silueta frijol)</span>
+              <span class="picker-label">Personaliza tu avatar</span>
               <button id="btn-reset-journey" class="btn-reset-journey" type="button" title="Borrar progreso guardado y reiniciar como nuevo ingresante">↺ Reiniciar recorrido</button>
             </div>
             <div class="bean-studio" role="group" aria-label="Estudio de personalización de avatar">
@@ -33,50 +33,33 @@
                 <div class="carousel-canvas-wrap">
                   <canvas id="avatar-preview-canvas" width="168" height="168" class="avatar-preview-canvas"></canvas>
                 </div>
-                <button id="btn-avatar-reset" class="btn-reset-avatar" type="button">↺ Restablecer frijol</button>
+                <button id="btn-avatar-reset" class="btn-reset-avatar" type="button">↺ Restablecer avatar</button>
               </div>
 
               <div class="studio-palette-col">
-                <div class="color-target-tabs" role="tablist" aria-label="Parte a colorear">
-                  <button type="button" class="color-target-btn active" data-target="bodyColor">
-                    <span class="swatch-dot" data-swatch="bodyColor"></span>Torso
-                  </button>
-                  <button type="button" class="color-target-btn" data-target="legsColor">
-                    <span class="swatch-dot" data-swatch="legsColor"></span>Piernas
-                  </button>
-                  <button type="button" class="color-target-btn" data-target="visorColor">
-                    <span class="swatch-dot" data-swatch="visorColor"></span>Rostro
-                  </button>
-                  <button type="button" class="color-target-btn" data-target="footColor">
-                    <span class="swatch-dot" data-swatch="footColor"></span>Pies
-                  </button>
-                  <button type="button" class="color-target-btn" data-target="handColor">
-                    <span class="swatch-dot" data-swatch="handColor"></span>Manos
-                  </button>
-                </div>
                 <div class="wheel-row">
                   <canvas id="color-wheel-canvas" width="156" height="156" class="color-wheel-canvas" title="Elige un color de la rueda cromática"></canvas>
                   <div class="studio-shapes-col">
-                    <label class="studio-select-row">
-                      <span>Torso</span>
+                    <div class="studio-select-row active" data-target="bodyColor">
+                      <span class="studio-part-label"><span class="swatch-dot" data-swatch="bodyColor"></span>Torso</span>
                       <select id="sel-torso-style" aria-label="Forma del torso"></select>
-                    </label>
-                    <label class="studio-select-row">
-                      <span>Piernas</span>
+                    </div>
+                    <div class="studio-select-row" data-target="legsColor">
+                      <span class="studio-part-label"><span class="swatch-dot" data-swatch="legsColor"></span>Piernas</span>
                       <select id="sel-legs-style" aria-label="Forma de las piernas"></select>
-                    </label>
-                    <label class="studio-select-row">
-                      <span>Rostro</span>
+                    </div>
+                    <div class="studio-select-row" data-target="visorColor">
+                      <span class="studio-part-label"><span class="swatch-dot" data-swatch="visorColor"></span>Rostro</span>
                       <select id="sel-rostro-style" aria-label="Forma del rostro"></select>
-                    </label>
-                    <label class="studio-select-row">
-                      <span>Pies</span>
+                    </div>
+                    <div class="studio-select-row" data-target="footColor">
+                      <span class="studio-part-label"><span class="swatch-dot" data-swatch="footColor"></span>Pies</span>
                       <select id="sel-foot-style" aria-label="Forma de los pies"></select>
-                    </label>
-                    <label class="studio-select-row">
-                      <span>Manos</span>
+                    </div>
+                    <div class="studio-select-row" data-target="handColor">
+                      <span class="studio-part-label"><span class="swatch-dot" data-swatch="handColor"></span>Manos</span>
                       <select id="sel-hand-style" aria-label="Forma de las manos"></select>
-                    </label>
+                    </div>
                   </div>
                 </div>
               </div>

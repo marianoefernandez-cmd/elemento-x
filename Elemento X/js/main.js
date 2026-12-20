@@ -667,7 +667,7 @@
       const wheelCanvas = document.getElementById('color-wheel-canvas');
       const btnReset = document.getElementById('btn-avatar-reset');
       const btnResetJourney = document.getElementById('btn-reset-journey');
-      const targetBtns = Array.from(document.querySelectorAll('.color-target-btn'));
+      const partRows = Array.from(document.querySelectorAll('.studio-select-row[data-target]'));
       const swatchDots = Array.from(document.querySelectorAll('.swatch-dot'));
       const selTorso = document.getElementById('sel-torso-style');
       const selLegs = document.getElementById('sel-legs-style');
@@ -827,13 +827,17 @@
           });
         }
 
-        targetBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            activeColorTarget = btn.dataset.target || 'bodyColor';
-            targetBtns.forEach((b) => b.classList.toggle('active', b === btn));
-            audio.unlock();
-            audio.playCountdown(1);
-          });
+        const selectPartRow = (row) => {
+          activeColorTarget = row.dataset.target || 'bodyColor';
+          partRows.forEach((r) => r.classList.toggle('active', r === row));
+        };
+
+        partRows.forEach((row) => {
+          row.addEventListener('click', () => selectPartRow(row));
+          const sel = row.querySelector('select');
+          if (sel) {
+            sel.addEventListener('focus', () => selectPartRow(row));
+          }
         });
 
         if (selTorso) selTorso.addEventListener('change', () => updateCfg({ torsoStyle: selTorso.value }));
