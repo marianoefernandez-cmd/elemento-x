@@ -158,13 +158,39 @@
 
     _enterPresentation() {
       if (!this.active || this.slideIndex !== 0) return;
-      this._unlockAudio();
+
+      // Unlock Web Audio synchronously inside the tap/click gesture AND await resume()
+      const unlockPromise =
+        this.audio && typeof this.audio.unlock === 'function'
+          ? this.audio.unlock()
+          : Promise.resolve(false);
+
       if (this.video) {
         try {
           this.video.muted = false;
+          this.video.volume = 1;
+          this.video.currentTime = 0;
+          const p = this.video.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
         } catch (_) {}
       }
-      this._goToSlide(1);
+
+      this._syncSoundButton(this.audio ? !this.audio.muted : true);
+
+      // Start Slide 1 right after ctx.resume() resolves (max 120ms wait) so audio is genuinely 'running' on mobile!
+      let started = false;
+      const launch = () => {
+        if (started || !this.active || this.slideIndex !== 0) return;
+        started = true;
+        this._goToSlide(1);
+      };
+
+      if (unlockPromise && typeof unlockPromise.then === 'function') {
+        unlockPromise.then(launch);
+        setTimeout(launch, 120);
+      } else {
+        launch();
+      }
     }
 
     replay() {
@@ -992,7 +1018,7 @@
     // Síntesis de audio Web Audio (sin dependencias externas)
     // -------------------------------------------------------------------------
     _canPlayAudio() {
-      return this.audio && !this.audio.muted && this.audio.ctx && this.audio.ctx.state === 'running';
+      return this.audio && !this.audio.muted && this.audio.ctx && this.audio.ctx.state !== 'closed';
     }
 
     _playStudioSwell() {

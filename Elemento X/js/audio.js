@@ -10,15 +10,34 @@
     }
 
     unlock() {
+      // iOS 17+: hint playback session so game audio plays even if the silent switch is toggled
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (_) {}
+
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) {
           this.ctx = new AudioCtx();
         }
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
+      if (!this.ctx) return Promise.resolve(false);
+
+      const resumePromise =
+        this.ctx.state === 'suspended' ? this.ctx.resume().catch(() => {}) : Promise.resolve();
+
+      // Mobile Safari / Chrome hardware kick: play a silent 1-sample buffer inside the user gesture
+      try {
+        const buf = this.ctx.createBuffer(1, 1, 22050);
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(this.ctx.destination);
+        src.start(0);
+      } catch (_) {}
+
+      return resumePromise.then(() => this.ctx && this.ctx.state === 'running');
     }
 
     toggleMute() {
