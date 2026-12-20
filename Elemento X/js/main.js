@@ -460,7 +460,7 @@
           adventureWorld.selectTool(idx, false);
           return;
         }
-        if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && !e.repeat) {
+        if ((e.code === 'ControlLeft' || e.code === 'ControlRight' || e.key === 'Control') && !e.repeat) {
           e.preventDefault();
           audio.unlock();
           adventureWorld.strikeLockedTarget();
@@ -1070,7 +1070,7 @@
         btn.innerHTML = `<strong>${tool.label}</strong><small>[${tool.key}] ${tool.sub}</small>`;
         btn.addEventListener('click', () => {
           audio.unlock();
-          adventureWorld.selectTool(idx, true);
+          adventureWorld.selectTool(idx, false);
         });
         advHotbar.appendChild(btn);
       });
