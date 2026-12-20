@@ -1,5 +1,6 @@
 # Residuos de iteraciones previas / archivos grandes fuera de runtime
 *.mp4
+!Elemento X/assets/intro/mar.mp4
 Elemento X/assets/chars/
 Elemento X Logo.jpg
 Elemento X/assets/hero-banner.jpg
