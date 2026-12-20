@@ -364,34 +364,6 @@
     }
 
     function closeTutorial(runCallback = true) {
-      // Allow Enter to confirm active modal/overlay primary actions (while respecting Tab focus on buttons)
-      if (e.code === 'Enter') {
-        const activeTag = document.activeElement ? document.activeElement.tagName : '';
-        if (activeTag === 'BUTTON' || activeTag === 'INPUT' || activeTag === 'A') {
-          return; // Let native Enter trigger the focused element cleanly
-        }
-        if (!overlayRoundEnd.classList.contains('hidden')) {
-          e.preventDefault();
-          btnNextRound.click();
-          return;
-        }
-        if (tutorialOpen) {
-          e.preventDefault();
-          btnTutNext.click();
-          return;
-        }
-        if (!overlayAdvForge.classList.contains('hidden')) {
-          e.preventDefault();
-          closeAdvForge();
-          return;
-        }
-        if (!overlayAdvMissions.classList.contains('hidden')) {
-          e.preventDefault();
-          closeAdvMissions();
-          return;
-        }
-      }
-
       if (!tutorialOpen) return;
       tutorialOpen = false;
       setSkipAutoTutorial(chkTutDontShow.checked);
@@ -449,6 +421,33 @@
           closeRecordsModal();
         }
         return;
+      }
+
+      // Allow Enter to confirm active modal/overlay primary actions (while respecting Tab focus on buttons)
+      if (e.code === 'Enter') {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag !== 'BUTTON' && activeTag !== 'INPUT' && activeTag !== 'A') {
+          if (!overlayRoundEnd.classList.contains('hidden')) {
+            e.preventDefault();
+            btnNextRound.click();
+            return;
+          }
+          if (tutorialOpen) {
+            e.preventDefault();
+            btnTutNext.click();
+            return;
+          }
+          if (!overlayAdvForge.classList.contains('hidden')) {
+            e.preventDefault();
+            closeAdvForge();
+            return;
+          }
+          if (!overlayAdvMissions.classList.contains('hidden')) {
+            e.preventDefault();
+            closeAdvMissions();
+            return;
+          }
+        }
       }
 
       // Keyboard shortcuts during Adventure mode: 1-5 select value, CTRL strikes target
