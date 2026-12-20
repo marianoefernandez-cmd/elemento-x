@@ -217,6 +217,29 @@
       transform: scale(1) translateY(0);
     }
 
+    #press-any-key {
+      margin-top: 1.6rem;
+      font-size: clamp(0.9rem, 1.6vw, 1.2rem);
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #fde047;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    #press-any-key.visible {
+      opacity: 1;
+      animation: pulsePress 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulsePress {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
     /* CONTROLS BAR (hide with H for clean OBS / Win+G recording) */
     #controls {
       position: fixed;
@@ -302,6 +325,7 @@
         <img src="assets/logo.jpg" alt="Elemento: X" />
       </div>
       <div class="logo-title">ELEMENTO: <span class="x-gold">X</span></div>
+      <div id="press-any-key">Pulsar cualquier tecla</div>
     </section>
 
     <!-- HIDDEN AUDIO PLAYERS -->
@@ -334,6 +358,7 @@
       const slide2 = document.getElementById('slide-2');
       const twText = document.getElementById('tw-text');
       const slideLogo = document.getElementById('slide-logo');
+      const pressAnyKeyEl = document.getElementById('press-any-key');
       const flashEl = document.getElementById('flash');
       const crtBeam = document.getElementById('crt-beam');
       const clipEp = document.getElementById('clip-episode');
@@ -538,6 +563,7 @@
       }
 
       let playing = false;
+      let finished = false;
       let t = 0;
       let lastTs = 0;
       let fired = {};
@@ -545,11 +571,13 @@
 
       function resetFlags() {
         fired = {};
+        finished = false;
         lastTwChars = 0;
         twText.textContent = '';
         slide1.classList.remove('active', 'playing');
         slide2.classList.remove('active');
         slideLogo.classList.remove('active', 'revealed');
+        if (pressAnyKeyEl) pressAnyKeyEl.classList.remove('visible');
         clipEp.classList.remove('visible');
         clipAdv.classList.remove('visible');
         clipCue.classList.remove('visible');
@@ -818,6 +846,8 @@
         }
         if (playing && t >= T.END) {
           playing = false;
+          finished = true;
+          if (pressAnyKeyEl) pressAnyKeyEl.classList.add('visible');
         }
 
         requestAnimationFrame(tick);
@@ -850,10 +880,25 @@
       document.getElementById('btn-hide').addEventListener('click', () => controls.classList.toggle('hidden'));
 
       window.addEventListener('keydown', (e) => {
+        if (finished) {
+          window.location.href = 'index.html';
+          return;
+        }
+        ensureAudio();
         if (e.code === 'KeyH') controls.classList.toggle('hidden');
         if (e.code === 'Space') { e.preventDefault(); startPlayback(0); }
       });
 
+      window.addEventListener('pointerdown', () => {
+        if (finished) {
+          window.location.href = 'index.html';
+          return;
+        }
+        ensureAudio();
+      });
+
+      // Auto-play on load
+      startPlayback(0);
       requestAnimationFrame(tick);
     })();
   </script>
