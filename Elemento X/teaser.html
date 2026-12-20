@@ -7,6 +7,10 @@
   <style>
     :root {
       --bg: #050811;
+      --add: #38bdf8;
+      --sub: #ff5722;
+      --mul: #facc15;
+      --div: #c084fc;
       --text: #f8fafc;
     }
 
@@ -49,9 +53,7 @@
       transition: opacity 0.12s linear;
     }
 
-    video.clip-layer.visible {
-      opacity: 0.55;
-    }
+    video.clip-layer.visible { opacity: 1; }
 
     .slide {
       position: absolute;
@@ -104,50 +106,73 @@
       animation: studioHit 1.6s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
     }
 
-    /* SLIDE 2: Typewriter tagline */
+    /* SLIDE 2: Typewriter report */
     #slide-2 .typewriter-box {
-      max-width: 980px;
+      max-width: 960px;
       font-family: 'Courier New', Courier, monospace;
-      font-size: clamp(1.75rem, 3.8vw, 3.2rem);
+      font-size: clamp(1.85rem, 4.1vw, 3.35rem);
       font-weight: 700;
       line-height: 1.45;
-      color: #f8fafc;
+      color: #f1f5f9;
+      letter-spacing: 0.03em;
       text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
-      min-height: 3.2em;
+      white-space: pre-line;
+      min-height: 3.1em;
     }
 
-    .tw-cursor {
+    #slide-2 .tw-cursor {
       display: inline-block;
-      width: 0.55ch;
+      width: 0.52ch;
       height: 1.05em;
       background: #f8fafc;
       vertical-align: -0.14em;
       margin-left: 3px;
-      animation: blinkCursor 0.72s step-end infinite;
+      animation: blinkCursor 0.55s steps(1) infinite;
     }
 
     @keyframes blinkCursor {
       50% { opacity: 0; }
     }
 
-    /* FLASH + CRT TV POWER-OFF */
+    /* Cue badge */
+    .clip-cue {
+      position: absolute;
+      bottom: 9vh;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #fde047;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .clip-cue.visible { opacity: 1; }
+
+    /* FLASH + CRT TV SHUTDOWN */
     #flash {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
+      background: #ffffff;
       opacity: 0;
       pointer-events: none;
     }
 
-    #crt-line {
+    #crt-beam {
       position: absolute;
-      left: 0;
-      right: 0;
+      left: 50%;
       top: 50%;
-      height: 6px;
-      transform: translateY(-50%) scaleX(0);
+      width: 100vw;
+      height: 100vh;
+      transform: translate(-50%, -50%);
       background: #ffffff;
-      box-shadow: 0 0 28px 8px rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 40px 12px rgba(255, 255, 255, 0.85);
       opacity: 0;
       pointer-events: none;
     }
@@ -181,24 +206,13 @@
       text-shadow: 0 0 42px rgba(250, 204, 21, 0.45), 0 6px 24px rgba(0, 0, 0, 0.9);
       opacity: 0;
       transform: translateY(14px);
-      transition: opacity 1.8s ease 0.25s, transform 1.8s ease 0.25s;
+      transition: opacity 1.8s ease 0.2s, transform 1.8s ease 0.2s;
     }
 
     #slide-logo .logo-title .x-gold { color: #facc15; }
 
-    #slide-logo .logo-sub {
-      font-size: clamp(0.85rem, 1.5vw, 1.15rem);
-      font-weight: 700;
-      letter-spacing: 0.34em;
-      color: rgba(203, 213, 225, 0.8);
-      text-transform: uppercase;
-      opacity: 0;
-      transition: opacity 1.4s ease 0.8s;
-    }
-
     #slide-logo.revealed .logo-wrap,
-    #slide-logo.revealed .logo-title,
-    #slide-logo.revealed .logo-sub {
+    #slide-logo.revealed .logo-title {
       opacity: 1;
       transform: scale(1) translateY(0);
     }
@@ -262,6 +276,7 @@
 <body>
   <div id="stage">
     <canvas id="fx"></canvas>
+    <video id="clip-episode" class="clip-layer" muted playsinline></video>
     <video id="clip-adventure" class="clip-layer" muted playsinline></video>
 
     <!-- FILMINA 1 -->
@@ -270,14 +285,16 @@
       <div class="dev-title">MF Ed-Games</div>
     </section>
 
-    <!-- FILMINA 2: TYPEWRITER -->
+    <!-- FILMINA 2: Typewriter report -->
     <section id="slide-2" class="slide">
-      <div id="typewriter-box" class="typewriter-box"></div>
+      <p class="typewriter-box"><span id="tw-text"></span><span class="tw-cursor"></span></p>
     </section>
 
-    <!-- FLASH & CRT SHUTDOWN -->
+    <div id="clip-cue" class="clip-cue"></div>
+
+    <!-- FLASH & CRT TV SHUTDOWN -->
     <div id="flash"></div>
-    <div id="crt-line"></div>
+    <div id="crt-beam"></div>
 
     <!-- LOGO REVEAL -->
     <section id="slide-logo" class="slide">
@@ -285,21 +302,23 @@
         <img src="assets/logo.jpg" alt="Elemento: X" />
       </div>
       <div class="logo-title">ELEMENTO: <span class="x-gold">X</span></div>
-      <div class="logo-sub">Operaciones en Carrera</div>
     </section>
 
+    <!-- HIDDEN AUDIO PLAYERS -->
     <audio id="audio-intro"></audio>
     <audio id="audio-outro"></audio>
 
+    <!-- CONTROL BAR -->
     <div id="controls">
       <button id="btn-play" class="primary" type="button">▶ Reproducir</button>
       <button id="btn-restart" type="button">↺ Reiniciar</button>
       <button id="btn-fs" type="button">⛶ Fullscreen</button>
-      <button id="btn-jump-d20" type="button">Ir a Dados</button>
-      <button id="btn-jump-neural" type="button">Ir a Estallido + Red</button>
+      <button id="btn-jump-dice" type="button">Ir a Dados</button>
+      <button id="btn-jump-neural" type="button">Ir a Red + Logo</button>
       <label class="file-btn">🎵 Audio 1<input id="in-audio-1" type="file" accept="audio/*,video/*" /></label>
       <label class="file-btn">🎵 Audio 2 (cierre)<input id="in-audio-2" type="file" accept="audio/*,video/*" /></label>
-      <label class="file-btn">🎬 Clip fondo<input id="in-clip-adv" type="file" accept="video/*" /></label>
+      <label class="file-btn">🎬 Clip Episodio<input id="in-clip-ep" type="file" accept="video/*" /></label>
+      <label class="file-btn">🎬 Clip Aventura<input id="in-clip-adv" type="file" accept="video/*" /></label>
       <button id="btn-hide" type="button" title="Atajo: tecla H">Ocultar (H)</button>
       <span id="timer-readout">0.0s</span>
     </div>
@@ -313,22 +332,23 @@
       const ctx = canvas.getContext('2d');
       const slide1 = document.getElementById('slide-1');
       const slide2 = document.getElementById('slide-2');
-      const twBox = document.getElementById('typewriter-box');
+      const twText = document.getElementById('tw-text');
       const slideLogo = document.getElementById('slide-logo');
       const flashEl = document.getElementById('flash');
-      const crtLine = document.getElementById('crt-line');
+      const crtBeam = document.getElementById('crt-beam');
+      const clipEp = document.getElementById('clip-episode');
       const clipAdv = document.getElementById('clip-adventure');
+      const clipCue = document.getElementById('clip-cue');
       const audioIntro = document.getElementById('audio-intro');
       const audioOutro = document.getElementById('audio-outro');
       const controls = document.getElementById('controls');
       const timerReadout = document.getElementById('timer-readout');
 
       const ELEM_COLORS = ['#38bdf8', '#ff5722', '#facc15', '#c084fc'];
-      const MONO_COLORS = ['#ffffff', '#cbd5e1', '#64748b', '#334155'];
+      const MONO_COLORS = ['#ffffff', '#cbd5e1', '#64748b', '#1e293b', '#94a3b8'];
       const ELEM_SYMS = ['+', '−', '×', '÷'];
 
-      const LINE_1 = 'Escenario donde el conocimiento';
-      const LINE_2 = 'te prepara para liderar y ganar.';
+      const TW_PHRASE = 'Escenario que te prepara\npara liderar y ganar.';
 
       let W = window.innerWidth;
       let H = window.innerHeight;
@@ -343,34 +363,37 @@
 
       // Timeline marks (seconds)
       const T = {
-        S1_END: 3.5,          // Slide 1 ends (+ 0.25s clean black air)
-        S2_START: 3.75,       // Slide 2 typewriter starts
-        S2_END: 10.5,         // Slide 2 ends
-        D16_START: 10.5,      // Beat 1: d20 -> 16 (freeze 0.2s)
-        D16_FREEZE: 12.5,
-        D3_START: 12.7,       // Beat 2: d20 -> 3 (freeze 0.2s)
-        D3_FREEZE: 14.7,
-        D20_START: 14.9,      // Beat 3: d20 -> 20 (freeze 0.3s)
-        D20_FREEZE: 17.9,
-        FLASH_START: 18.2,    // White radial burst + soft high whine (~3s)
-        CRT_COLLAPSE: 20.85,  // Old tube TV collapse line
-        BLACK_START: 21.3,    // Total black pause
-        NEURAL_START: 21.8,   // Neural network ignites
-        LOGO_REVEAL: 23.6,    // Logo fade + glow (1.8s)
-        OUTRO_AUDIO: 24.0,    // Closing audio cue
-        END: 29.0
+        S1_END: 3.5,         // Slide 1 ends (+ 0.25s black air)
+        S2_START: 3.75,      // Typewriter report
+        S2_END: 10.5,
+        D1_START: 10.5,      // Roll 1 -> 16 (10 -> 3 -> 16)
+        D1_LOCK: 12.1,
+        D1_END: 12.5,
+        D2_START: 12.5,      // Roll 2 -> 3 (14 -> 1 -> 3)
+        D2_LOCK: 14.3,
+        D2_END: 14.7,
+        D3_START: 14.7,      // Roll 3 -> 20 (14 -> 7 -> 20)
+        D3_LOCK: 17.4,
+        D3_END: 18.0,
+        FLASH_START: 18.0,   // White burst + 3s feedback whine + CRT off
+        CRT_START: 20.3,     // Collapses like old tube TV
+        BLACK_START: 21.1,
+        NEURAL_START: 21.5,  // Neural network ignites
+        LOGO_REVEAL: 23.3,   // Fade + glow 1.8s
+        OUTRO_AUDIO: 23.6,   // Closing audio
+        END: 28.0
       };
 
-      // Very slow monochrome particles for Slide 2
-      const particles = Array.from({ length: 44 }, (_, i) => ({
+      // Monochrome slow particles for Slide 2 (white, black/dark, gray)
+      const monoParticles = Array.from({ length: 56 }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
-        r: 2.2 + Math.random() * 3.8,
-        vy: -0.004 - Math.random() * 0.008,
+        r: 2 + Math.random() * 4,
+        vy: -0.005 - Math.random() * 0.009,
         vx: (Math.random() - 0.5) * 0.004,
         color: MONO_COLORS[i % MONO_COLORS.length],
         sym: ELEM_SYMS[i % 4],
-        alpha: 0.16 + Math.random() * 0.42
+        alpha: 0.14 + Math.random() * 0.36
       }));
 
       // Neural network nodes converging to center
@@ -409,11 +432,8 @@
       buildNeuralNet();
       window.addEventListener('resize', buildNeuralNet);
 
-      // Web Audio synthesized SFX (typewriter, carriage return, d20 tension, CRT feedback/power-off)
+      // Web Audio synthesized SFX (typewriter, carriage return, d20 tension, CRT feedback turn-off)
       let audioCtx = null;
-      let feedbackOsc = null;
-      let feedbackGain = null;
-
       function ensureAudio() {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -422,108 +442,99 @@
         if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       }
 
-      function stopFeedback() {
-        if (feedbackOsc) {
-          try { feedbackOsc.stop(); } catch (_) {}
-          feedbackOsc = null;
-          feedbackGain = null;
-        }
-      }
-
-      function playKeyClick() {
+      function playKeystroke() {
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
-        const bufferSize = Math.floor(audioCtx.sampleRate * 0.022);
-        const buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
-        }
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1800 + Math.random() * 700;
+        const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.11, now);
-        src.connect(filter);
-        filter.connect(g);
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1400 + Math.random() * 450, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.028);
+        g.gain.setValueAtTime(0.055, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+        osc.connect(g);
         g.connect(audioCtx.destination);
-        src.start(now);
+        osc.start(now);
+        osc.stop(now + 0.035);
       }
 
       function playCarriageReturn() {
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
-        // Classic bell "ding"
+        // Classic typewriter bell "ding!"
         const bell = audioCtx.createOscillator();
         const bg = audioCtx.createGain();
         bell.type = 'sine';
-        bell.frequency.setValueAtTime(2280, now);
-        bg.gain.setValueAtTime(0.001, now);
-        bg.gain.linearRampToValueAtTime(0.14, now + 0.01);
+        bell.frequency.setValueAtTime(2200, now);
+        bg.gain.setValueAtTime(0.11, now);
         bg.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
         bell.connect(bg);
         bg.connect(audioCtx.destination);
         bell.start(now);
-        bell.stop(now + 0.45);
-        // Short mechanical slide roll noise
-        const len = Math.floor(audioCtx.sampleRate * 0.16);
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const flt = audioCtx.createBiquadFilter();
-        flt.type = 'lowpass';
-        flt.frequency.value = 950;
-        const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(0.09, now + 0.04);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        src.connect(flt);
-        flt.connect(ng);
-        ng.connect(audioCtx.destination);
-        src.start(now + 0.04);
+        bell.stop(now + 0.44);
+
+        // Quick roller return zip
+        const zip = audioCtx.createOscillator();
+        const zg = audioCtx.createGain();
+        zip.type = 'sawtooth';
+        zip.frequency.setValueAtTime(280, now + 0.06);
+        zip.frequency.linearRampToValueAtTime(540, now + 0.24);
+        zg.gain.setValueAtTime(0.03, now + 0.06);
+        zg.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        zip.connect(zg);
+        zg.connect(audioCtx.destination);
+        zip.start(now + 0.06);
+        zip.stop(now + 0.28);
       }
 
-      function playTone(freq, dur, type, vol, endFreq) {
+      function playTensionRise(dur, endFreq) {
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
         g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(vol, now + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        g.gain.linearRampToValueAtTime(0.16, now + dur * 0.6);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.14);
         osc.connect(g);
         g.connect(audioCtx.destination);
         osc.start(now);
-        osc.stop(now + dur + 0.03);
+        osc.stop(now + dur + 0.16);
       }
 
-      function startCrtWhineAndPowerOff() {
+      function playCrtShutdownFeedback() {
         if (!audioCtx) return;
-        stopFeedback();
         const now = audioCtx.currentTime;
-        feedbackOsc = audioCtx.createOscillator();
-        feedbackGain = audioCtx.createGain();
-        feedbackOsc.type = 'sine';
-        // Soft high-pitched coupling whine sustained ~2.65s then CRT power-off drop!
-        feedbackOsc.frequency.setValueAtTime(3450, now);
-        feedbackOsc.frequency.linearRampToValueAtTime(3720, now + 2.55);
-        feedbackOsc.frequency.exponentialRampToValueAtTime(75, now + 3.05);
+        // Soft high-pitched feedback held ~2.3s then drops sharply like unplugging an old CRT TV
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(4200, now);
+        osc.frequency.setValueAtTime(4180, now + 2.2);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 3.0);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.065, now + 0.15);
+        g.gain.setValueAtTime(0.06, now + 2.25);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 3.05);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 3.1);
 
-        feedbackGain.gain.setValueAtTime(0.001, now);
-        feedbackGain.gain.linearRampToValueAtTime(0.055, now + 0.14);
-        feedbackGain.gain.setValueAtTime(0.052, now + 2.55);
-        feedbackGain.gain.exponentialRampToValueAtTime(0.001, now + 3.12);
-
-        feedbackOsc.connect(feedbackGain);
-        feedbackGain.connect(audioCtx.destination);
-        feedbackOsc.start(now);
-        feedbackOsc.stop(now + 3.15);
+        // Soft unplug thump at the end
+        const thump = audioCtx.createOscillator();
+        const tg = audioCtx.createGain();
+        thump.type = 'sine';
+        thump.frequency.setValueAtTime(140, now + 2.82);
+        thump.frequency.exponentialRampToValueAtTime(42, now + 3.05);
+        tg.gain.setValueAtTime(0.14, now + 2.82);
+        tg.gain.exponentialRampToValueAtTime(0.001, now + 3.08);
+        thump.connect(tg);
+        tg.connect(audioCtx.destination);
+        thump.start(now + 2.82);
+        thump.stop(now + 3.1);
       }
 
       let playing = false;
@@ -533,20 +544,20 @@
       let lastTwChars = 0;
 
       function resetFlags() {
-        stopFeedback();
         fired = {};
         lastTwChars = 0;
-        twBox.innerHTML = '';
+        twText.textContent = '';
         slide1.classList.remove('active', 'playing');
         slide2.classList.remove('active');
         slideLogo.classList.remove('active', 'revealed');
+        clipEp.classList.remove('visible');
         clipAdv.classList.remove('visible');
+        clipCue.classList.remove('visible');
         flashEl.style.opacity = '0';
-        crtLine.style.opacity = '0';
-        crtLine.style.transform = 'translateY(-50%) scaleX(0)';
+        crtBeam.style.opacity = '0';
+        crtBeam.style.transform = 'translate(-50%, -50%) scale(1, 1)';
         [audioIntro, audioOutro].forEach((a) => { a.pause(); a.currentTime = 0; });
-        clipAdv.pause();
-        clipAdv.currentTime = 0;
+        [clipEp, clipAdv].forEach((v) => { v.pause(); v.currentTime = 0; });
       }
 
       function startPlayback(fromSec = 0) {
@@ -557,17 +568,17 @@
         lastTs = performance.now();
       }
 
-      function drawD20(num, prog, settled, accentHex) {
+      function drawD20(num, prog, settled, accent) {
         const cx = W / 2;
         const cy = H / 2;
-        const r = Math.min(W, H) * 0.15;
-        const scale = settled ? 1.18 : 0.94 + Math.sin(prog * 14) * 0.05;
+        const r = Math.min(W, H) * 0.145;
+        const scale = settled ? 1.18 : 0.94 + Math.sin(prog * 16) * 0.05;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(scale, scale);
 
         const glow = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 2.2);
-        glow.addColorStop(0, settled ? `${accentHex}88` : 'rgba(56,189,248,0.22)');
+        glow.addColorStop(0, settled ? `${accent}88` : 'rgba(56,189,248,0.28)');
         glow.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
@@ -577,7 +588,7 @@
         ctx.save();
         if (!settled) ctx.rotate(prog * (1 - prog * 0.72) * 18);
         ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = settled ? accentHex : '#cbd5e1';
+        ctx.strokeStyle = settled ? accent : '#94a3b8';
         ctx.lineWidth = 5;
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
@@ -591,7 +602,7 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = settled ? `${accentHex}99` : 'rgba(203,213,225,0.35)';
+        ctx.strokeStyle = settled ? `${accent}aa` : 'rgba(148,163,184,0.35)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         for (let i = 0; i < 3; i++) {
@@ -605,8 +616,8 @@
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = settled ? accentHex : '#ffffff';
-        ctx.font = `900 ${Math.round(r * 0.72)}px system-ui, sans-serif`;
+        ctx.fillStyle = settled ? accent : '#ffffff';
+        ctx.font = `900 ${Math.round(r * 0.74)}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(num), 0, 4);
@@ -637,11 +648,9 @@
 
           if (p >= 1 && converge < 0.95) {
             const pulseT = (elapsed * 1.4 + edge.delay * 2) % 1;
-            const px = x1 + (x2 - x1) * pulseT;
-            const py = y1 + (y2 - y1) * pulseT;
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+            ctx.arc(x1 + (x2 - x1) * pulseT, y1 + (y2 - y1) * pulseT, 2.5, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
@@ -687,10 +696,10 @@
           slide1.classList.remove('active');
         }
 
-        // SLIDE 2: Typewriter + very slow monochrome elemental particles
+        // SLIDE 2: Typewriter + monochrome slow elemental particles
         if (t >= T.S2_START && t < T.S2_END) {
           slide2.classList.add('active');
-          particles.forEach((p) => {
+          monoParticles.forEach((p) => {
             p.x = (p.x + p.vx * dt * 6 + 1) % 1;
             p.y = (p.y + p.vy * dt * 6 + 1) % 1;
             ctx.save();
@@ -701,97 +710,99 @@
             ctx.restore();
           });
 
-          const totalChars = LINE_1.length + LINE_2.length;
-          const twElapsed = t - T.S2_START;
-          const charsToShow = Math.min(totalChars, Math.floor(twElapsed * 12.5));
-          if (playing && charsToShow > lastTwChars) {
-            if (lastTwChars < LINE_1.length && charsToShow >= LINE_1.length && !fired.carriage) {
-              fired.carriage = true;
-              playCarriageReturn();
-            } else {
-              playKeyClick();
-            }
-            lastTwChars = charsToShow;
+          // Typewriter progression (pause slightly at newline for carriage return)
+          const elapsed = t - T.S2_START;
+          const nlIdx = TW_PHRASE.indexOf('\n');
+          const charsPerSec = 10.5;
+          let count = 0;
+          if (elapsed < nlIdx / charsPerSec) {
+            count = Math.floor(elapsed * charsPerSec);
+          } else if (elapsed < nlIdx / charsPerSec + 0.55) {
+            count = nlIdx;
+          } else {
+            count = nlIdx + 1 + Math.floor((elapsed - nlIdx / charsPerSec - 0.55) * charsPerSec);
           }
-          const l1 = LINE_1.slice(0, Math.min(LINE_1.length, charsToShow));
-          const l2 = charsToShow > LINE_1.length ? LINE_2.slice(0, charsToShow - LINE_1.length) : '';
-          twBox.innerHTML = `${l1}${charsToShow > LINE_1.length ? '<br/>' + l2 : ''}<span class="tw-cursor"></span>`;
+          count = Math.max(0, Math.min(TW_PHRASE.length, count));
+          if (playing && count > lastTwChars) {
+            const ch = TW_PHRASE[count - 1];
+            if (ch === '\n') playCarriageReturn();
+            else if (ch !== ' ') playKeystroke();
+            lastTwChars = count;
+          }
+          twText.textContent = TW_PHRASE.slice(0, count);
         } else {
           slide2.classList.remove('active');
         }
 
-        // Optional background video clip across the 3 d20 beats
-        if (t >= T.D16_START && t < T.FLASH_START) {
-          if (clipAdv.src && !fired.clip) {
-            fired.clip = true;
-            clipAdv.classList.add('visible');
-            clipAdv.play().catch(() => {});
-          }
-        } else {
+        // Optional background clips during triple d20 sequence
+        if (t >= T.D1_START && t < T.D2_END && clipEp.src && !fired.ep) {
+          fired.ep = true;
+          clipEp.classList.add('visible');
+          clipEp.play().catch(() => {});
+        } else if (t >= T.D2_END || t < T.D1_START) {
+          clipEp.classList.remove('visible');
+        }
+
+        if (t >= T.D2_END && t < T.FLASH_START && clipAdv.src && !fired.adv) {
+          fired.adv = true;
+          clipAdv.classList.add('visible');
+          clipAdv.play().catch(() => {});
+        } else if (t >= T.FLASH_START || t < T.D2_END) {
           clipAdv.classList.remove('visible');
         }
 
-        // BEAT 1: d20 -> 16 (10 -> 3 -> 16)
-        if (t >= T.D16_START && t < T.D3_START) {
-          const prog = Math.min(1, (t - T.D16_START) / (T.D16_FREEZE - T.D16_START));
-          const seq = [8, 19, 4, 11, 2, 17, 10, 3, 16];
-          const idx = prog >= 1 ? seq.length - 1 : Math.min(seq.length - 2, Math.floor(Math.pow(prog, 0.72) * (seq.length - 1)));
-          const settled = t >= T.D16_FREEZE;
-          if (settled && !fired.d16Lock) {
-            fired.d16Lock = true;
-            playTone(330, 0.2, 'triangle', 0.16, 495);
-          }
+        // TRIPLE D20 CLIMAX: 16 -> 3 -> 20
+        if (t >= T.D1_START && t < T.D1_END) {
+          const seq = [4, 19, 8, 12, 10, 3, 16];
+          const prog = Math.min(1, (t - T.D1_START) / (T.D1_LOCK - T.D1_START));
+          const settled = t >= T.D1_LOCK;
+          const idx = settled ? seq.length - 1 : Math.min(seq.length - 2, Math.floor(Math.pow(prog, 0.72) * (seq.length - 1)));
+          if (settled && !fired.d1) { fired.d1 = true; playTensionRise(0.24, 620); }
           drawD20(seq[idx], prog, settled, '#38bdf8');
-        }
-
-        // BEAT 2: d20 -> 3 (14 -> 1 -> 3)
-        if (t >= T.D3_START && t < T.D20_START) {
-          const prog = Math.min(1, (t - T.D3_START) / (T.D3_FREEZE - T.D3_START));
-          const seq = [19, 6, 12, 9, 17, 5, 14, 1, 3];
-          const idx = prog >= 1 ? seq.length - 1 : Math.min(seq.length - 2, Math.floor(Math.pow(prog, 0.72) * (seq.length - 1)));
-          const settled = t >= T.D3_FREEZE;
-          if (settled && !fired.d3Lock) {
-            fired.d3Lock = true;
-            playTone(220, 0.22, 'sawtooth', 0.15, 140);
-          }
+          if (!clipEp.src) { clipCue.textContent = 'RARO · 16'; clipCue.classList.add('visible'); }
+        } else if (t >= T.D2_START && t < T.D2_END) {
+          const seq = [17, 9, 5, 11, 14, 1, 3];
+          const prog = Math.min(1, (t - T.D2_START) / (T.D2_LOCK - T.D2_START));
+          const settled = t >= T.D2_LOCK;
+          const idx = settled ? seq.length - 1 : Math.min(seq.length - 2, Math.floor(Math.pow(prog, 0.72) * (seq.length - 1)));
+          if (settled && !fired.d2) { fired.d2 = true; playTensionRise(0.28, 720); }
           drawD20(seq[idx], prog, settled, '#ef4444');
-        }
-
-        // BEAT 3: d20 -> 20 (14 -> 7 -> 20)
-        if (t >= T.D20_START && t < T.FLASH_START) {
-          const prog = Math.min(1, (t - T.D20_START) / (T.D20_FREEZE - T.D20_START));
-          const seq = [4, 18, 9, 15, 2, 19, 14, 7, 20];
-          const idx = prog >= 1 ? seq.length - 1 : Math.min(seq.length - 2, Math.floor(Math.pow(prog, 0.72) * (seq.length - 1)));
-          const settled = t >= T.D20_FREEZE;
-          if (settled && !fired.d20Lock) {
-            fired.d20Lock = true;
-            playTone(440, 0.3, 'triangle', 0.22, 880);
-          }
+          if (!clipEp.src) { clipCue.textContent = '¡BAJO! · 3'; clipCue.classList.add('visible'); }
+        } else if (t >= T.D3_START && t < T.D3_END) {
+          const seq = [6, 18, 9, 13, 14, 7, 20];
+          const prog = Math.min(1, (t - T.D3_START) / (T.D3_LOCK - T.D3_START));
+          const settled = t >= T.D3_LOCK;
+          const idx = settled ? seq.length - 1 : Math.min(seq.length - 2, Math.floor(Math.pow(prog, 0.72) * (seq.length - 1)));
+          if (settled && !fired.d3) { fired.d3 = true; playTensionRise(0.42, 980); }
           drawD20(seq[idx], prog, settled, '#facc15');
+          if (!clipAdv.src) { clipCue.textContent = 'DUELO FINAL · 20'; clipCue.classList.add('visible'); }
+        } else {
+          clipCue.classList.remove('visible');
         }
 
-        // FLASH + SOFT HIGH WHINE + OLD CRT TV COLLAPSE
-        if (t >= T.FLASH_START && t < T.BLACK_START) {
+        // FLASH + 3s SOFT FEEDBACK + OLD CRT TV TURN-OFF
+        if (t >= T.FLASH_START && t < T.CRT_START) {
           if (!fired.flash) {
             fired.flash = true;
-            startCrtWhineAndPowerOff();
+            playCrtShutdownFeedback();
           }
-          if (t < T.CRT_COLLAPSE) {
-            const fp = (t - T.FLASH_START) / (T.CRT_COLLAPSE - T.FLASH_START);
-            flashEl.style.opacity = fp < 0.18 ? '1' : String(Math.max(0.28, 1 - (fp - 0.18) * 0.72));
-            crtLine.style.opacity = '0';
+          const fp = (t - T.FLASH_START) / (T.CRT_START - T.FLASH_START);
+          flashEl.style.opacity = String(Math.max(0.18, 1 - fp * 0.55));
+          crtBeam.style.opacity = '0';
+        } else if (t >= T.CRT_START && t < T.BLACK_START) {
+          flashEl.style.opacity = '0';
+          const cp = (t - T.CRT_START) / (T.BLACK_START - T.CRT_START);
+          crtBeam.style.opacity = String(Math.max(0, 1 - Math.max(0, cp - 0.72) / 0.28));
+          if (cp < 0.45) {
+            const sy = Math.max(0.008, 1 - cp / 0.45);
+            crtBeam.style.transform = `translate(-50%, -50%) scale(1, ${sy})`;
           } else {
-            const cp = (t - T.CRT_COLLAPSE) / (T.BLACK_START - T.CRT_COLLAPSE);
-            flashEl.style.opacity = '0';
-            crtLine.style.opacity = String(Math.max(0, 1 - cp));
-            const sx = cp < 0.65 ? 1 - cp * 0.15 : Math.max(0, 1 - (cp - 0.65) / 0.35);
-            const hPx = cp < 0.35 ? 120 * (1 - cp / 0.35) + 4 : 4;
-            crtLine.style.height = `${hPx}px`;
-            crtLine.style.transform = `translateY(-50%) scaleX(${sx})`;
+            const sx = Math.max(0.006, 1 - (cp - 0.45) / 0.45);
+            crtBeam.style.transform = `translate(-50%, -50%) scale(${sx}, 0.008)`;
           }
         } else {
           flashEl.style.opacity = '0';
-          crtLine.style.opacity = '0';
+          crtBeam.style.opacity = '0';
         }
 
         // NEURAL NETWORK -> ELEMENTO: X LOGO
@@ -825,11 +836,12 @@
       }
       bindLocalFile('in-audio-1', audioIntro);
       bindLocalFile('in-audio-2', audioOutro);
+      bindLocalFile('in-clip-ep', clipEp);
       bindLocalFile('in-clip-adv', clipAdv);
 
       document.getElementById('btn-play').addEventListener('click', () => startPlayback(0));
       document.getElementById('btn-restart').addEventListener('click', () => startPlayback(0));
-      document.getElementById('btn-jump-d20').addEventListener('click', () => startPlayback(T.D16_START));
+      document.getElementById('btn-jump-dice').addEventListener('click', () => startPlayback(T.D1_START));
       document.getElementById('btn-jump-neural').addEventListener('click', () => startPlayback(T.FLASH_START));
       document.getElementById('btn-fs').addEventListener('click', () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
