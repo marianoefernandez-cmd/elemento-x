@@ -23,7 +23,12 @@
     const screenAdventure = document.getElementById('screen-adventure');
 
     const lvlButtons = Array.from(document.querySelectorAll('.lvl-btn'));
-    const skinButtonsWrap = document.getElementById('skin-buttons');
+    const avatarPreviewCanvas = document.getElementById('avatar-preview-canvas');
+    const avatarGearSummary = document.getElementById('avatar-gear-summary');
+    const avatarArchButtons = document.getElementById('avatar-arch-buttons');
+    const avatarBodySwatches = document.getElementById('avatar-body-swatches');
+    const avatarTrimSwatches = document.getElementById('avatar-trim-swatches');
+    const avatarVisorSwatches = document.getElementById('avatar-visor-swatches');
     const btnStart = document.getElementById('btn-start');
     const btnPractice = document.getElementById('btn-practice');
     const btnAdventure = document.getElementById('btn-adventure');
@@ -152,7 +157,7 @@
     ];
 
     let selectedStartLevel = 1;
-    let selectedSkinId = 'ninja_gold';
+    let selectedSkinId = 'custom';
     let activePracticeOp = '+';
     let lastShownProblemId = null;
     let lastShownScore = -1;
@@ -649,72 +654,107 @@
       return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
     }
 
-    // Character skin picker (live vector canvas previews)
-    function loadSavedSkinId() {
-      try {
-        const saved = localStorage.getItem(PLAYER_SKIN_KEY);
-        if (saved && EX.CHARACTER_SKINS.some((s) => s.id === saved)) {
-          return saved;
-        }
-      } catch (_) {
-        // Ignore storage errors
+    // Customizable Avatar Studio (base design + live equipped gear from all 3 modes)
+    let customAvatarCfg = EX.loadCustomAvatar ? EX.loadCustomAvatar() : {
+      archetype: 'ninja',
+      bodyColor: '#0284c7',
+      trimColor: '#facc15',
+      visorColor: '#fef9c3'
+    };
+
+    function drawAvatarStudioPreview() {
+      if (!avatarPreviewCanvas || !EX.CanvasRenderer) return;
+      const pctx = avatarPreviewCanvas.getContext('2d');
+      pctx.clearRect(0, 0, avatarPreviewCanvas.width, avatarPreviewCanvas.height);
+      const skin = EX.getSkinById('custom');
+      const cosmetics = adventureStore.getEquippedCosmetics();
+
+      pctx.save();
+      pctx.translate(avatarPreviewCanvas.width / 2, avatarPreviewCanvas.height / 2 + 16);
+      pctx.scale(2.35, 2.35);
+      EX.CanvasRenderer.drawCharacterShape(pctx, skin, {
+        walkCycle: 0.45,
+        facingX: 0.7,
+        facingY: 0,
+        isJumping: false,
+        isHuman: true,
+        cosmetics,
+        time: 0.65
+      });
+      pctx.restore();
+
+      if (avatarGearSummary) {
+        const equippedCount = Object.values(cosmetics).filter(Boolean).length;
+        avatarGearSummary.textContent =
+          equippedCount > 0
+            ? `${equippedCount} mejora${equippedCount === 1 ? '' : 's'} equipada${equippedCount === 1 ? '' : 's'}`
+            : 'Listo para equipar mejoras';
       }
-      return EX.CHARACTER_SKINS[0].id;
+    }
+
+    function renderSwatchRow(container, colors, currentVal, onPick) {
+      if (!container) return;
+      container.innerHTML = '';
+      colors.forEach((hex) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `swatch-btn ${currentVal === hex ? 'active' : ''}`.trim();
+        btn.style.background = hex;
+        btn.setAttribute('aria-label', `Color ${hex}`);
+        btn.addEventListener('click', () => {
+          audio.unlock();
+          audio.playCountdown(1);
+          onPick(hex);
+        });
+        container.appendChild(btn);
+      });
     }
 
     function renderSkinPicker() {
-      if (!skinButtonsWrap || !EX.CHARACTER_SKINS) return;
-      skinButtonsWrap.innerHTML = '';
+      if (!avatarArchButtons || !EX.AVATAR_ARCHETYPES) return;
+      avatarArchButtons.innerHTML = '';
 
-      EX.CHARACTER_SKINS.forEach((skin) => {
+      EX.AVATAR_ARCHETYPES.forEach((arch) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `skin-btn ${skin.id === selectedSkinId ? 'active' : ''}`.trim();
-        btn.dataset.skin = skin.id;
-
-        const prevCanvas = document.createElement('canvas');
-        prevCanvas.className = 'skin-preview-canvas';
-        prevCanvas.width = 100;
-        prevCanvas.height = 104;
-        const pctx = prevCanvas.getContext('2d');
-        pctx.save();
-        pctx.translate(50, 62);
-        pctx.scale(1.55, 1.55);
-        EX.CanvasRenderer.drawCharacterShape(pctx, skin, {
-          walkCycle: 0.5,
-          facingX: 0.7,
-          facingY: 0,
-          isJumping: false,
-          isHuman: skin.id === selectedSkinId,
-          cosmetics: adventureStore.getEquippedCosmetics(),
-          time: 0.6
-        });
-        pctx.restore();
-
-        const label = document.createElement('span');
-        label.textContent = skin.name;
-
-        btn.appendChild(prevCanvas);
-        btn.appendChild(label);
+        btn.className = `arch-btn ${customAvatarCfg.archetype === arch.id ? 'active' : ''}`.trim();
+        btn.textContent = arch.label;
         btn.addEventListener('click', () => {
-          selectedSkinId = skin.id;
-          engine.setPlayerSkin(selectedSkinId);
-          try {
-            localStorage.setItem(PLAYER_SKIN_KEY, selectedSkinId);
-          } catch (_) {
-            // Ignore storage errors
-          }
+          customAvatarCfg.archetype = arch.id;
+          EX.saveCustomAvatar(customAvatarCfg);
+          engine.setPlayerSkin('custom');
           audio.unlock();
           audio.playCountdown(1);
           renderSkinPicker();
         });
-
-        skinButtonsWrap.appendChild(btn);
+        avatarArchButtons.appendChild(btn);
       });
+
+      const palette = EX.AVATAR_PALETTE || [];
+      renderSwatchRow(avatarBodySwatches, palette, customAvatarCfg.bodyColor, (hex) => {
+        customAvatarCfg.bodyColor = hex;
+        EX.saveCustomAvatar(customAvatarCfg);
+        engine.setPlayerSkin('custom');
+        renderSkinPicker();
+      });
+      renderSwatchRow(avatarTrimSwatches, palette, customAvatarCfg.trimColor, (hex) => {
+        customAvatarCfg.trimColor = hex;
+        EX.saveCustomAvatar(customAvatarCfg);
+        engine.setPlayerSkin('custom');
+        renderSkinPicker();
+      });
+      renderSwatchRow(avatarVisorSwatches, palette, customAvatarCfg.visorColor, (hex) => {
+        customAvatarCfg.visorColor = hex;
+        EX.saveCustomAvatar(customAvatarCfg);
+        engine.setPlayerSkin('custom');
+        renderSkinPicker();
+      });
+
+      drawAvatarStudioPreview();
     }
 
-    selectedSkinId = loadSavedSkinId();
-    engine.setPlayerSkin(selectedSkinId);
+    selectedSkinId = 'custom';
+    engine.setPlayerSkin('custom');
     engine.setPlayerCosmetics(adventureStore.getEquippedCosmetics());
     renderSkinPicker();
 

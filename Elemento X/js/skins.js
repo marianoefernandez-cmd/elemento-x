@@ -155,11 +155,86 @@
     ...CHARACTER_SKINS
   ];
 
+  const CUSTOM_AVATAR_KEY = 'elementoX_custom_avatar_v1';
+
+  const AVATAR_ARCHETYPES = [
+    { id: 'ninja', label: 'Ninja' },
+    { id: 'knight', label: 'Caballero' },
+    { id: 'wizard', label: 'Mago' },
+    { id: 'parrot', label: 'Plumas' },
+    { id: 'cyber', label: 'Cyber' }
+  ];
+
+  const AVATAR_PALETTE = [
+    '#0284c7', '#1e293b', '#16a34a', '#7e22ce', '#ea580c',
+    '#dc2626', '#db2777', '#facc15', '#38bdf8', '#64748b'
+  ];
+
+  const DEFAULT_CUSTOM_AVATAR = {
+    archetype: 'ninja',
+    bodyColor: '#0284c7',
+    trimColor: '#facc15',
+    visorColor: '#fef9c3'
+  };
+
+  function loadCustomAvatar() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_AVATAR_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          archetype: AVATAR_ARCHETYPES.some((a) => a.id === parsed.archetype)
+            ? parsed.archetype
+            : DEFAULT_CUSTOM_AVATAR.archetype,
+          bodyColor: typeof parsed.bodyColor === 'string' ? parsed.bodyColor : DEFAULT_CUSTOM_AVATAR.bodyColor,
+          trimColor: typeof parsed.trimColor === 'string' ? parsed.trimColor : DEFAULT_CUSTOM_AVATAR.trimColor,
+          visorColor: typeof parsed.visorColor === 'string' ? parsed.visorColor : DEFAULT_CUSTOM_AVATAR.visorColor
+        };
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+    return { ...DEFAULT_CUSTOM_AVATAR };
+  }
+
+  let currentCustomAvatar = loadCustomAvatar();
+
+  function saveCustomAvatar(cfg) {
+    currentCustomAvatar = { ...DEFAULT_CUSTOM_AVATAR, ...cfg };
+    try {
+      localStorage.setItem(CUSTOM_AVATAR_KEY, JSON.stringify(currentCustomAvatar));
+    } catch (_) {
+      // Ignore storage errors
+    }
+    return getCustomAvatarSkin();
+  }
+
+  function getCustomAvatarSkin() {
+    return {
+      id: 'custom',
+      name: 'Tu Avatar',
+      archetype: currentCustomAvatar.archetype,
+      bodyColor: currentCustomAvatar.bodyColor,
+      trimColor: currentCustomAvatar.trimColor,
+      bellyColor: '#f1f5f9',
+      accentColor: currentCustomAvatar.trimColor,
+      visorColor: currentCustomAvatar.visorColor,
+      eyeColor: '#0f172a',
+      bootColor: '#0f172a'
+    };
+  }
+
   function getSkinById(id) {
-    return CHARACTER_SKINS.find((s) => s.id === id) || CHARACTER_SKINS[0];
+    if (id === 'custom') return getCustomAvatarSkin();
+    return CHARACTER_SKINS.find((s) => s.id === id) || getCustomAvatarSkin();
   }
 
   EX.CHARACTER_SKINS = CHARACTER_SKINS;
   EX.BOT_SKIN_POOL = BOT_SKIN_POOL;
+  EX.AVATAR_ARCHETYPES = AVATAR_ARCHETYPES;
+  EX.AVATAR_PALETTE = AVATAR_PALETTE;
+  EX.loadCustomAvatar = loadCustomAvatar;
+  EX.saveCustomAvatar = saveCustomAvatar;
+  EX.getCustomAvatarSkin = getCustomAvatarSkin;
   EX.getSkinById = getSkinById;
 })(window);

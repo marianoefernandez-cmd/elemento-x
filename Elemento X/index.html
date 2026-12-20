@@ -24,8 +24,31 @@
           </div>
 
           <div class="skin-picker">
-            <span class="picker-label">Elige tu personaje:</span>
-            <div id="skin-buttons" class="skin-buttons" role="group" aria-label="Selector de personaje"></div>
+            <span class="picker-label">Diseña tu avatar (se mejora con tus objetos y efectos en los 3 modos):</span>
+            <div class="avatar-studio" role="group" aria-label="Creador de avatar">
+              <div class="avatar-preview-box">
+                <canvas id="avatar-preview-canvas" width="156" height="156" class="avatar-preview-canvas"></canvas>
+                <small id="avatar-gear-summary" class="avatar-gear-summary">Personaliza estilo y colores</small>
+              </div>
+              <div class="avatar-controls">
+                <div class="avatar-row">
+                  <span class="avatar-row-lbl">Estilo</span>
+                  <div id="avatar-arch-buttons" class="avatar-arch-btns"></div>
+                </div>
+                <div class="avatar-row">
+                  <span class="avatar-row-lbl">Cuerpo</span>
+                  <div id="avatar-body-swatches" class="avatar-swatches"></div>
+                </div>
+                <div class="avatar-row">
+                  <span class="avatar-row-lbl">Detalle</span>
+                  <div id="avatar-trim-swatches" class="avatar-swatches"></div>
+                </div>
+                <div class="avatar-row">
+                  <span class="avatar-row-lbl">Visor</span>
+                  <div id="avatar-visor-swatches" class="avatar-swatches"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="level-picker">
