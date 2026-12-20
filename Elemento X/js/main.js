@@ -26,7 +26,6 @@
     const avatarPreviewCanvas = document.getElementById('avatar-preview-canvas');
     const avatarGearSummary = document.getElementById('avatar-gear-summary');
     const avatarLockBadge = document.getElementById('avatar-lock-badge');
-    const avatarCatPill = document.getElementById('avatar-cat-pill');
     const avatarNameEl = document.getElementById('avatar-name');
     const btnAvatarPrev = document.getElementById('btn-avatar-prev');
     const btnAvatarNext = document.getElementById('btn-avatar-next');
@@ -712,7 +711,6 @@
       pctx.restore();
 
       if (avatarLockBadge) avatarLockBadge.classList.toggle('hidden', unlocked);
-      if (avatarCatPill) avatarCatPill.textContent = preset.categoryLabel || '';
       if (avatarNameEl) avatarNameEl.textContent = preset.name;
 
       if (avatarGearSummary) {
